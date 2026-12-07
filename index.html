@@ -66,6 +66,14 @@
   .card,.calc,.side{min-width:0}
   .ans{overflow-wrap:anywhere}
   @media (max-width:920px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  /* ---------- local model ---------- */
+  .ai{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  .ai.on{border-color:#bfe3d8;background:var(--brand-l)}
+  .ai .t{font-size:12.5px;color:var(--muted);line-height:1.65;flex:1 1 240px}
+  .ai .t b{color:var(--ink);font-size:13px;display:block;margin-bottom:2px}
+  .ai .prog{height:4px;background:#fff;border-radius:99px;overflow:hidden;margin-top:7px;border:1px solid var(--line)}
+  .ai .prog i{display:block;height:100%;background:var(--brand);width:0%;transition:width .25s}
+  .pill.ai{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
   @media (max-width:560px){ .wrap{padding:14px 12px 32px} .brandtext h1{font-size:20px} .badges{gap:6px} .badge{font-size:11px;padding:4px 8px} .src .srcrow{flex-wrap:wrap;gap:2px} .src .k{min-width:0;width:100%;font-size:11.5px} .msg.bot{padding:12px} .ans{font-size:14.6px} }
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .pad{padding:16px}
@@ -195,6 +203,11 @@
   <section id="view-chat" class="grid">
     <div class="card">
       <div class="chat">
+        <div class="ai" id="aiBar">
+          <div class="t"><b id="aiTitle">المطابقة الذكية</b><span id="aiSub"></span>
+            <div class="prog" id="aiProg" hidden><i id="aiProgBar"></i></div></div>
+          <button class="btn" id="aiBtn" type="button"></button>
+        </div>
         <div class="stream" id="stream"></div>
         <div class="composer">
           <input id="q" type="text" autocomplete="off" placeholder="اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله ٨٠٠ ألف">
@@ -487,6 +500,32 @@ const T = {
     gap1:"How much tax on a company in Saudi Arabia?", gap2:"The old flat-amount SME tax",
     gap3:"Is there a tax exemption for startups?", gap4:"Tax rate on listed share disposals"},
 };
+Object.assign(T.ar, {
+  aiTitle:"المطابقة الذكية",
+  aiSub:"موديل لغوي صغير بيشتغل جوه التطبيق على جهازك، من غير أي خدمة خارجية. وظيفته بس إنه يختار المدخل المناسب لسؤالك.",
+  aiSubLoading:"بينزّل الموديل مرة واحدة وبيخزّنه على جهازك، وبعدها بيشتغل من غير نت.",
+  aiSubOn:"الموديل شغال محليًا جوه التطبيق. هو بس اللي بيختار المدخل؛ نص الإجابة وسندها وتاريخ سريانها لسّه منقولين من النص المنشور.",
+  aiLoad:"شغّل الموديل (~٩٠ ميجا)",
+  aiLoading:"بيتحمّل",
+  aiOff:"اقفل الموديل",
+  aiRetry:"حاول تاني",
+  aiErr:"الموديل مش متاح دلوقتي. البحث النصي شغال عادي وكل حاجة تانية زي ما هي.",
+  aiTag:"مطابقة دلالية",
+  aiMatchline:"الموديل المحلي اختار المدخل ده من مداخل قاعدة المعرفة. الإجابة منقولة من النص المنشور زي ما هي."
+});
+Object.assign(T.en, {
+  aiTitle:"Semantic matching",
+  aiSub:"A small language model runs inside the app, on your device, with no external service. Its only job is picking the right entry for your question.",
+  aiSubLoading:"Downloading the model once and keeping it on your device, then it runs with no network.",
+  aiSubOn:"The model runs locally. It only picks the entry; the answer text, its source and its validity date still come from the published text.",
+  aiLoad:"Load the model (~90 MB)",
+  aiLoading:"Loading",
+  aiOff:"Unload the model",
+  aiRetry:"Try again",
+  aiErr:"The model is not available right now. Text search still works and nothing else changes.",
+  aiTag:"semantic match",
+  aiMatchline:"The local model picked this entry. The answer text itself is copied from the published text."
+});
 let LANG = (location.hash.match(/lang=(en|ar)/)||[])[1] || "ar";
 const t = k => T[LANG][k];
 
@@ -570,6 +609,126 @@ function match(q){
   return {kind:"answer", e:top.e, conf:top.conf, hits:top.hits, ranked, q};
 }
 
+
+/* ================= local semantic model (optional, offline) ================= */
+const AI = { st:"off", err:"", ext:null, vec:null, probes:null, loaded:0, need:0, lastMb:-1, patched:false };
+const AI_ID = "Xenova/multilingual-e5-small";
+const AI_BYTES = 135390915; /* onnx model + tokenizer, uncompressed */
+const AI_KEY = "muyassir.ai.v1";
+function aiPct(){ return AI.need ? Math.min(99, Math.round(AI.loaded / AI.need * 100)) : 0; }
+function aiRender(){
+  const bar = document.getElementById("aiBar"); if(!bar) return;
+  const btn = document.getElementById("aiBtn");
+  const sub = document.getElementById("aiSub");
+  const ttl = document.getElementById("aiTitle");
+  if(ttl) ttl.textContent = t("aiTitle");
+  const prog = document.getElementById("aiProg");
+  const fill = document.getElementById("aiProgBar");
+  bar.classList.toggle("on", AI.st === "ready");
+  if(prog) prog.hidden = AI.st !== "loading";
+  if(fill) fill.style.width = aiPct() + "%";
+  if(AI.st === "ready"){ btn.textContent = t("aiOff"); btn.disabled = false; sub.textContent = t("aiSubOn"); }
+  else if(AI.st === "loading"){ btn.textContent = t("aiLoading") + " " + aiPct() + "%"; btn.disabled = true; sub.textContent = t("aiSubLoading"); }
+  else if(AI.st === "error"){ btn.textContent = t("aiRetry"); btn.disabled = false; sub.textContent = t("aiErr"); }
+  else { btn.textContent = t("aiLoad"); btn.disabled = false; sub.textContent = t("aiSub"); }
+}
+/* the model files are stored gzipped in the repo so every file stays small; decompress on the way in */
+function aiPatchFetch(){
+  if(AI.patched) return; AI.patched = true;
+  const orig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const isModel = /\/model_quantized\.onnx$/.test(url);
+    const isTok = /\/tokenizer\.json$/.test(url);
+    if(!isModel && !isTok) return orig(input, init);
+    return orig(url + ".gz", init).then(function(r){
+      if(!r.ok) throw new Error("ai asset " + r.status);
+      let body = r.body.pipeThrough(new DecompressionStream("gzip"));
+      const ts = new TransformStream({ transform(ch, ctl){
+        AI.loaded += ch.byteLength;
+        const mb = (AI.loaded / 1048576) | 0;
+        if(mb !== AI.lastMb){ AI.lastMb = mb; aiRender(); }
+        ctl.enqueue(ch);
+      }});
+      body = body.pipeThrough(ts);
+      return new Response(body, { headers: { "content-type": isTok ? "application/json" : "application/octet-stream" } });
+    });
+  };
+}
+async function aiLoad(){
+  if(AI.st === "loading" || AI.st === "ready") return;
+  AI.st = "loading"; AI.loaded = 0; AI.need = AI_BYTES; AI.lastMb = -1; AI.err = "";
+  aiRender();
+  try{
+    aiPatchFetch();
+    const mod = await import("./transformers.min.js");
+    const env = mod.env;
+    env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = "./models/";
+    env.backends.onnx.wasm.numThreads = 1; env.backends.onnx.wasm.wasmPaths = "./";
+    if(!env.backends.onnx.wasm.wasmBinary){
+      const gz = await window.fetch("./ort-wasm-simd-threaded.asyncify.wasm.gz");
+      if(!gz.ok) throw new Error("wasm " + gz.status);
+      env.backends.onnx.wasm.wasmBinary = await new Response(gz.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    const idxRes = await window.fetch("./ai-index.json");
+    if(!idxRes.ok) throw new Error("index " + idxRes.status);
+    const idx = await idxRes.json();
+    AI.vec = idx.entries; AI.probes = idx.probes;
+    AI.ext = await mod.pipeline("feature-extraction", AI_ID, { dtype: "q8" });
+    AI.st = "ready";
+    try{ localStorage.setItem(AI_KEY, "1"); }catch(e){}
+  }catch(e){
+    AI.st = "error"; AI.err = String((e && e.message) || e);
+    try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+  }
+  aiRender();
+}
+function aiOff(){
+  AI.ext = null; AI.st = "off";
+  try{ localStorage.setItem(AI_KEY, "0"); }catch(e){}
+  aiRender();
+}
+function aiCos(a, b){ let s = 0; for(let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+async function aiRank(q){
+  if(AI.st !== "ready" || !AI.ext) return null;
+  const out = await AI.ext(["query: " + q], { pooling: "mean", normalize: true });
+  const v = out.tolist()[0];
+  let b1 = null, b2 = null;
+  for(const id in AI.vec){
+    const s = aiCos(v, AI.vec[id]);
+    if(!b1 || s > b1.s){ b2 = b1; b1 = { id: id, s: s }; }
+    else if(!b2 || s > b2.s){ b2 = { id: id, s: s }; }
+  }
+  let pr = -1;
+  for(const p of AI.probes){ const s = aiCos(v, p.v); if(s > pr) pr = s; }
+  return { id: b1.id, s1: b1.s, s2: b2 ? b2.s : 0, probe: pr };
+}
+/* the model only chooses the entry. The text, the source and the validity date are the fixed ones. */
+async function matchAI(q){
+  const base = match(q);
+  if(AI.st !== "ready") return base;
+  let r = null;
+  try{ r = await aiRank(q); }catch(e){ return base; }
+  if(!r) return base;
+  if(base.kind === "decline" && base.gap) return base;            /* curated out-of-coverage stays absolute */
+  if(r.probe > r.s1 + 0.04) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
+  if(r.s1 >= 0.845){
+    const e = KB.find(function(x){ return x.id === r.id; });
+    if(e) return { kind: "answer", e: e, conf: r.s1 >= 0.88 ? 1 : 0.6, hits: [], ranked: base.ranked || [], ai: true, sim: r.s1 };
+  }
+  return base;
+}
+function aiBoot(){
+  let pref = "0";
+  try{ pref = localStorage.getItem(AI_KEY) || "0"; }catch(e){}
+  if(pref === "1") aiLoad();
+}
+window.__AI = AI;
+(function(){
+  const b = document.getElementById("aiBtn");
+  if(b) b.addEventListener("click", function(){ if(AI.st === "ready") aiOff(); else aiLoad(); });
+})();
+
 /* ================= numbers ================= */
 const BR=[[40000,0],[55000,.10],[70000,.15],[200000,.20],[400000,.225],[Infinity,.25]];
 function salaryTax(net){
@@ -627,14 +786,14 @@ function srcBlock(e){
     <div class="srcrow"><span class="k" dir="auto">${t("th5")}</span><span class="v" dir="auto"><a href="${s.url}" target="_blank" rel="noopener">${esc(s.urlLabel||s.url)}</a></span></div>
   </div>`;
 }
-function answerCard(e, conf, hits, q){
+function answerCard(e, conf, hits, q, ai){
   const label = conf>=0.85? t("confHigh") : t("confMid");
   return `<div class="msg bot">
-    <div class="msghead"><span class="pill verified">✓ ${t("verified")}</span><span class="pill">${label}</span></div>
+    <div class="msghead"><span class="pill verified">✓ ${t("verified")}</span><span class="pill">${label}</span>${ai?`<span class="pill ai">${t("aiTag")}</span>`:""}</div>
     <h3 style="margin:0 0 8px;font-size:16.5px">${esc(LANG==="en"?e.en.t:e.ar.t)}</h3>
     <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
     ${srcBlock(e)}
-    <div class="matchline">${t("matched")}: ${hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
+    <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
     <div class="acts">
       <a class="btn" href="${e.src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a>
       <button class="btn" data-copy="${esc((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
@@ -702,7 +861,7 @@ function parseAmount(qn){
   if(m[2]==="مليون") v*=1000000;
   return isFinite(v)? v : null;
 }
-function ask(qRaw){
+async function ask(qRaw){
   const q=(qRaw||"").trim(); if(!q) return;
   push(`<div class="msg user">${esc(q)}</div>`);
   const qn = norm(q);
@@ -711,8 +870,8 @@ function ask(qRaw){
   const smeWord=/(حجم|مبيعات|ايراد|اعمال|دخل المشروع|تيرن اوفر)/.test(qn);
   if(val && val>1000 && salaryWord && !smeWord){ push(calcCard("salary", val)); return; }
   if(val && val>1000 && smeWord){ push(calcCard("sme", val)); return; }
-  const r=match(q);
-  if(r.kind==="answer") push(answerCard(r.e, r.conf, r.hits, q));
+  const r=await matchAI(q);
+  if(r.kind==="answer") push(answerCard(r.e, r.conf, r.hits, q, !!r.ai));
   else if(r.kind==="clarify") push(clarifyCard(r.opts));
   else if(r.kind==="empty") push(declineCard(q, []));
   else push(declineCard(q, r.ranked, r.gap));
@@ -884,7 +1043,7 @@ function applyLang(){
   document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
   document.getElementById("k1v").textContent=KB.length;
   document.getElementById("k2v").textContent=new Set(KB.map(e=>e.src.law)).size;
-  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); aiRender();
 }
 document.getElementById("langBtn").onclick=()=>{
   LANG = LANG==="en"?"ar":"en";
@@ -901,6 +1060,7 @@ document.querySelector(".side").addEventListener("click", e=>{ const b=e.target.
 
 /* boot */
 applyLang();
+aiBoot();
 const tab0=(location.hash.match(/tab=(chat|calc|src|hand)/)||[])[1];
 if(tab0){ const b=document.querySelector('nav.tabs button[data-tab="'+tab0+'"]'); if(b) b.click(); }
 const q0=(location.hash.match(/q=([^&]+)/)||[])[1];

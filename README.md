@@ -23,11 +23,37 @@ When the question falls outside the 13 entries, the app does not guess: it says 
 
 One entry (`sme-old-flat`) is deliberately kept to show a repealed rule: the old flat EGP 1,000 / 2,500 / 5,000 amounts for small businesses, which ended on 28 February 2025. Ask for it and the card comes back with the ended tag and the date the rule stopped.
 
+## The optional local model
+
+By default the app matches questions by deterministic keyword scoring over its 13 entries. The chat view carries one control, **المطابقة الذكية (semantic matching)**, which switches on a small language model that runs **inside the browser, on the device**, and whose only job is to decide which of the 13 entries a question is about.
+
+- **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights). The browser runs it with ONNX Runtime Web (WASM), inside the page.
+- **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
+- **What it never does:** it never writes an answer. It produces a vector for the question, compares it with 12 pre-computed vectors (one per answerable entry), and returns an entry id. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
+- **What it costs:** about 92 MB, once. The first time it is switched on, the app downloads the model files from its own folder, decompresses them in the browser, and the service worker keeps them, so after that the model loads from the device and works with no connection. Without it the app is the same 100 KB page it always was, and everything except semantic matching works.
+- **Turn it off:** the same control unloads it and returns to keyword matching.
+
+### What it changes
+
+On 16 real colloquial questions written for this corpus (Egyptian Arabic phrasing, not the corpus wording), the keyword matcher answered **9 of 16** correctly and the rest went to handoff. With the local model on, **13 of 16** were answered with the right entry. On 10 out-of-coverage questions (foreign tax, rent, penalties, customs, shares, social insurance, and three non-tax questions) the app declined **10 of 10** with and without the model: the curated out-of-coverage list stays absolute, and a question that sits closer to the out-of-coverage probes than to any entry is declined rather than answered.
+
+The model does not fix everything. Two small-business questions still land on a neighbouring entry, and the model never overrides the curated out-of-coverage list.
+
+### Getting the weights into a fresh clone
+
+The weights are 118 MB, which is over GitHub's 100 MB per-file limit, so they are not committed. One command fetches them, checks their SHA-256 and writes them where the app expects them:
+
+```bash
+bash tools/fetch-model.sh
+```
+
+That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (81 MB) and `tokenizer.json.gz` (4 MB), both gzipped deterministically (`gzip -9 -n`) because the app decompresses them in the browser with `DecompressionStream`. Skip this step and the app still works; the semantic-matching control reports that the model is unavailable.
+
 ## What it is not
 
-- **Not a language model.** Matching is deterministic keyword scoring over 13 entries hand-copied from published texts. No generation, no embeddings, no model, no API call. Phrasing that sits far from the corpus gets declined instead of answered by approximation.
+- **Not a generative model.** Nothing in the app generates legal text. Either a small local embedding model picks one of the 13 fixed entries, or keyword scoring does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
-- **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. The page is one HTML file that requests nothing outside its own folder.
+- **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. Every file the page asks for, including the model weights, is served from its own folder on the same host.
 
 ## Sending a question to a person
 
@@ -40,11 +66,11 @@ Both are plain links: the phone's own mail app or WhatsApp does the sending. The
 
 ## No outbound requests
 
-Everything the app needs ships with it: HTML, CSS, JS, the manifest and the icons. There is no `fetch`, no `XMLHttpRequest`, no external `<script>`, `<link>` or `@font-face` pointing off-site, and no analytics.
+Everything the app needs ships with it: HTML, CSS, JS, the manifest, the icons, and (when the model is switched on) the model files — all from the same folder on the same host.
 
 The only external URLs in `index.html` are the citation links inside the source cards (for example the tax authority's own PDF of a law). Those are ordinary links: they open only when a person taps one.
 
-You can check this yourself: open the browser's Network panel, load the app, use every tab, and the only requests you will see are for the files in this folder. Turn the network off and it keeps working. The email and WhatsApp buttons do not add a request either: they hand a prefilled draft to the phone's own app when the citizen taps one.
+You can check this yourself: open the browser's Network panel, load the app, switch the model on, use every tab, and every request you will see is for a file in this folder. Turn the network off and it keeps working, model included. The email and WhatsApp buttons do not add a request either: they hand a prefilled draft to the phone's own app when the citizen taps one.
 
 ## Install it as an app
 
@@ -55,36 +81,42 @@ Deploy the folder to any static host (GitHub Pages works, and the repository roo
 
 It then opens full screen from its own teal م icon, with no browser chrome.
 
-The service worker (`sw.js`) caches the whole app on first load, so after that first visit the app opens and runs with no connection: chat, calculators, source log and handoff queue all work offline.
+The service worker (`sw.js`) caches the app shell on first load and caches the model files the first time the model is switched on, so after that the app opens and runs with no connection: chat, calculators, source log and handoff queue all work offline, and so does semantic matching.
 
-> Install and offline caching need the page to be served over `http(s)` — localhost or a real host. Opening `index.html` straight from disk still works as a normal page, but browsers refuse to register a service worker on `file://`.
+> Install and offline caching need the page to be served over `http(s)` — localhost or a real host. Opening `index.html` straight from disk still works as a normal page, but browsers refuse to register a service worker on `file://`, and the model needs `http(s)` too.
 
 ## Run it locally
 
 No build, no dependencies, no install step.
 
 ```bash
-# serve the folder (needed for install + offline)
+# serve the folder (needed for install + offline + the model)
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Opening `index.html` by double-click also works for a quick look.
+Opening `index.html` by double-click still works for a quick look at everything except semantic matching.
 
 ## Files
 
 ```
-index.html                   the whole app: HTML, CSS and JS in one file
-manifest.json                web app manifest (name, icons, standalone display)
-sw.js                        service worker: caches the app shell for offline use
-icon-180.png                 iOS home screen icon
-icon-192.png                 PWA icon (192)
-icon-512.png                 PWA icon (512)
-icon-512-maskable.png        PWA icon, maskable safe zone (512)
-README.md                    this file
+index.html                        the whole app: HTML, CSS and JS in one file
+manifest.json                     web app manifest (name, icons, standalone display)
+sw.js                             service worker: caches the app shell, and the model once used
+ai-index.json                     the 12 entry vectors and 14 out-of-coverage probes (95 KB)
+transformers.min.js               @huggingface/transformers, the model runtime (Apache-2.0)
+ort-wasm-simd-threaded.asyncify.mjs   ONNX Runtime Web loader (MIT)
+ort-wasm-simd-threaded.asyncify.wasm.gz   ONNX Runtime Web WASM binary, gzipped (6.6 MB)
+models/Xenova/multilingual-e5-small/  the model files, fetched with tools/fetch-model.sh
+tools/fetch-model.sh              downloads and verifies the model weights
+icon-180.png                      iOS home screen icon
+icon-192.png                      PWA icon (192)
+icon-512.png                      PWA icon (512)
+icon-512-maskable.png             PWA icon, maskable safe zone (512)
+README.md                         this file
 ```
 
-When you change `index.html`, bump the `CACHE` name in `sw.js` (for example `muyassir-shell-v2`) so installed copies pick up the new version.
+When you change `index.html`, bump the `CACHE` name in `sw.js` (for example `muyassir-shell-v4`) so installed copies pick up the new version.
 
 ## Coverage
 
@@ -96,3 +128,4 @@ Known gaps, which the app declines on: foreign tax, rental income in detail, cap
 
 - The 2.5% property-disposal entry carries a numbering caveat: the article was published as 43 and corrected by a Gazette supplement on 8 August 2026. The rate and the 60-day payment window are stable.
 - The corpus is small on purpose. The demo is the source card and the refusal path, not breadth.
+- The retrieval numbers above come from a 26-question set written for this corpus, not from a public benchmark. They measure whether the right entry is picked, nothing more.
