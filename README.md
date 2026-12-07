@@ -2,7 +2,7 @@
 
 A single-page app that answers Egyptian tax and tax-facilitation questions **from published legislation only**, and declines with a handoff when it has nothing sourced to quote. It installs to a phone home screen and works with no network at all.
 
-Built for TAX-02 in the Impact Hackathon. Content last checked against the published texts: **7 December 2026**.
+A citizen-facing assistant: ask a tax question, get an answer with the law behind it, or get a straight handoff to a person. Content last checked against the published texts: **7 December 2026**.
 
 Hosted copy of the same app: <https://files.instinct.com/uwu2a56g0e2h>
 
@@ -15,7 +15,7 @@ Four tabs:
 | المحادثة (Chat) | Ask a question in Arabic or English. Every answer arrives with a source card. |
 | الحاسبة (Calculators) | Salary tax, the simplified turnover regime, and VAT. |
 | سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. |
-| التحويل لموظف (Handoff) | Every question the app refused, with its timestamp, ready to copy. |
+| التحويل لموظف (Handoff) | Every question the app refused, with its timestamp and the reason, ready to send to a person. |
 
 Every answer card carries the law, the article, the date the rule took effect, a `ساري` / `منتهي السريان` tag, the date it was last checked against the published text, and a link to that text.
 
@@ -29,13 +29,22 @@ One entry (`sme-old-flat`) is deliberately kept to show a repealed rule: the old
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
 - **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. The page is one HTML file that requests nothing outside its own folder.
 
+## Sending a question to a person
+
+A refused question is queued in the Handoff tab with its time and the reason it was refused. From there the citizen can send it on:
+
+- **Email** — a `mailto:` draft with the question, the timestamp and the reason already written.
+- **WhatsApp** — a `wa.me` share with the same text, into whichever chat the citizen picks.
+
+Both are plain links: the phone's own mail app or WhatsApp does the sending. There is no form, no endpoint and no server of ours in the path, and the recipient is the citizen's choice — their accountant, or the tax office they deal with. The queue is also copyable and downloadable as a text file, so it still works with no connection.
+
 ## No outbound requests
 
 Everything the app needs ships with it: HTML, CSS, JS, the manifest and the icons. There is no `fetch`, no `XMLHttpRequest`, no external `<script>`, `<link>` or `@font-face` pointing off-site, and no analytics.
 
 The only external URLs in `index.html` are the citation links inside the source cards (for example the tax authority's own PDF of a law). Those are ordinary links: they open only when a person taps one.
 
-You can check this yourself: open the browser's Network panel, load the app, use every tab, and the only requests you will see are for the files in this folder. Turn the network off and it keeps working.
+You can check this yourself: open the browser's Network panel, load the app, use every tab, and the only requests you will see are for the files in this folder. Turn the network off and it keeps working. The email and WhatsApp buttons do not add a request either: they hand a prefilled draft to the phone's own app when the citizen taps one.
 
 ## Install it as an app
 

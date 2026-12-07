@@ -1,5 +1,5 @@
 /* مُيَسِّر — offline shell. Caches the whole app on install and serves it from cache. */
-const CACHE = 'muyassir-shell-v1';
+const CACHE = 'muyassir-shell-v2';
 const ASSETS = [
   './',
   './index.html',
