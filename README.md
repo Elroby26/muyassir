@@ -4,8 +4,6 @@ A single-page app that answers Egyptian tax and tax-facilitation questions **fro
 
 A citizen-facing assistant: ask a tax question, get an answer with the law behind it, or get a straight handoff to a person. Content last checked against the published texts: **7 December 2026**.
 
-Hosted copy of the same app: <https://files.instinct.com/uwu2a56g0e2h>
-
 ## What it does
 
 Four tabs:
