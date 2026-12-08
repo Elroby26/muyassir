@@ -53,9 +53,9 @@
   }
   .langbtn:hover{border-color:var(--brand);color:var(--brand-d)}
   /* ---------- tabs ---------- */
-  nav.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;overflow:auto}
+  nav.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;overflow-x:auto;overflow-y:hidden;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
   nav.tabs button{
-    flex:1 1 auto;border:0;background:transparent;padding:10px 14px;border-radius:10px;cursor:pointer;
+    flex:0 0 auto;min-width:0;border:0;background:transparent;padding:10px 14px;border-radius:10px;cursor:pointer;
     font-family:inherit;font-size:14.5px;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px
   }
   nav.tabs button[aria-selected="true"]{background:var(--brand);color:#fff;font-weight:600}
@@ -80,7 +80,7 @@
   h2.sec{margin:0 0 10px;font-size:15px;color:var(--ink2)}
   .hint{font-size:13px;color:var(--muted);margin:0}
   /* ---------- chat ---------- */
-  .chat{padding:16px 16px 0}
+  .chat{padding:16px 16px 0;min-width:0}
   .stream{display:flex;flex-direction:column;gap:14px;min-height:280px;padding:2px 2px 8px}
   .msg{max-width:100%}
   .msg.user{align-self:flex-start;background:var(--brand);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px;font-size:15px;box-shadow:var(--shadow)}
@@ -123,9 +123,9 @@
   .matchline{font-size:12px;color:var(--muted);margin-top:10px}
   .matchline code{background:#f2f4f2;padding:1px 6px;border-radius:6px;font-size:11.5px;color:var(--ink2)}
   /* composer */
-  .composer{display:flex;gap:8px;padding:12px 0 16px;position:sticky;bottom:0;background:linear-gradient(180deg,rgba(244,246,244,0),var(--bg) 40%)}
+  .composer{display:flex;gap:8px;padding:12px 0 16px;position:sticky;bottom:0;min-width:0;background:linear-gradient(180deg,rgba(244,246,244,0),var(--bg) 40%)}
   .composer input{
-    flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:15px;
+    flex:1 1 auto;min-width:0;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:15px;
     font-family:inherit;color:var(--ink);outline:none;box-shadow:var(--shadow)
   }
   .composer input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,124,102,.12)}
@@ -282,7 +282,7 @@
   <section id="view-src" hidden>
     <div class="card pad">
       <h2 class="sec" id="srcTitle">سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ</h2>
-      <p class="note" id="srcIntro">القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بتاريخ تحقق ومدة سريان. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.</p>
+      <p class="note" id="srcIntro">القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بمدة سريان، وتاريخ التحقق واحد للقاعدة كلها ومكتوب تحت الجدول. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.</p>
       <div style="overflow:auto;margin-top:12px">
         <table id="srcTable">
           <thead><tr><th id="th1">المدخل</th><th id="th2">السند</th><th id="th3">السريان</th><th id="th4">الحالة</th><th id="th5">الرابط الرسمي</th></tr></thead>
@@ -391,7 +391,7 @@ const KB = [
       a:"The annual return is due before 1 April of the year following the tax period for individuals, and before 1 May or within four months of the financial year end for legal persons.\n- Tax period 2026: individuals by 31 March 2027; companies with a 31 December year end by 30 April 2027.\n- No return is required if income is salaries only, or property income within the exempt band, or both together within it.\n- Filed on form 27 (individuals) or 28 (legal persons) through the Authority's e-portal."},
   keys:["ميعاد الإقرار","الاقرار الضريبي","تقديم الاقرار","اخر ميعاد","امتى اقدم الاقرار","الاقرار السنوي","مهلة الاقرار","موعد الاقرار","التسوية السنوية","نموذج 27","اقرار ضريبي سنوي","هل لازم اقدم اقرار"],
   keysEn:["tax return deadline","annual return","file tax return","when is the tax return due","form 27"],
-  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ج) — ولائحته التنفيذية (قرار وزير المالية 286 لسنة 2021) المادة 32", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", url:"https://serviceapi.egyptianlaws.com/Images/Index?T=1&folder=3&path=2020-10-19-2020-206.pdf", urlLabel:"نص القانون 206 لسنة 2020 (الجريدة الرسمية)", note:""} },
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ج) — ولائحته التنفيذية (قرار وزير المالية 286 لسنة 2021) المادة 32", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:""} },
 
 { id:"payroll-declaration",
   ar:{t:"إقرار ضريبة المرتبات (النموذج 4)",
@@ -400,7 +400,7 @@ const KB = [
       a:"Employers and anyone paying salary income subject to payroll tax, including companies, file a quarterly declaration (Art. 31(b) of the Unified Tax Procedures Law).\n- It is filed on form 4 through the Authority's e-portal, showing the number of employees, their details and total salaries paid over the previous three months, with proof of payment (executive regulations, Art. 31).\n- The employer is fully responsible for what it files and registers for a portal password.\n- Detailed monthly payment dates and withholding mechanics sit in the regulations and implementing decisions; for a specific month's date, hand the question to a person."},
   keys:["اقرار المرتبات","النموذج 4","سداد ضريبة المرتبات","ميعاد سداد ضريبة المرتبات","اقرار ربع سنوي","صاحب العمل","خصم ضريبة المرتبات","توريد ضريبة المرتبات"],
   keysEn:["payroll declaration","form 4","withholding return","payroll tax payment"],
-  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ب) — ولائحته التنفيذية المادة 31 (نموذج 4 مرتبات)", from:"ساري", status:"live", url:"https://serviceapi.egyptianlaws.com/Images/Index?T=1&folder=3&path=2020-10-19-2020-206.pdf", urlLabel:"نص القانون 206 لسنة 2020", note:"الإقرار ربع سنوي؛ المواعيد التفصيلية للسداد في اللائحة والقرارات المنفذة."} },
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ب) — ولائحته التنفيذية المادة 31 (نموذج 4 مرتبات)", from:"ساري", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"الإقرار ربع سنوي؛ المواعيد التفصيلية للسداد في اللائحة والقرارات المنفذة."} },
 
 { id:"sme-simplified",
   ar:{t:"النظام المبسط للمشروعات لحد 20 مليون جنيه (القانون 6 لسنة 2025)",
@@ -425,9 +425,9 @@ const KB = [
       a:"السعر العام على صافي أرباح الأشخاص الاعتبارية 22.5% من صافي الأرباح السنوية، ووعاء الضريبة بيتقرّب لأقرب 10 جنيهات أقل (المادة 49).\n- استثناءات بسعر 40%: هيئة قناة السويس، والهيئة المصرية العامة للبترول، والبنك المركزي.\n- شركات البحث عن البترول والغاز وإنتاجها: 40.55%.\n- لو الشركة داخلة في النظام المبسط بالقانون 6 لسنة 2025، الضريبة بتبقى نسبة من حجم الأعمال مش 22.5% على الربح."},
   en:{t:"Corporate income tax rate",
       a:"The general rate on the net annual profits of legal persons is 22.5% (Art. 49), with the tax base rounded down to the nearest EGP 10. Exceptions at 40%: the Suez Canal Authority, the Egyptian General Petroleum Corporation and the Central Bank; oil and gas exploration and production companies pay 40.55%. A company inside the Law 6 of 2025 simplified regime pays a percentage of turnover instead."},
-  keys:["ضريبة الشركات","ضريبة الارباح","ارباح الشركة","22.5","سعر الضريبة على الشركات","ضريبة الاشخاص الاعتبارية","شركة مساهمة","ضريبة الدخل للشركة","نسبة الشركات"],
+  keys:["ضريبة أرباح الشركات","نسبة الضريبة على الأرباح","سعر ضريبة الشركات","ضريبة الشركات","ضريبة الارباح","ارباح الشركة","22.5","سعر الضريبة على الشركات","ضريبة الاشخاص الاعتبارية","شركة مساهمة","ضريبة الدخل للشركة","نسبة الشركات"],
   keysEn:["corporate tax","company tax rate","22.5 percent","legal persons tax","corporate","company"],
-  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005", art:"المادة 49 (كما استُبدلت بالقانون 96 لسنة 2015)", from:"ساري", status:"live", url:"https://alhasswalawfirm.com/law-library/law-91-2005", urlLabel:"النص المجمّع لقانون 91 لسنة 2005", note:"تم التحقق من السعر مقابل نص المادة 49 المنشور."} },
+  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005", art:"المادة 49 (كما استُبدلت بالقانون 96 لسنة 2015)", from:"ساري", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.96-2015.pdf", urlLabel:"نص القانون 96 لسنة 2015 الذي استبدل المادة 49 — مصلحة الضرائب المصرية", note:"السعر منقول من المادة 49 كما استبدلتها المادة الأولى من القانون 96 لسنة 2015."} },
 
 { id:"vat-rate",
   ar:{t:"سعر ضريبة القيمة المضافة",
@@ -481,7 +481,7 @@ const KB = [
       a:"The tax office issues a tax card to a registered taxpayer within five working days of the request; it is valid for five years and can be renewed or replaced if lost or damaged. No government or private body may deal with you without the tax card or registration certificate, and the card is now part of incorporation or activity licensing and renewal. The registration certificate is issued within five working days of registration."},
   keys:["البطاقة الضريبية","بطاقة ضريبية","شهادة التسجيل","ازاي اطلع بطاقة","تأسيس شركة ورق","السجل التجاري والضريبي"],
   keysEn:["tax card","registration certificate","tax registration","card"],
-  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 27", from:"ساري", status:"live", url:"https://serviceapi.egyptianlaws.com/Images/Index?T=1&folder=3&path=2020-10-19-2020-206.pdf", urlLabel:"نص القانون 206 لسنة 2020", note:""} },
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 27", from:"ساري", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:""} },
 
 { id:"einvoice",
   ar:{t:"حافز 5% للفاتورة والإيصال الإلكتروني",
@@ -505,7 +505,7 @@ const T = {
     gapNote:"اسأل سؤال خارج التغطية أو عن قانون اتلغى، وشوف الفرق بين الإجابة الموثّقة والتحويل.",
     verified:"إجابة موثّقة", confHigh:"مطابقة عالية", confMid:"مطابقة متوسطة",
     srcHead:"السند", law:"القانون", art:"المادة", from:"السريان", checked:"آخر تحقق", status:"الحالة",
-    live:"ساري", ended:"منتهي السريان", openSrc:"افتح النص الرسمي", notMine:"دي مش إجابتي", copy:"انسخ الإجابة",
+    live:"ساري", ended:"منتهي السريان", openSrc:"افتح النص الرسمي", openSrcOther:"افتح المصدر", notMine:"دي مش إجابتي", copy:"انسخ الإجابة",
     copied:"تم النسخ", matched:"الكلمات اللي طابقت", 
     declinePill:"مفيش إجابة موثّقة", declineT:"مش لاقي إجابة موثّقة للسؤال ده",
     declineBody:"قاعدة المعرفة فيها "+KB.length+" مدخل موثّق بس، والسؤال ده مش داخل فيهم. مش هخمّن ومش هألّف نص قانوني.",
@@ -530,7 +530,7 @@ const T = {
     ocrMetered:"قراءة الصور محتاجة تنزيل أدوات قرابة 15 ميجا مرة واحدة. اتصالك مش واي فاي، فمش هينزّلها غير لما توافق.",
     ocrLoading:"بننزّل أدوات القراءة", ocrReading:"بنقرأ الصورة على جهازك",
     ocrExp:"قراءة الصور تجريبية، وأدق حاجة فيها لسه النص المكتوب. راجع النص اللي طلع قبل ما تسأل.",
-    ocrDigits:"النص ده فيه أرقام عربية، وقراءة الأرقام من الصور مش دقيقة. راجع كل رقم وعدّله قبل ما تسأل.",
+    ocrDigits:"النص ده كان فيه أرقام عربية، فاتحولت لأرقام إنجليزية (0-9). قراءة الأرقام من الصور مش دقيقة، فراجع كل رقم وعدّله قبل ما تسأل.",
     ocrConfirm:"راجعت الأرقام اللي في النص وعدّلتها. (في اختبارنا، القارئ قرأ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام هي أضعف حاجة فيه.)",
     ocrUse:"اسأل بالنص ده", ocrCancel:"إلغاء", ocrNoText:"مفيش نص واضح في الصورة.", ocrErr:"حصلت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
     revIntro:"افتح ملف التصدير اللي نزّلته من التطبيق ومرّ عليه هنا: لكل سؤال تسجّل حالته وملاحظتك. كله على الجهاز — مفيش سيرفر ومفيش طابور موظفين، والمراجعة بتتنزّل كملف لما تخلص.",
@@ -544,7 +544,7 @@ const T = {
     revCleared:"اتمسحت المراجعة", revSaved:"المراجعة نزلت كملف", revEmptyFile:"الملف فاضي.",
     notMineWhy:"الإجابة الموثّقة اللي ظهرت مش مطابقة لسؤالي.",
     srcTitle:"سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ",
-    srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بتاريخ تحقق ومدة سريان. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
+    srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بمدة سريان، وتاريخ التحقق واحد للقاعدة كلها ومكتوب تحت الجدول. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
     th1:"المدخل", th2:"السند", th3:"السريان", th4:"الحالة", th5:"الرابط",
     calcNoteTitle:"إيه اللي الحاسبة بتعمله بالظبط",
     calcNote:"الحاسبة مش بتفسّر قانون، هي بتطبّق الأرقام المنشورة في المواد المذكورة تحت كل حاسبة: شرائح المادة 8، ونِسب المادة 10 من القانون 6 لسنة 2025، وسعر المادة 3 من قانون القيمة المضافة. أي بند مش داخل في الحساب (خصومات، إعفاءات إضافية، جدول السلع) مذكور تحت كل نتيجة عشان تعرف حدود الرقم.",
@@ -568,7 +568,7 @@ const T = {
     gapNote:"Ask something out of scope, or about a repealed rule, and compare a sourced answer with a handoff.",
     verified:"Sourced answer", confHigh:"strong match", confMid:"moderate match",
     srcHead:"Source", law:"Law", art:"Article", from:"In force", checked:"Last verified", status:"Status",
-    live:"in force", ended:"no longer in force", openSrc:"Open the official text", notMine:"Not my answer", copy:"Copy answer",
+    live:"in force", ended:"no longer in force", openSrc:"Open the official text", openSrcOther:"Open the source", notMine:"Not my answer", copy:"Copy answer",
     copied:"Copied", matched:"Matched terms",
     declinePill:"No sourced answer", declineT:"I have no sourced answer for that",
     declineBody:"The knowledge base holds "+KB.length+" verified entries and this question is outside them. I will not guess or compose legal text.",
@@ -593,7 +593,7 @@ const T = {
     ocrMetered:"Reading images needs a one-time download of about 15 MB. You are not on wifi, so it will not download unless you agree.",
     ocrLoading:"Downloading the reading tools", ocrReading:"Reading the image on your device",
     ocrExp:"Reading images is experimental, and typing is still the most accurate. Check the text it produced before you ask.",
-    ocrDigits:"This text contains Arabic digits, and digits are where reading images is least accurate. Check and fix every number before you ask.",
+    ocrDigits:"This text contained Arabic digits, so they were converted to 0-9. Digits are where reading images is least accurate, so check and fix every number before you ask.",
     ocrConfirm:"I checked and corrected the numbers in this text. (In our own test the reader turned ٨٠٠ into \"00/\" and ١٠ into \"٠١\", so digits are its weakest part.)",
     ocrUse:"Ask with this text", ocrCancel:"Cancel", ocrNoText:"No clear text was found in the image.", ocrErr:"Something went wrong reading the image. Try a clearer picture or type the question.",
     revIntro:"Open the export file you downloaded from the app and work through it here: give each question a status and a note. Everything stays on this device - no server, no staff queue - and the review downloads as a file when you are done.",
@@ -607,7 +607,7 @@ const T = {
     revCleared:"Review cleared", revSaved:"Review downloaded", revEmptyFile:"The file is empty.",
     notMineWhy:"The sourced answer shown did not match my question.",
     srcTitle:"Source log — every number traces to a text, a source and a date",
-    srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a verification date and a validity period. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
+    srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a validity period, and one verification date for the whole base is printed under the table. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
     th1:"Entry", th2:"Legal basis", th3:"In force", th4:"Status", th5:"Link",
     calcNoteTitle:"What the calculator actually does",
     calcNote:"It does not interpret law. It applies the published numbers in the articles cited under each calculator: Art. 8 brackets, Art. 10 rates of Law 6 of 2025, and Art. 3 of the VAT law. Anything not in the sum (deductions, extra reliefs, the annexed schedule) is named under each result so the limit of the figure is visible.",
@@ -672,14 +672,24 @@ let LANG = (location.hash.match(/lang=(en|ar)/)||[])[1] || "ar";
 const t = k => T[LANG][k];
 
 /* ================= text matching ================= */
+/* Arabic-Indic (٠-٩) and Persian (۰-۹) digits become ASCII before anything reads a
+   number, so the matcher, the amount parser, the privacy guard and the OCR text all see the same
+   digits the calculator and the ID check expect. */
+const AR_DIGITS=/[\u0660-\u0669\u06F0-\u06F9]/;
+function toAsciiDigits(s){
+  return String(s==null?"":s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function(c){
+    const n=c.charCodeAt(0);
+    return String(n<=0x0669 ? n-0x0660 : n-0x06F0);
+  });
+}
 const DIAC=/[\u064B-\u0652\u0670\u0640]/g;
 const COLL={ "عايز":"اريد","عاوز":"اريد","محتاج":"اريد","كام":"كم","امتى":"متى","فين":"اين","ازاي":"كيف","ليه":"لماذا",
   "بتاع":"","بتاعة":"","بتاعت":"","دلوقتي":"الان","مرتب":"راتب","مرتبي":"راتب","شغل":"نشاط","شركتي":"شركه",
   "مشروعي":"مشروع","اقدم":"تقديم","اسجل":"تسجيل","عليا":"مستحق","بيدفع":"يدفع","هيدفع":"يدفع","ضرايب":"ضريبة",
   "الضرايب":"ضريبة","مصلحه":"مصلحة","لسه":"","شغال":"ساري","اتلغى":"الغاء","الغيت":"الغاء","بيتحسب":"حساب","بتتحسب":"حساب"};
-const STOP=new Set("من في على عن الي الى ان ال لا ما هل هو هي انا انت ممكن لو كان كانت عندي مع او ثم قد كل بعض ايضا كذلك ده دي دا كده بس برضو يعني ايه ايش شو اي كيف ازاي اعرف معلومات سؤال سمحت بعد قبل عند ازاى ايه؟ and the for with what how much is are do does of to a an in on my i you tell me please about".split(/\s+/));
+const STOP=new Set("من في على عن الي الى ان ال لا ما هل هو هي انا انت ممكن لو كان كانت عندي مع او ثم قد كل بعض ايضا كذلك ده دي دا كده بس برضو يعني ايه ايش شو اي كيف ازاي اعرف كم كام بكام معلومات سؤال سمحت بعد قبل عند ازاى ايه؟ and the for with what how much is are do does of to a an in on my i you tell me please about".split(/\s+/));
 function norm(s){
-  return String(s||"").toLowerCase().replace(DIAC,"")
+  return toAsciiDigits(String(s||"")).toLowerCase().replace(DIAC,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
     .replace(/[^\p{L}\p{N}%]+/gu," ").replace(/\s+/g," ").trim();
 }
@@ -696,26 +706,43 @@ function toks(s){
   return out;
 }
 let DF=new Map();
+let PDF=new Map();
 function buildIndex(){
-  DF=new Map();
+  DF=new Map(); PDF=new Map();
   for(const e of KB){
     const keys = [...(e.keys||[]), ...(e.keysEn||[])];
     const phrases=[], set=new Set(), sec=new Set(), list=[];
     for(const k of keys){
       const nk = norm(k);
-      const multi = nk.includes(" ");
-      if(multi) phrases.push(nk);
+      if(nk.includes(" ")) phrases.push(nk);
+      /* every keyword counts as a keyword, however many words it has: an entry whose keys were
+         all multi-word phrases could never anchor a match, so its own title lost to a neighbour. */
       for(const tk of toks(k)){
-        const target = multi ? sec : set;
-        if(!set.has(tk) && !target.has(tk)){ target.add(tk); list.push(tk); }
+        if(!set.has(tk)){ set.add(tk); list.push(tk); }
       }
     }
     e._ph=phrases; e._set=set; e._sec=sec; e._list=list;
     e._title=new Set(toks(LANG==="en"?e.en.t:e.ar.t));
+    e._titleN=norm(LANG==="en"?e.en.t:e.ar.t);
     for(const tk of set) DF.set(tk,(DF.get(tk)||0)+1);
+  }
+  /* how many entries claim each phrase: a law name shared by two entries says much less about
+     which entry is meant than a phrase only one entry owns */
+  for(const e of KB){
+    const ln=norm((e.src&&e.src.law)||"");
+    for(const p of e._ph) PDF.set(p,(PDF.get(p)||0)+(ln.indexOf(p)>=0?2:1));
   }
 }
 const wt = w => { const d=DF.get(w)||0; return d<=2?1.0 : d<=4?0.55 : 0.2; };
+/* Egyptian Arabic attaches prepositions and possessives to the word: «بضريبة», «أرباحها».
+   These variants let a keyword find them without a stemmer that would over-match. */
+function variants(w){
+  const out=[w];
+  if(w.length>4 && /^[بلوكف]/.test(w)) out.push(w.slice(1));
+  if(w.length>5 && /(ها|هم|نا|ات|ين)$/.test(w)) out.push(w.slice(0,-2));
+  if(w.length>6 && /(هما|يهم|تها)$/.test(w)) out.push(w.slice(0,-3));
+  return out;
+}
 /* حالات معروفة إنها خارج التغطية — النظام بيعترف بيها بدل ما يقرّبها لمدخل قريب */
 const GAPS=[
   {re:/(السعودي|الامارات|دبي|قطر|الكويت|البحرين|عمان|الاردن|تركيا|امريكا|اوروبا|بريطانيا|المانيا|saudi|arabia|uae|dubai|qatar|kuwait|bahrain|jordan|turkey|america|europe|britain|germany|canada)/, msg:"النظام ده مبني على القانون المصري بس، وأي سؤال عن ضريبة في دولة تانية خارج نطاقه — مش هقرب له إجابة مصرية."},
@@ -726,10 +753,16 @@ const GAPS=[
 ];
 function score(e, qt, qn){
   let s=0; const hits=new Set(); let anchor=false;
-  for(const p of e._ph) if(qn.includes(p)){ s += 2.4 + 0.35*p.split(" ").length; hits.add(p); anchor=true; }
+  for(const p of e._ph) if(qn.includes(p)){
+    const d=PDF.get(p)||1;
+    s += (2.4 + 0.35*p.split(" ").length) * (d<=1?1:d<=2?0.5:0.3);
+    hits.add(p); anchor=true;
+  }
   for(const w of qt){
     const ww=wt(w);
-    if(e._set.has(w)){ s+=ww; hits.add(w); if(ww>=0.55) anchor=true; continue; }
+    let hit=null;
+    for(const v of variants(w)){ if(e._set.has(v)){ hit=v; break; } }
+    if(hit){ s += ww*(hit===w?1:0.8); hits.add(hit); if(ww>=0.55) anchor=true; continue; }
     if(e._sec.has(w)){ s+=0.5; hits.add(w); continue; }
     if(w.length>4 && ww>=0.55){
       for(const k of e._list){ if(k.length>4 && (k.startsWith(w)||w.startsWith(k))){ s+=0.45*ww; hits.add(w); break; } }
@@ -737,17 +770,31 @@ function score(e, qt, qn){
   }
   let ov=0; for(const w of qt) if(e._title.has(w)) ov++;
   s += 0.4*ov;
+  /* an entry's own title, asked as a question, is the strongest signal there is */
+  if(e._titleN && e._titleN.length>6 && qn.includes(e._titleN)) s += 3.0;
   let qw=0; for(const w of qt) qw+=wt(w);
   return {s, conf: s/(1.35+0.75*Math.min(qw,3.2)), hits:[...hits], anchor};
 }
+/* An answer is only called a sourced answer when it clears both bars: enough confidence on its
+   own, and a real margin over the runner-up. Two entries scoring almost the same is a question
+   for the user, not an answer. */
+const ACCEPT_MIN = 0.55;
+const MARGIN = 1.25;
 function match(q){
   const qn=norm(q), qt=toks(q);
   if(!qt.length) return {kind:"empty"};
   for(const g of GAPS) if(g.re.test(qn)) return {kind:"decline", gap:g.msg, ranked:[]};
   const ranked = KB.map(e=>({e, ...score(e,qt,qn)})).sort((a,b)=>b.conf-a.conf);
   const top=ranked[0], second=ranked[1];
-  if(top.conf < 0.28 || !top.anchor) return {kind:"decline", ranked, q, qn, qt};
-  if(second && top.conf >= 0.45 && top.conf < 1.4 && second.conf > top.conf*0.8 && second.anchor) return {kind:"clarify", opts:[top.e, second.e], ranked};
+  if(!top || top.conf < 0.28 || !top.anchor) return {kind:"decline", ranked, q, qn, qt};
+  const close = !!(second && second.anchor && second.conf > 0 && top.conf < second.conf*MARGIN);
+  if(top.conf < ACCEPT_MIN || close){
+    /* a weak match is not worth a "which one did you mean?" card; only a real near-tie is */
+    const opts=[top.e];
+    if(top.conf >= 0.45 && second && second.anchor && second.conf > 0.2 && second.e !== top.e) opts.push(second.e);
+    if(opts.length>1) return {kind:"clarify", opts:opts, ranked:ranked, lowconf:true};
+    return {kind:"decline", ranked:ranked, q, qn, qt};
+  }
   return {kind:"answer", e:top.e, conf:top.conf, hits:top.hits, ranked, q};
 }
 
@@ -885,7 +932,7 @@ async function aiRank(q){
   }
   let pr = -1;
   for(const p of AI.probes){ const s = aiCos(v, p.v); if(s > pr) pr = s; }
-  return { id: b1.id, s1: b1.s, s2: b2 ? b2.s : 0, probe: pr };
+  return { id: b1.id, s1: b1.s, id2: b2 ? b2.id : null, s2: b2 ? b2.s : 0, probe: pr };
 }
 /* the model only chooses the entry. The text, the source and the validity date are the fixed ones. */
 async function matchAI(q){
@@ -896,9 +943,17 @@ async function matchAI(q){
   if(!r) return base;
   if(base.kind === "decline" && base.gap) return base;            /* curated out-of-coverage stays absolute */
   if(r.probe > r.s1 + 0.04) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
-  if(r.s1 >= 0.845){
+  const margin = r.s1 - (r.s2 || 0);
+  if(r.s1 >= 0.86 && margin >= 0.03){
     const e = KB.find(function(x){ return x.id === r.id; });
-    if(e) return { kind: "answer", e: e, conf: r.s1 >= 0.88 ? 1 : 0.6, hits: [], ranked: base.ranked || [], ai: true, sim: r.s1 };
+    if(e) return { kind: "answer", e: e, conf: Math.min(0.99, r.s1), hits: [], ranked: base.ranked || [], ai: true, sim: r.s1 };
+  }
+  /* the two nearest entries are within noise of each other: ask which one instead of dressing a
+     coin flip as a sourced answer */
+  if(r.s1 >= 0.80 && margin < 0.03 && r.id2){
+    const e1 = KB.find(function(x){ return x.id === r.id; });
+    const e2 = KB.find(function(x){ return x.id === r.id2; });
+    if(e1 && e2) return { kind: "clarify", opts: [e1, e2], ranked: base.ranked || [] };
   }
   return base;
 }
@@ -926,6 +981,7 @@ window.__AI = AI;
    figure the text does not support. */
 const BR=[[40000,0],[55000,.10],[70000,.15],[200000,.20],[400000,.225],[600000,.25]];
 function salaryTax(net){
+  if(!isFinite(net) || net<0) return {invalid:true};
   const n=Math.floor(net/10)*10;
   if(n>600000) return {over600k:true};
   const base=Math.max(0, n-20000);
@@ -944,6 +1000,7 @@ function salaryTax(net){
 const SME=[[500000,.004],[2000000,.005],[3000000,.0075],[10000000,.01],[20000000,.015]];
 const SME_OVERRUN_CAP=24000000;  /* 20,000,000 plus the 20% margin allowed once by the same article */
 function smeTax(turnover){
+  if(!isFinite(turnover) || turnover<0) return {invalid:true};
   for(let i=0;i<SME.length;i++){
     const cap=SME[i][0], r=SME[i][1];
     if(turnover<cap || (i===SME.length-1 && turnover<=cap)) return {rate:r, tax:turnover*r, cap};
@@ -961,6 +1018,7 @@ function saveHandoff(){ try{ localStorage.setItem(HKEY, JSON.stringify(handoff))
 const STATS_KEY = "muyassir.stats.v1";
 function statsRead(){ try{ return JSON.parse(localStorage.getItem(STATS_KEY)||"{}"); }catch(e){ return {}; } }
 function statsBump(q){
+  if(idHit(q)) return;                       /* a personal number is never counted or stored */
   const k = norm(q).slice(0,140); if(!k) return;
   const st = statsRead();
   st[k] = { n:(st[k]&&st[k].n||0)+1, t:new Date().toISOString() };
@@ -978,6 +1036,29 @@ function renderStats(){
     : `<p class="note">${t("statsEmpty")}</p>`;
 }
 let turns = [];   /* this session's exchanges, in memory only, so an export can carry them */
+/* an older build could store a question holding a national ID or a tax number (Arabic-Indic
+   digits slipped past the guard). Those keys are removed from this device on boot. */
+function purgeStoredIds(){
+  try{
+    const st=statsRead(); let changed=false;
+    for(const k of Object.keys(st)){ if(idHit(k)){ delete st[k]; changed=true; } }
+    if(changed) localStorage.setItem(STATS_KEY, JSON.stringify(st));
+  }catch(e){}
+  try{
+    const ho=JSON.parse(localStorage.getItem(HKEY)||"[]");
+    if(Array.isArray(ho)){
+      const kept=ho.filter(function(h){ return !idHit(h&&h.q); });
+      if(kept.length!==ho.length){ handoff=kept; localStorage.setItem(HKEY, JSON.stringify(kept)); }
+    }
+  }catch(e){}
+  try{
+    const rv=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");
+    if(Array.isArray(rv)){
+      const kept=rv.filter(function(x){ return !idHit(x&&x.q); });
+      if(kept.length!==rv.length) localStorage.setItem(REVIEW_KEY, JSON.stringify(kept));
+    }
+  }catch(e){}
+}
 function addHandoff(q, why){
   if(idHit(q)){ toast(t("privBlockedToast")); return; }
   const ctx = turns.slice(-3).map(x=>({q:x.q, a:x.a}));
@@ -1004,6 +1085,10 @@ const bodyHTML = txt => {
 };
 
 /* ================= renderers ================= */
+/* only a government domain is presented as the official text; any other link is just a source */
+const OFFICIAL_HOST=/(^|\.)gov\.eg$/i;
+function isOfficialUrl(u){ try{ return OFFICIAL_HOST.test(new URL(u, location.href).hostname); }catch(e){ return false; } }
+function openSrcLabel(u){ return t(isOfficialUrl(u) ? "openSrc" : "openSrcOther"); }
 function srcBlock(e){
   const s=e.src;
   const st = s.status==="ended" ? `<span class="tag dead">${t("ended")}</span>` : `<span class="tag live">${t("live")}</span>`;
@@ -1017,15 +1102,22 @@ function srcBlock(e){
 }
 /* follow-up questions come from the knowledge base itself: other entries that share key terms
    with the one that matched, or cite the same law. Nothing is generated. */
+/* Three follow-ups for every entry, built from the knowledge base itself: entries that share key
+   terms score highest, then entries on the same law, then entries in force in the same period.
+   Nothing is generated and every suggestion is another sourced entry. */
 function followUps(e, n){
-  const keyOf = x => ((LANG==="en" ? (x.keysEn||x.keys||[]) : (x.keys||[]))).map(k=>String(k).toLowerCase());
-  const mine = new Set(keyOf(e));
+  n = n || 3;
+  const wordsOf = x => new Set(toks((LANG==="en"?x.en.t:x.ar.t)+" "+((x.keys||[]).join(" "))+" "+((x.keysEn||[]).join(" "))));
+  const mine = wordsOf(e);
   const scored = KB.filter(x=>x.id!==e.id).map(x=>{
-    const shared = keyOf(x).filter(k=>mine.has(k)).length;
-    const sameLaw = (x.src && e.src && x.src.law === e.src.law) ? 1 : 0;
-    return {x:x, s:shared*2+sameLaw};
-  }).filter(o=>o.s>0).sort((a,b)=>b.s-a.s);
-  return scored.slice(0, n||3).map(o=> LANG==="en" ? o.x.en.t : o.x.ar.t);
+    /* a rare shared word says more about relatedness than a word every entry uses */
+    let shared=0; for(const w of wordsOf(x)) if(mine.has(w)) shared += 1/(1+(DF.get(w)||0));
+    const sameLaw = (x.src && e.src && x.src.law === e.src.law) ? 2 : 0;
+    const sameFrom = (x.src && e.src && x.src.from === e.src.from) ? 1 : 0;
+    const sameStatus = (x.src && e.src && x.src.status === e.src.status) ? 1 : 0;
+    return {x:x, s:shared*3+sameLaw+sameFrom+sameStatus};
+  }).sort((a,b)=> b.s-a.s || (a.x.id<b.x.id?-1:1));
+  return scored.slice(0,n).map(o=> LANG==="en" ? o.x.en.t : o.x.ar.t);
 }
 function answerCard(e, conf, hits, q, ai){
   const label = conf>=0.85? t("confHigh") : t("confMid");
@@ -1037,7 +1129,7 @@ function answerCard(e, conf, hits, q, ai){
     <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
     ${(()=>{ const f=followUps(e,3); return f.length?`<p class="hint" style="margin:10px 0 0">${t("followUp")}</p><div class="chips">${f.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""; })()}
     <div class="acts">
-      <a class="btn" href="${e.src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a>
+      <a class="btn" href="${e.src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(e.src.url)}</a>
       <button class="btn" data-copy="${esc((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
       <button class="btn" data-hand="${esc(q)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button>
     </div>
@@ -1070,7 +1162,7 @@ function salaryOverCard(value){
       ? "Above EGP 600,000 of annual net income, Article 8 (as replaced by Law 7 of 2024) switches to a different column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. The published table does not settle how the EGP 20,000 personal exemption meets those columns, so this calculator does not print a figure for this range. Check it at your tax office or with your accountant; the official text is in the link."
       : "فوق 600,000 جنيه صافي دخل سنوي، المادة 8 (المستبدلة بالقانون 7 لسنة 2024) بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الجدول المنشور مش بيحدد إزاي الإعفاء الشخصي 20,000 بيتقاطع مع الأعمدة دي، فالحاسبة مش بتحسب الحالة دي ومش بتحط رقم. راجع مأموريتك أو محاسبك، والنص الرسمي في الرابط."}</p>
     ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
-    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
   </div>`;
 }
 function smeOverrunCard(value){
@@ -1088,10 +1180,11 @@ function smeOverrunCard(value){
     <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Turnover above EGP 20,000,000":"حجم الأعمال فوق 20 مليون جنيه"}</h3>
     <p class="ans" style="margin:0">${body}</p>
     ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
-    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
   </div>`;
 }
 function calcCard(kind, value){
+  value = Math.max(0, Number(value)||0);   /* a negative or non-numeric amount is never computed */
   if(kind==="salary"){
     const r=salaryTax(value);
     if(r.over600k) return salaryOverCard(value);
@@ -1102,7 +1195,7 @@ function calcCard(kind, value){
       <div class="out"><div class="big">${fmt(r.tax)} ${LANG==="en"?"EGP":"جنيه"}</div>
         <div class="small">${LANG==="en"?"after the 20,000 personal exemption; taxable base ":"بعد الإعفاء الشخصي 20,000؛ الوعاء "}${fmt(r.base)}</div></div>
       <table class="breakdown"><thead><tr><th>${LANG==="en"?"Band":"الشريحة"}</th><th>${LANG==="en"?"Amount":"المبلغ"}</th><th>${LANG==="en"?"Rate":"النسبة"}</th><th>${LANG==="en"?"Tax":"الضريبة"}</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
       ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
     </div>`;
   }
@@ -1116,7 +1209,7 @@ function calcCard(kind, value){
         <div class="small">${LANG==="en"?"rate ":"النسبة "}${(r.rate*100)}% ${LANG==="en"?"of turnover (Art. 10, Law 6 of 2025)":"من حجم الأعمال (م 10 من القانون 6 لسنة 2025)"}</div></div>
       <p class="basis">${LANG==="en"?"Assumes the business opted in, files on time, joined the e-invoice system, and is not an excluded consultancy (Art. 4).":"بافتراض إن المشروع طلب الاستفادة، وبيقدم الإقرارات في مواعيدها، ومنضم لمنظومة الفاتورة الإلكترونية، ومش من الأنشطة المستثناة في المادة 4."}</p>
       ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
-      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
     </div>`;
   }
   return "";
@@ -1131,13 +1224,14 @@ function parseAmount(qn){
   let v = Number(m[1].replace(/,/g,""));
   if(m[2]==="الف") v*=1000;
   if(m[2]==="مليون") v*=1000000;
-  return isFinite(v)? v : null;
+  if(!isFinite(v) || v<0) return null;   /* a negative amount is not a turnover */
+  return v;
 }
 /* ================= privacy guard =================
    TAX-02 forbids processing personal data. A national ID or a tax registration number is
    blocked before the question reaches the model, before it is stored and before any export. */
 function idHit(raw){
-  const t0 = String(raw||"");
+  const t0 = toAsciiDigits(String(raw||""));   /* Arabic-Indic digits are the same digits */
   const compact = t0.replace(/(\d)[\s\u2010-\u2015.\/-](?=\d)/g, "$1");
   if(/(^|\D)([23]\d{13})(?!\d)/.test(compact)) return "nid";
   const re = /\d[\d\s\u2010-\u2015.\/-]*\d/g; let m;
@@ -1168,7 +1262,9 @@ async function ask(qRaw){
   push(`<div class="msg user">${esc(q)}</div>`);
   const qn = norm(q);
   statsBump(q);
-  const val = parseAmount(qn);
+  /* "-5000" must never reach a calculator: a minus sign is not a figure */
+  const negAmount = /(^|[^\d])-[\s\u0660-\u0669\u06F0-\u06F9\d]/.test(q);
+  const val = negAmount ? null : parseAmount(qn);
   const salaryWord=/(راتب|مرتب|دخل شخصي|معاش)/.test(qn);
   const smeWord=/(حجم|مبيعات|ايراد|اعمال|دخل المشروع|تيرن اوفر)/.test(qn);
   if(val && val>1000 && salaryWord && !smeWord){ push(calcCard("salary", val)); noteTurn(q, LANG==="en"?"salary calculator":"حاسبة المرتبات"); return; }
@@ -1325,11 +1421,14 @@ async function ocrStart(file){
     OCR.st="reading"; OCR.prog=0; ocrRender();
     const w=await ocrWorker();
     const r=await w.recognize(file);
-    const txt=String((r && r.data && r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    const rawTxt=String((r && r.data && r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    /* the reader mixes scripts inside one number ("8٠0"): ASCII everywhere, so the confirmed text
+       parses exactly like a typed question */
+    const txt=toAsciiDigits(rawTxt);
     OCR.st="done"; OCR.prog=1; ocrRender();
     const box=document.getElementById("ocrText"), note=document.getElementById("ocrNote");
     if(box) box.value=txt;
-    const hasArDigits = /[\u0660-\u0669\u06F0-\u06F9]/.test(txt);
+    const hasArDigits = AR_DIGITS.test(rawTxt);
     OCR.digits = !!hasArDigits;
     if(note) note.textContent = txt ? (hasArDigits ? t("ocrDigits") : t("ocrExp")) : t("ocrNoText");
     /* a hard stop: with Arabic digits in the text the question cannot be sent until the numbers are confirmed */
@@ -1395,10 +1494,13 @@ function revSave(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)
 function revParse(text){
   const raw=String(text||"").replace(/\r/g,"");
   if(!raw.trim()) return [];
-  try{
-    const j=JSON.parse(raw);
-    if(j && Array.isArray(j.items)) return j.items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||"")})).filter(x=>x.q);
-  }catch(e){}
+  const mapItems = items => items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||"")})).filter(x=>x.q);
+  const asJson = txt => { try{ const j=JSON.parse(txt); if(j && Array.isArray(j.items)) return mapItems(j.items); }catch(e){} return null; };
+  /* our own export first: the marker block carries the review exactly as it was saved */
+  const mi=raw.indexOf(REV_MARK);
+  if(mi>=0){ const got=asJson(raw.slice(mi+REV_MARK.length).trim()); if(got && got.length) return got; }
+  const whole=asJson(raw.trim());
+  if(whole && whole.length) return whole;
   const out=[];
   const tabLines=raw.split("\n").filter(l=>l.includes("\t"));
   if(tabLines.length && tabLines.every(l=>/^\d{4}-\d\d-\d\dT/.test(l.split("\t")[0]))){
@@ -1439,11 +1541,15 @@ function renderReview(){
       +'</div>';
   }).join("");
 }
+const REV_MARK="--- muyassir-review ---";
 function revReviewText(){
   const head=(LANG==="en"?"Muyassir export - local review":"مراجعة محلية لتصدير مُيَسِّر");
   const d=new Date();
   const lines=review.map((it,i)=>(i+1)+") "+it.q+"\n   "+t("revStatus")+": "+revStLabel(it.status||"open")+(it.note?("\n   "+t("revNoteLabel")+": "+it.note):""));
-  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n");
+  /* the readable part is for the person; the block under the marker is what the app reads back,
+     so its own export reopens with the same questions, statuses and notes */
+  const items=review.map(it=>({q:String(it.q||""),why:String(it.why||""),ctx:Array.isArray(it.ctx)?it.ctx.map(String):[],status:(it.status==="answered"||it.status==="nosource")?it.status:"open",note:String(it.note||"")}));
+  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n")+"\n\n"+REV_MARK+"\n"+JSON.stringify({format:"muyassir-review",v:1,items:items});
 }
 document.getElementById("revFile").addEventListener("change", e=>{
   const f=e.target.files && e.target.files[0];
@@ -1493,54 +1599,69 @@ function renderSources(){
     document.querySelector("#srcTable tbody").insertAdjacentHTML("beforeend", rej);
   }
   document.getElementById("srcFoot").textContent = LANG==="en"
-    ? "Coverage limit: "+KB.length+" entries only. Questions about table-schedule goods, penalties, transfer pricing, double-tax treaties, customs and social insurance are outside this base and are handed off. Verification date for every entry: "+VERIFIED+"."
-    : "حد التغطية: "+KB.length+" مدخل بس. أسئلة جدول السلع، والغرامات ومقابل التأخير، والتسعير التحويلي، واتفاقيات منع الازدواج، والجمارك، والتأمينات الاجتماعية خارج القاعدة وبتتحول لموظف. تاريخ التحقق لكل مدخل: "+VERIFIED+".";
+    ? "Coverage limit: "+KB.length+" entries only. Questions about table-schedule goods, penalties, transfer pricing, double-tax treaties, customs and social insurance are outside this base and are handed off. Verification date for the whole base: "+VERIFIED+"."
+    : "حد التغطية: "+KB.length+" مدخل بس. أسئلة جدول السلع، والغرامات ومقابل التأخير، والتسعير التحويلي، واتفاقيات منع الازدواج، والجمارك، والتأمينات الاجتماعية خارج القاعدة وبتتحول لموظف. تاريخ التحقق للقاعدة كلها: "+VERIFIED+".";
 }
 
 /* ================= calculators ================= */
 function renderCalcs(){
   const en=LANG==="en";
+  /* a language switch rebuilds this markup, so the numbers already typed (and the chosen VAT
+     rate) are carried over instead of snapping back to the defaults */
+  const keep={};
+  ["c1","c2","c3","c3r"].forEach(function(id){ const el=document.getElementById(id); if(el) keep[id]=el.value; });
+  const v1=keep.c1!==undefined?keep.c1:"240000";
+  const v2=keep.c2!==undefined?keep.c2:"800000";
+  const v3=keep.c3!==undefined?keep.c3:"10000";
+  const v3r=keep.c3r!==undefined?keep.c3r:"0.14";
   document.getElementById("calcs").innerHTML=`
   <div class="calc">
     <h3>${en?"Salary tax":"ضريبة المرتبات"}</h3>
     <p class="sub">${en?"Annual net income, Art. 8 brackets":"صافي الدخل السنوي، شرائح المادة 8"}</p>
-    <div class="field"><label>${en?"Annual net income (EGP)":"صافي الدخل السنوي (جنيه)"}</label><input id="c1" type="number" value="240000" min="0" step="1000"></div>
+    <div class="field"><label>${en?"Annual net income (EGP)":"صافي الدخل السنوي (جنيه)"}</label><input id="c1" type="text" inputmode="decimal" autocomplete="off" value="${esc(v1)}"></div>
     <div class="out" id="o1"></div>
     <p class="basis">${en?"Personal exemption EGP 20,000 (Art. 13(1)) then Art. 8 bands. Excludes other reliefs and the phase-out above EGP 600,000.":"إعفاء شخصي 20,000 جنيه (م 13 بند 1) ثم شرائح المادة 8. مش داخل فيها إعفاءات تانية ولا التضييق فوق 600 ألف."}</p>
   </div>
   <div class="calc">
     <h3>${en?"Simplified SME tax":"الضريبة المبسطة للمشروعات"}</h3>
     <p class="sub">${en?"Turnover up to EGP 20m, Art. 10 of Law 6/2025":"حجم أعمال لحد 20 مليون، م 10 من القانون 6/2025"}</p>
-    <div class="field"><label>${en?"Annual turnover (EGP)":"حجم الأعمال السنوي (جنيه)"}</label><input id="c2" type="number" value="800000" min="0" step="10000"></div>
+    <div class="field"><label>${en?"Annual turnover (EGP)":"حجم الأعمال السنوي (جنيه)"}</label><input id="c2" type="text" inputmode="decimal" autocomplete="off" value="${esc(v2)}"></div>
     <div class="out" id="o2"></div>
     <p class="basis">${en?"Assumes opt-in and eligibility under Arts. 3 and 4. No withholding or advance payments under Art. 11.":"بافتراض طلب الاستفادة واستيفاء شروط المادتين 3 و4. مفيش خصم ولا دفعات مقدمة (م 11)."}</p>
   </div>
   <div class="calc">
     <h3>${en?"VAT":"ضريبة القيمة المضافة"}</h3>
     <p class="sub">${en?"Art. 3 rates":"نِسب المادة 3"}</p>
-    <div class="field"><label>${en?"Amount (EGP)":"المبلغ (جنيه)"}</label><input id="c3" type="number" value="10000" min="0" step="100"></div>
+    <div class="field"><label>${en?"Amount (EGP)":"المبلغ (جنيه)"}</label><input id="c3" type="text" inputmode="decimal" autocomplete="off" value="${esc(v3)}"></div>
     <div class="field"><label>${en?"Rate":"النسبة"}</label>
-      <select id="c3r"><option value="0.14">${en?"14% general":"14% السعر العام"}</option><option value="0.05">${en?"5% machinery / equipment":"5% آلات ومعدات إنتاج"}</option><option value="0">${en?"0% exports":"0% تصدير"}</option></select></div>
+      <select id="c3r"><option value="0.14"${v3r==="0.14"?" selected":""}>${en?"14% general":"14% السعر العام"}</option><option value="0.05"${v3r==="0.05"?" selected":""}>${en?"5% machinery / equipment":"5% آلات ومعدات إنتاج"}</option><option value="0"${v3r==="0"?" selected":""}>${en?"0% exports":"0% تصدير"}</option></select></div>
     <div class="out" id="o3"></div>
     <p class="basis">${en?"Excludes the annexed schedule's special rates and exempt goods.":"مش داخل فيها أسعار الجدول المرافق ولا السلع المعفاة."}</p>
   </div>`;
   const c1=document.getElementById("c1"), c2=document.getElementById("c2"), c3=document.getElementById("c3"), c3r=document.getElementById("c3r");
-  function up1(){ const v=Number(c1.value||0), r=salaryTax(v);
+  /* typed or pasted Arabic-Indic digits are read the same as ASCII ones, and a negative amount
+     is clamped to zero instead of being computed */
+  const readNum = el => {
+    const v = Number(toAsciiDigits(el.value).replace(/[,\s]/g,""));
+    if(!isFinite(v) || v<0){ el.value="0"; return 0; }
+    return v;
+  };
+  function up1(){ const v=readNum(c1), r=salaryTax(v);
     document.getElementById("o1").innerHTML = r.over600k
       ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("salOverShort")}</div>`
       : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"taxable base ":"الوعاء "}${fmt(r.base)}</div>`; }
-  function up2(){ const v=Number(c2.value||0), r=smeTax(v);
+  function up2(){ const v=readNum(c2), r=smeTax(v);
     document.getElementById("o2").innerHTML = r.overrun
       ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("smeOverShort")}</div>`
       : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${(r.rate*100)}% ${en?"of turnover":"من حجم الأعمال"}</div>`; }
-  function up3(){ const v=Number(c3.value||0), r=Number(c3r.value);
+  function up3(){ const v=readNum(c3), r=Number(c3r.value);
     document.getElementById("o3").innerHTML=`<div class="big">${fmt(v*r)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"total ":"الإجمالي "}${fmt(v+v*r)}</div>`; }
   c1.oninput=up1; c2.oninput=up2; c3.oninput=up3; c3r.onchange=up3; up1(); up2(); up3();
 }
 
 /* ================= shell ================= */
 function renderIntro(){
-  stream.innerHTML=`<div class="msg bot intro">
+  const html=`<div class="msg bot intro">
     <div class="msghead"><span class="pill verified">مُيَسِّر · نسخة تجريبية</span><span class="pill">${KB.length} ${LANG==="en"?"entries":"مدخل"}</span><span class="pill">${VERIFIED}</span></div>
     <div class="ans" dir="auto">${bodyHTML(t("intro"))}</div>
     <div class="chips">
@@ -1552,6 +1673,11 @@ function renderIntro(){
       <button class="chip" data-q="${esc(t("ex6"))}">${esc(t("ex6"))}</button>
     </div>
   </div>`;
+  /* switching language translates the shell; it must never throw the conversation away */
+  const first=stream.firstElementChild;
+  if(first && first.classList.contains("intro")){ first.outerHTML=html; return; }
+  if(stream.children.length) return;
+  stream.innerHTML=html;
 }
 function renderSide(){
   document.getElementById("chips").innerHTML=[t("ex1"),t("ex2"),t("ex3"),t("ex4"),t("ex5"),t("ex6")]
@@ -1599,6 +1725,7 @@ document.querySelector(".side").addEventListener("click", e=>{ const b=e.target.
 
 /* boot */
 loadEntries().then(function(){
+purgeStoredIds();
 revLoad();
 applyLang();
 aiBoot();

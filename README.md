@@ -6,14 +6,15 @@ A citizen-facing assistant: ask a tax question, get an answer with the law behin
 
 ## What it does
 
-Four tabs:
+Five tabs:
 
 | Tab | What it does |
 | --- | --- |
-| المحادثة (Chat) | Ask a question in Arabic or English. Every answer arrives with a source card. |
+| المحادثة (Chat) | Ask a question in Arabic or English, typed or read from a picture. Every answer arrives with a source card. |
 | الحاسبة (Calculators) | Salary tax, the simplified turnover regime, and VAT. |
-| سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. |
-| التحويل لموظف (Handoff) | Every question the app refused, with its timestamp and the reason, ready to send to a person. |
+| سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. One verification date covers the whole base and is printed under the table, not on each row. |
+| تصدير الأسئلة (Export) | Every question the app refused, with its timestamp and the reason, kept on the device in a list the user controls. Nothing is sent: the user can copy it, download it, or open a `mailto:` / `wa.me` draft. |
+| مراجعة محلية (Local review) | Open that export back in the app, give each question a status and a note, and download the review. The export carries a machine-readable block, so the app reads its own file back and the round trip keeps every status and note. |
 
 Every answer card carries the law, the article, the date the rule took effect, a `ساري` / `منتهي السريان` tag, the date it was last checked against the published text, and a link to that text.
 
@@ -27,13 +28,13 @@ By default the app matches questions by deterministic keyword scoring over its 1
 
 - **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights). The browser runs it with ONNX Runtime Web (WASM), inside the page.
 - **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
-- **What it never does:** it never writes an answer. It produces a vector for the question, compares it with 12 pre-computed vectors (one per answerable entry), and returns an entry id. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
+- **What it never does:** it never writes an answer. It produces a vector for the question, compares it with 12 pre-computed vectors (one per entry the model can answer; the repealed flat-amount entry is keyword-only), and returns an entry id. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
 - **What it costs:** about 92 MB, once. The first time it is switched on, the app downloads the model files from its own folder, decompresses them in the browser, and the service worker keeps them, so after that the model loads from the device and works with no connection. Without it the app is the same 100 KB page it always was, and everything except semantic matching works.
 - **Turn it off:** the same control unloads it and returns to keyword matching.
 
 ### What it changes
 
-On 16 real colloquial questions written for this corpus (Egyptian Arabic phrasing, not the corpus wording), the keyword matcher answered **9 of 16** correctly and the rest went to handoff. With the local model on, **13 of 16** were answered with the right entry. On 10 out-of-coverage questions (foreign tax, rent, penalties, customs, shares, social insurance, and three non-tax questions) the app declined **10 of 10** with and without the model: the curated out-of-coverage list stays absolute, and a question that sits closer to the out-of-coverage probes than to any entry is declined rather than answered.
+On 16 real colloquial questions written for this corpus (Egyptian Arabic phrasing, not the corpus wording), the keyword matcher answered **9 of 16** correctly and the rest went to handoff. That measurement is from the 7 December 2026 build. The matcher changed on 8 December 2026 (Arabic-Indic digits, weighting for phrases an entry shares with the law's own name, a required margin over the runner-up), and on the 24-question set used for that change it routes **24 of 24** to the intended entry with the model off. With the local model on, **13 of 16** were answered with the right entry. On 10 out-of-coverage questions (foreign tax, rent, penalties, customs, shares, social insurance, and three non-tax questions) the app declined **10 of 10** with and without the model: the curated out-of-coverage list stays absolute, and a question that sits closer to the out-of-coverage probes than to any entry is declined rather than answered.
 
 The model does not fix everything. Two small-business questions still land on a neighbouring entry, and the model never overrides the curated out-of-coverage list.
 
@@ -51,11 +52,12 @@ That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (
 
 - **Not a generative model.** Nothing in the app generates legal text. Either a small local embedding model picks one of the 13 fixed entries, or keyword scoring does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
+- **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`) or the General Authority for Investment (`gafi.gov.eg`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي» — the button says «افتح المصدر» instead.
 - **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. Every file the page asks for, including the model weights, is served from its own folder on the same host.
 
 ## Sending a question to a person
 
-A refused question is queued in the Handoff tab with its time and the reason it was refused. From there the citizen can send it on:
+A refused question is kept in the Export tab with its time and the reason it was refused. From there the citizen can send it on:
 
 - **Email** — a `mailto:` draft with the question, the timestamp and the reason already written.
 - **WhatsApp** — a `wa.me` share with the same text, into whichever chat the citizen picks.
@@ -101,7 +103,7 @@ Opening `index.html` by double-click still works for a quick look at everything 
 index.html                        the whole app: HTML, CSS and JS in one file
 manifest.json                     web app manifest (name, icons, standalone display)
 sw.js                             service worker: caches the app shell, and the model once used
-ai-index.json                     the 12 entry vectors and 14 out-of-coverage probes (95 KB)
+ai-index.json                     the 12 entry vectors the model uses and 14 out-of-coverage probes (95 KB)
 transformers.min.js               @huggingface/transformers, the model runtime (Apache-2.0)
 ort-wasm-simd-threaded.asyncify.mjs   ONNX Runtime Web loader (MIT)
 ort-wasm-simd-threaded.asyncify.wasm.gz   ONNX Runtime Web WASM binary, gzipped (6.6 MB)
@@ -114,11 +116,11 @@ icon-512-maskable.png             PWA icon, maskable safe zone (512)
 README.md                         this file
 ```
 
-When you change `index.html`, bump the `CACHE` name in `sw.js` (for example `muyassir-shell-v4`) so installed copies pick up the new version.
+When you change `index.html`, bump the `CACHE` name in `sw.js` (currently `muyassir-shell-v6`) so installed copies pick up the new version.
 
 ## Coverage
 
-13 entries drawn from 9 laws: income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, and the 5% e-invoice incentive.
+13 entries drawn from 6 laws (9 distinct citations, because some entries quote one amended article of a law): income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, and the 5% e-invoice incentive.
 
 Known gaps, which the app declines on: foreign tax, rental income in detail, capital gains in detail, penalties, customs, transfer pricing, social insurance.
 
@@ -126,7 +128,7 @@ Known gaps, which the app declines on: foreign tax, rental income in detail, cap
 
 A photo or a screenshot of a document can be turned into text on the device: Tesseract, its SIMD core and the Arabic traineddata (15.4 MB in total, gzipped, under `ocr/`) are stored in the repository, so the image is never uploaded and no third party is contacted. The download is offered only on wifi or ethernet; on anything else the app states the size and waits for a press.
 
-Arabic letters read well, Arabic-Indic digits do not: on a clean rendered test line the reader returned "00/" for ٨٠٠ and "٠١" for ١٠. So when the extracted text contains Arabic digits the question cannot be sent until the user ticks a box confirming they checked the numbers, and the box says what went wrong in our own test. Text without Arabic digits needs no extra step.
+Arabic letters read well, Arabic-Indic digits do not: on a clean rendered test line the reader returned "00/" for ٨٠٠ and "٠١" for ١٠, and a clean line «حجم أعمالي ٨٠٠ ألف جنيه» came back with mixed scripts ("8٠0"). Recognised Arabic-Indic digits are now converted to 0-9 in the textarea, and the confirmed text goes through exactly the same parser as a typed question, so the amount is picked up. The reader still mixes scripts, so when the raw output contained Arabic digits the app keeps a checkbox that must be ticked before the question can be sent until the user ticks a box confirming they checked the numbers, and the box says what went wrong in our own test. Text without Arabic digits needs no extra step.
 
 ## Voice: measured, and left out of the demo
 
