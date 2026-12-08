@@ -139,7 +139,15 @@ Reading a question out loud was the last item on the list. It was built and meas
 
 Both are fast enough to demo. An earlier round of measurements put whisper-base above 110 seconds for the same six seconds; that number was wrong, caused by CPU contention on the test machine, not by the browser, and it is corrected here.
 
-Accuracy is what keeps it out: on clean studio Arabic the base model returns «بسم الله رحمن رحيم» for «بسم الله الرحمن الرحيم», and on a 1960s Egyptian radio recording the gist survives while several words are wrong (المحيط came out المحيث, الخليج came out الثلية). It has not been measured on a clean phone recording.
+Accuracy is what keeps it out: on clean studio Arabic the base model returns «بسم الله رحمن رحيم» for «بسم الله الرحمن الرحيم», and on a 1960s Egyptian radio recording the gist survives while several words are wrong (المحيط came out المحيث, الخليج came out الثلية).
+
+A real recording settles it. A 6.87-second WhatsApp voice note from a phone in a quiet room, asked to say «أنا عندي مشروع صغير حجم أعماله ٨٠٠ ألف جنيه، بدفع ضريبة إزاي؟», went through the same build:
+
+| input | wall time | transcript |
+|---|---|---|
+| the voice note, 6.87 s | 10 s | « أنا عندي مشروح صغير حد مع أعماله تنمي تلفيقني برد فعضر بزعي» |
+
+The turnover figure did not survive: ٨٠٠ ألف came back as «تنمي». The matcher declined that text, with the simplified-regime entry offered among its suggestions; the same sentence typed correctly matches that entry.
 
 Cross-origin isolation was measured too, with a service worker that injects the COOP/COEP headers GitHub Pages cannot send. It does make the page cross-origin isolated and makes SharedArrayBuffer available, but it changed nothing here: the runtime ran one thread on a one-core test machine, and the same model already ran in 4-6 seconds without it. It would also replace this app's own service worker, which owns offline mode and the model cache, so it is not used.
 
