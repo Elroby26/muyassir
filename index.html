@@ -197,6 +197,7 @@
     <button role="tab" data-tab="calc" aria-selected="false"><span id="tabCalc">الحاسبة</span></button>
     <button role="tab" data-tab="src" aria-selected="false"><span id="tabSrc">سجل المصادر</span></button>
     <button role="tab" data-tab="hand" aria-selected="false"><span id="tabHand">التحويل لموظف</span> <span class="count" id="hoCount">0</span></button>
+    <button role="tab" data-tab="rev" aria-selected="false"><span id="tabRev">مراجعة محلية</span> <span class="count" id="revCount">0</span></button>
   </nav>
 
   <!-- ============ CHAT ============ -->
@@ -289,6 +290,22 @@
         <button class="btn" id="hoDl" type="button">نزّل ملف نصي</button>
         <button class="btn ghost" id="hoClear" type="button">امسح القائمة</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ LOCAL REVIEW WORKSPACE ============ -->
+  <section id="view-rev" hidden>
+    <div class="card pad">
+      <h2 class="sec" id="revTitle">مراجعة محلية للتصدير</h2>
+      <p class="note" id="revIntro"></p>
+      <div class="acts" style="margin:12px 0">
+        <label class="btn primary" for="revFile" id="revPickLabel">افتح ملف تصدير</label>
+        <input id="revFile" type="file" accept=".txt,.json,text/plain,application/json" style="display:none">
+        <button class="btn" id="revDl" type="button">نزّل المراجعة</button>
+        <button class="btn ghost" id="revClear" type="button">امسح المراجعة</button>
+      </div>
+      <p class="note" id="revPriv"></p>
+      <div id="revList"></div>
     </div>
   </section>
 
@@ -488,6 +505,16 @@ const T = {
     hoEmpty:"مفيش أسئلة محوّلة لحد الآن.", hoCopy:"انسخ القائمة", hoDl:"نزّل ملف نصي", hoClear:"امسح القائمة", hoCleared:"اتمسحت",
     hoMail:"ابعت بالبريد", hoWa:"ابعت على واتساب", hoSubject:"سؤال من مُيَسِّر",
     hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. التطبيق نفسه مش بيبعت حاجة لأي سيرفر؛ الإرسال بيحصل من بريدك أو واتساب لما تضغط أنت.",
+    tabRev:"مراجعة محلية", revTitle:"مراجعة محلية للتصدير",
+    revIntro:"افتح ملف التصدير اللي نزّلته من التطبيق ومرّ عليه هنا: لكل سؤال تسجّل حالته وملاحظتك. كله على الجهاز — مفيش سيرفر ومفيش طابور موظفين، والمراجعة بتتنزّل كملف لما تخلص.",
+    revPickLabel:"افتح ملف تصدير", revDl:"نزّل المراجعة", revClear:"امسح المراجعة",
+    revPriv:"الملف بيتقرأ ويتحفظ في المتصفح على جهازك بس. التطبيق مش بيبعت حاجة لأي سيرفر، ولو الملف فيه رقم قومي أو رقم تسجيل ضريبي بيترفض ومش بيتحفظ.",
+    revEmpty:"مفيش ملف مفتوح. نزّل التصدير من تبويب «تصدير الأسئلة» وافتحه هنا.",
+    revNotePh:"ملاحظتك على السؤال…", revStatus:"الحالة", revNoteLabel:"الملاحظة",
+    revStOpen:"مفتوح", revStAnswered:"اتجاوب", revStNoSource:"محتاج مصدر",
+    revImported:"اتفتح: ", revBlocked:"الملف فيه رقم قومي أو رقم تسجيل ضريبي. امسحه من الملف الأول وبعدين افتحه تاني.",
+    revBadFile:"الملف مش مفهوم. افتح ملف التصدير زي ما نزّلته من التطبيق.",
+    revCleared:"اتمسحت المراجعة", revSaved:"المراجعة نزلت كملف", revEmptyFile:"الملف فاضي.",
     notMineWhy:"الإجابة الموثّقة اللي ظهرت مش مطابقة لسؤالي.",
     srcTitle:"سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ",
     srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بتاريخ تحقق ومدة سريان. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
@@ -533,6 +560,16 @@ const T = {
     hoEmpty:"Nothing handed off yet.", hoCopy:"Copy list", hoDl:"Download .txt", hoClear:"Clear", hoCleared:"Cleared",
     hoMail:"Send by email", hoWa:"Send on WhatsApp", hoSubject:"A question from Muyassir",
     hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. The app itself sends nothing to any server; the message goes out from your own mail app or WhatsApp when you press send.",
+    tabRev:"Local review", revTitle:"Local review of an export",
+    revIntro:"Open the export file you downloaded from the app and work through it here: give each question a status and a note. Everything stays on this device - no server, no staff queue - and the review downloads as a file when you are done.",
+    revPickLabel:"Open an export file", revDl:"Download the review", revClear:"Clear the review",
+    revPriv:"The file is read and kept in this browser on your device only. The app sends nothing to any server, and a file containing a national ID or tax registration number is refused rather than stored.",
+    revEmpty:"No file open. Download the export from the export tab and open it here.",
+    revNotePh:"Your note on this question...", revStatus:"Status", revNoteLabel:"Note",
+    revStOpen:"Open", revStAnswered:"Answered", revStNoSource:"Needs a source",
+    revImported:"Opened: ", revBlocked:"This file contains a national ID or tax registration number. Remove it from the file, then open it again.",
+    revBadFile:"That file was not recognised. Open the export file exactly as the app downloaded it.",
+    revCleared:"Review cleared", revSaved:"Review downloaded", revEmptyFile:"The file is empty.",
     notMineWhy:"The sourced answer shown did not match my question.",
     srcTitle:"Source log — every number traces to a text, a source and a date",
     srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a verification date and a validity period. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
@@ -1182,6 +1219,102 @@ document.getElementById("hoDl").onclick=()=>{
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
 document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
 
+/* ================= local review workspace ================= */
+const REVIEW_KEY="muyassir.review.v1";
+let review=[];   /* {q, why, ctx, status, note} - this device only */
+const REV_ST=[{k:"open"},{k:"answered"},{k:"nosource"}];
+const revStLabel=k=>t(k==="answered"?"revStAnswered":k==="nosource"?"revStNoSource":"revStOpen");
+function revLoad(){
+  try{ const raw=localStorage.getItem(REVIEW_KEY); if(!raw) return;
+    const j=JSON.parse(raw); if(Array.isArray(j)) review=j.filter(x=>x&&typeof x.q==="string");
+  }catch(e){ review=[]; }
+}
+function revSave(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); }catch(e){} }
+function revParse(text){
+  const raw=String(text||"").replace(/\r/g,"");
+  if(!raw.trim()) return [];
+  try{
+    const j=JSON.parse(raw);
+    if(j && Array.isArray(j.items)) return j.items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||"")})).filter(x=>x.q);
+  }catch(e){}
+  const out=[];
+  const tabLines=raw.split("\n").filter(l=>l.includes("\t"));
+  if(tabLines.length && tabLines.every(l=>/^\d{4}-\d\d-\d\dT/.test(l.split("\t")[0]))){
+    tabLines.forEach(l=>{ const p=l.split("\t"); const q=p.slice(1).join("\t").trim(); if(q) out.push({q:q,why:"",ctx:[],status:"open",note:""}); });
+    return out;
+  }
+  const labelRe=/^(السؤال|Question)\s*\d+\s*[—–-]/;
+  const ctxRe=/^(السياق اللي قبله|Context before it):\s*/;
+  const whyRe=/^(سبب التحويل|Why it was handed off):\s*/;
+  raw.split(/\n\s*\n/).forEach(b=>{
+    const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!lines.length || !labelRe.test(lines[0])) return;
+    const it={q:"",why:"",ctx:[],status:"open",note:""};
+    lines.slice(1).forEach(ln=>{
+      if(ctxRe.test(ln)) it.ctx=ln.replace(ctxRe,"").split("|").map(s=>s.trim()).filter(Boolean);
+      else if(whyRe.test(ln)) it.why=ln.replace(whyRe,"");
+      else if(!it.q) it.q=ln;
+      else if(!it.why) it.why=ln;
+    });
+    if(it.q) out.push(it);
+  });
+  return out;
+}
+function renderReview(){
+  document.getElementById("revCount").textContent=review.length;
+  const box=document.getElementById("revList");
+  if(!review.length){ box.innerHTML='<div class="empty">'+esc(t("revEmpty"))+'</div>'; return; }
+  box.innerHTML=review.map((it,i)=>{
+    const opts=REV_ST.map(s=>'<option value="'+s.k+'"'+(it.status===s.k?' selected':'')+'>'+esc(revStLabel(s.k))+'</option>').join("");
+    return '<div class="ho" style="display:block">'
+      +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">'
+      +'<span class="t">'+(i+1)+'</span>'
+      +'<span style="display:flex;gap:6px;align-items:center"><span class="hint">'+esc(t("revStatus"))+'</span><select data-ri="'+i+'" class="revst">'+opts+'</select></span></div>'
+      +'<div style="margin:6px 0" dir="auto">'+esc(it.q)+'</div>'
+      +(it.why?'<div class="why">'+esc(it.why)+'</div>':"")
+      +((it.ctx&&it.ctx.length)?'<div class="hint">'+esc(it.ctx.join(" | "))+'</div>':"")
+      +'<textarea data-ri="'+i+'" class="revnote" rows="2" placeholder="'+esc(t("revNotePh"))+'" style="width:100%;margin-top:6px">'+esc(it.note||"")+'</textarea>'
+      +'</div>';
+  }).join("");
+}
+function revReviewText(){
+  const head=(LANG==="en"?"Muyassir export - local review":"مراجعة محلية لتصدير مُيَسِّر");
+  const d=new Date();
+  const lines=review.map((it,i)=>(i+1)+") "+it.q+"\n   "+t("revStatus")+": "+revStLabel(it.status||"open")+(it.note?("\n   "+t("revNoteLabel")+": "+it.note):""));
+  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n");
+}
+document.getElementById("revFile").addEventListener("change", e=>{
+  const f=e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const items=revParse(rd.result);
+    if(!items.length){ toast(t("revBadFile")); e.target.value=""; return; }
+    const bad=items.filter(x=>idHit(x.q));
+    if(bad.length){ toast(t("revBlocked")); e.target.value=""; return; }
+    review=items; revSave(); renderReview(); toast(t("revImported")+items.length);
+    e.target.value="";
+  };
+  rd.readAsText(f);
+});
+document.getElementById("revList").addEventListener("input", e=>{
+  const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
+  if(el.classList.contains("revnote")) review[i].note=el.value;
+  else if(el.classList.contains("revst")) review[i].status=el.value;
+  revSave();
+});
+document.getElementById("revList").addEventListener("change", e=>{
+  const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
+  if(el.classList.contains("revst")){ review[i].status=el.value; revSave(); }
+});
+document.getElementById("revDl").onclick=()=>{
+  if(!review.length){ toast(t("revEmpty")); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([revReviewText()],{type:"text/plain;charset=utf-8"}));
+  a.download="muyassir-review.txt"; a.click(); URL.revokeObjectURL(a.href); toast(t("revSaved"));
+};
+document.getElementById("revClear").onclick=()=>{ review=[]; try{localStorage.removeItem(REVIEW_KEY);}catch(e){} renderReview(); toast(t("revCleared")); };
+
 /* ================= sources tab ================= */
 const EXTRA=[{t:"الخط الساخن وبيانات الاتصال بمصلحة الضرائب", basis:"صفحة «اتصل بنا» — مركز الاتصالات المتكامل", from:"ساري", status:"live", url:"https://eta.gov.eg/ar/content/atsl-bna", label:"مصلحة الضرائب المصرية — اتصل بنا"}];
 function renderSources(){
@@ -1275,6 +1408,8 @@ function applyLang(){
   set("statsTitle",t("statsTitle")); set("statsClear",t("statsClear"));
   set("hoTitle",t("hoTitle")); set("hoIntro",t("hoIntro")); set("hoCopy",t("hoCopy")); set("hoDl",t("hoDl")); set("hoClear",t("hoClear"));
   set("hoMail",t("hoMail")); set("hoWa",t("hoWa"));
+  set("tabRev",t("tabRev")); set("revTitle",t("revTitle")); set("revIntro",t("revIntro"));
+  set("revPickLabel",t("revPickLabel")); set("revDl",t("revDl")); set("revClear",t("revClear")); set("revPriv",t("revPriv"));
   set("srcTitle",t("srcTitle")); set("srcIntro",t("srcIntro"));
   set("th1",t("th1")); set("th2",t("th2")); set("th3",t("th3")); set("th4",t("th4")); set("th5",t("th5"));
   set("calcNoteTitle",t("calcNoteTitle")); set("calcNote",t("calcNote")); set("calcSideTitle",t("calcSideTitle")); set("calcSide",t("calcSide"));
@@ -1284,7 +1419,7 @@ function applyLang(){
   document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
   document.getElementById("k1v").textContent=KB.length;
   document.getElementById("k2v").textContent=new Set(KB.map(e=>e.src.law)).size;
-  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); aiRender();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); aiRender();
 }
 document.getElementById("langBtn").onclick=()=>{
   LANG = LANG==="en"?"ar":"en";
@@ -1294,16 +1429,17 @@ document.getElementById("langBtn").onclick=()=>{
 document.querySelectorAll("nav.tabs button").forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected", x===b?"true":"false"));
-    ["chat","calc","src","hand"].forEach(v=>{ document.getElementById("view-"+v).hidden = v!==b.dataset.tab; });
+    ["chat","calc","src","hand","rev"].forEach(v=>{ document.getElementById("view-"+v).hidden = v!==b.dataset.tab; });
   };
 });
 document.querySelector(".side").addEventListener("click", e=>{ const b=e.target.closest("button[data-q]"); if(b) ask(b.dataset.q); });
 
 /* boot */
 loadEntries().then(function(){
+revLoad();
 applyLang();
 aiBoot();
-const tab0=(location.hash.match(/tab=(chat|calc|src|hand)/)||[])[1];
+const tab0=(location.hash.match(/tab=(chat|calc|src|hand|rev)/)||[])[1];
 if(tab0){ const b=document.querySelector('nav.tabs button[data-tab="'+tab0+'"]'); if(b) b.click(); }
 const q0=(location.hash.match(/q=([^&]+)/)||[])[1];
 if(q0){ setTimeout(()=>ask(decodeURIComponent(q0.replace(/\+/g," "))), 60); }
