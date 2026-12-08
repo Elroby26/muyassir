@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-id" content="muyassir">
+<title>مُيَسِّر — عن التطبيق والخصوصية وشروط الاستخدام</title>
+<meta name="description" content="من يقف خلف مُيَسِّر، وما يحفظه على جهازك، وشروط الاستخدام، وكيف تبلّغ عن خطأ في محتوى قانوني.">
+<meta name="theme-color" content="#0e7c66">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+  :root{--ink:#0e1a2b;--ink2:#22344b;--muted:#5f7086;--line:#e2e6ea;--bg:#f4f6f4;--brand:#0e7c66;--brand-d:#0a5d4d;--warn:#8a5a00;--warnl:#fff8e6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.75}
+  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:19px;margin:28px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:18px 0 6px}
+  p,li{color:var(--ink2)}
+  .note{color:var(--muted);font-size:13.5px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(14,26,43,.06)}
+  .affil{background:var(--warnl);border:1px solid #f0dfae;border-radius:12px;padding:12px 14px;color:var(--warn);font-weight:600;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
+  code{background:#f2f4f6;padding:1px 5px;border-radius:6px;font-size:13px;direction:ltr;display:inline-block}
+  a{color:var(--brand-d)}
+  .back{display:inline-block;margin-top:18px;background:var(--brand);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px}
+  .en{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مُيَسِّر — عن التطبيق والخصوصية وشروط الاستخدام</h1>
+  <p class="note">آخر تحديث لهذه الصفحة: 8 ديسمبر 2026 · الإصدار 1.1.0 · هذه صفحة ثابتة، مفيش أي سكربت فيها.</p>
+
+  <div class="affil">مُيَسِّر منتج مستقل، غير تابع لمصلحة الضرائب المصرية ولا لوزارة المالية، وغير معتمد منهما، ومش بيمثلهما ولا بيتحدث باسمهما. الأسماء والخط الساخن المذكورة في التطبيق مذكورة للتعريف بالسند الرسمي فقط.</div>
+
+  <div class="card">
+    <h2 style="margin-top:0;border:0;padding:0">١. مين اللي واقف ورا التطبيق</h2>
+    <p>مُيَسِّر نموذج أولي (prototype) عمله <b>أحمد الروبي</b> كفرد، كمشروع مستقل ضمن مسار «مساعد التيسيرات الضريبية» في هاكاثون الذكاء الاصطناعي في المالية العامة. التطبيق مش منتج حكومي، ومش تابع لأي جهة رسمية، ومش بيقدّم خدمة رسمية ولا بيحل محل مصلحة الضرائب المصرية.</p>
+    <p>صفحة المشروع والكود: <a href="https://github.com/Elroby26/muyassir" rel="noopener">github.com/Elroby26/muyassir</a>. أي خطأ في محتوى قانوني أو في الكود يتبلّغ عنه من صفحة المشكلة (Issues) على نفس الرابط، وده أسرع طريق يوصّل التصحيح لباقي المستخدمين.</p>
+    <p class="note">التطبيق لا يجمع بيانات ولا يوجد له خادم: هو ملفات ثابتة تُقدَّم من GitHub Pages، وكل الحساب والمطابقة بيحصلا جوه متصفحك.</p>
+
+    <h2>٢. سياسة الخصوصية (قانون حماية البيانات الشخصية 151 لسنة 2020)</h2>
+    <p>القانون 151 لسنة 2020 ولائحته التنفيذية (قرار وزير الاتصالات 816 لسنة 2025) بقى نافذ بالكامل، فالصفحة دي بتقول بصراحة إيه اللي بيتحفظ، وفين، وامتى بيتمسح.</p>
+    <h3>إيه اللي بيتحفظ على جهازك</h3>
+    <table>
+      <thead><tr><th>المفتاح</th><th>إيه اللي فيه</th><th>ليه</th><th>بيتمسح إزاي</th></tr></thead>
+      <tbody>
+        <tr><td><code>muyassir.handoff.v1</code></td><td>قائمة التصدير: نص السؤال اللي مش لاقي له إجابة، ووقته، وسبب التحويل، وآخر 3 أسئلة قبله كسياق</td><td>عشان تقدر تبعته لمحاسبك أو للمأمورية لو حبيت</td><td>زر «امسح القائمة» أو «امسح كل بياناتي»</td></tr>
+        <tr><td><code>muyassir.review.v1</code></td><td>المراجعة المحلية: حالة كل سؤال وملاحظتك عليه</td><td>عشان تراجع ملف التصدير جوه التطبيق</td><td>زر «امسح المراجعة» أو «امسح كل بياناتي»</td></tr>
+        <tr><td><code>muyassir.stats.v2</code></td><td>عدد الأسئلة، وعدّاد مجهول لكل مدخل، وتاريخ آخر استخدام</td><td>عشان تعرف أكتر الأسئلة على جهازك</td><td>زر «امسح العدّاد» أو «امسح كل بياناتي»</td></tr>
+        <tr><td><code>muyassir.ai.v1</code> · <code>muyassir.ai.auto</code></td><td>علم بسيط: هل نزّلت الموديل، وهل وافقت على تنزيله تلقائيًا</td><td>عشان التطبيق ميعيدش التنزيل من غير إذنك</td><td>«امسح كل بياناتي» أو إيقاف الموديل</td></tr>
+      </tbody>
+    </table>
+    <p>مفيش تشفير للبيانات دي على الجهاز؛ الحماية الوحيدة هي عزل المتصفح بين المواقع. على جهاز مشترك أو متصفح مخترق، حد تاني يقدر يقراها. لو ده يهمك، امسحها بعد كل استخدام.</p>
+    <h3>إيه اللي مبيتحفظش أصلًا</h3>
+    <ul>
+      <li>عدّاد الأسئلة مبيحفظش نص السؤال: أرقام بس (كم سؤال، وأنهي مدخل جاوب).</li>
+      <li>مفيش تحليلات ولا تتبّع ولا إعلانات ولا سكربتات طرف ثالث، ولا أي طلب شبكة لأي نطاق تاني.</li>
+      <li>الصورة اللي بتقراها أداة القراءة من الصور بتتعالج على جهازك ومش بتتبعت لأي مكان.</li>
+      <li>مفيش حسابات ولا تسجيل دخول، ومفيش خادم بيستقبل أي حاجة.</li>
+    </ul>
+    <h3>حارس الخصوصية</h3>
+    <p>التطبيق بيرفض الأسئلة اللي فيها أرقام قومية (14 رقم)، أو أرقام تسجيل ضريبي (9 أرقام في سياق ضريبي)، أو أرقام موبايل مصرية (01x)، أو بريد إلكتروني، قبل ما السؤال يوصل للمطابقة أو يتسجل أو يتصدّر. الحارس مش كامل: لو كتبت اسم أو عنوان من غير أرقام، التطبيق مش هيعرف يمنعه — عشان كده القاعدة هي متكتبش بيانات شخصية من الأساس.</p>
+    <h3>الأساس القانوني والاحتفاظ والحقوق</h3>
+    <p>المعالجة كلها على جهازك، والغرض هو الرد على سؤالك، والأساس هو استخدامك للتطبيق بنفسك وموافقتك على تخزين القائمة لو ضغطت «صدّر السؤال». البيانات بتفضل على الجهاز لحد ما تمسحها بنفسك. مفيش نقل بيانات خارج مصر لأنه مفيش إرسال أصلًا. لك حق الوصول لبياناتك (زر «صدّر كل بياناتي»)، وتصحيحها، ومسحها (زر «امسح كل بياناتي»)، والاعتراض على المعالجة بالتوقف عن الاستخدام.</p>
+    <p>لو عندك شكوى: <a href="https://pdpc.gov.eg" rel="noopener">مركز حماية البيانات الشخصية</a>. التطبيق موجّه للبالغين ومش موجّه للأطفال تحت 18 سنة.</p>
+
+    <h2>٣. شروط الاستخدام</h2>
+    <ul>
+      <li><b>نموذج أولي:</b> التطبيق في مرحلة تجريبية. ممكن يتغير أو يتوقف في أي وقت، ومفيش أي ضمان لتوافره أو لخلوّه من الأخطاء.</li>
+      <li><b>مش استشارة ضريبية ولا قانونية:</b> الإجابات نصوص منقولة من نصوص منشورة، وبتتطبق على حالات بسيطة. الحالات المركبة محتاجة محاسب أو مستشار قانوني. الرقم النهائي المستحق بيتحدد على إقرارك وفي مأموريتك.</li>
+      <li><b>دقة المحتوى وحدوده:</b> كل مدخل معاه تاريخ التحقق من النص المنشور، وتاريخ سريانه، ورابط السند. النصوص بتتغير بقوانين واستدراكات، والمدخل ممكن يبقى قديم من غير ما التطبيق يعرف. راجع النص الرسمي دايمًا قبل أي قرار.</li>
+      <li><b>حد المسؤولية:</b> التطبيق مقدَّم «زي ما هو» من غير ضمانات. المطوّر مش مسؤول عن أي خسارة أو غرامة أو قرار اتاخد على أساس إجابة من التطبيق، بالحد اللي بيسمح به القانون.</li>
+      <li><b>الملكية الفكرية:</b> كود التطبيق مرخّص بترخيص MIT (ملف <code>LICENSE</code> في المستودع). نصوص القوانين نفسها وثائق رسمية منشورة. تراخيص المكوّنات المستخدمة (Tesseract، transformers.js، onnxruntime-web، الموديل، بيانات اللغة) مذكورة في <code>THIRD-PARTY-NOTICES.md</code>.</li>
+      <li><b>القانون الحاكم:</b> القانون المصري.</li>
+      <li><b>الاستخدام المسموح:</b> ممنوع استخدام التطبيق لتقديم خدمة رسمية أو الإيهام بأنه صادر عن مصلحة الضرائب أو أي جهة حكومية.</li>
+    </ul>
+
+    <h2>٤. إزاي تبلّغ عن خطأ في محتوى قانوني</h2>
+    <p>افتح مشكلة على <a href="https://github.com/Elroby26/muyassir/issues" rel="noopener">صفحة المشاكل في المستودع</a>، واكتب: اسم المدخل، والسؤال اللي سألته، والنص الصح من المصدر (رقم القانون والمادة ورقم العدد في الجريدة الرسمية لو متاح)، ورابط النص. التصحيحات بتنزل في إصدار جديد، والتطبيق بيجيب المحتوى من الشبكة الأول فالتصحيح بيوصل للمستخدم العائد في أول فتحة بعد النشر.</p>
+  </div>
+
+  <div class="card en" dir="ltr">
+    <h2 style="margin-top:0;border:0;padding:0">About, privacy and terms — short English version</h2>
+    <p><b>Who runs this.</b> Muyassir is a prototype built by Ahmed Elroby as an individual, for the “tax facilitation assistant” track of an AI-in-public-finance hackathon. It is <b>not</b> a government product and is not affiliated with, endorsed by, or acting for the Egyptian Tax Authority or the Ministry of Finance.</p>
+    <p><b>What it stores.</b> Everything stays in your browser: the export list (<code>muyassir.handoff.v1</code>: the question text, its time, the reason it was handed off, and up to three previous exchanges as context), the local review (<code>muyassir.review.v1</code>), an anonymous counter (<code>muyassir.stats.v2</code>: counts and entry ids only, never the question), and two flags about the optional model. Nothing is encrypted at rest; browser origin isolation is the only protection. There is no server, no account, no analytics, no third-party script, and no request to any other domain. Delete it with “Delete all my data”, or export it first as JSON.</p>
+    <p><b>Privacy guard.</b> Questions containing a 14-digit national ID, a 9-digit tax registration number in a tax context, an Egyptian mobile number, or an email address are refused before matching, before storage and before any export. Names and addresses typed without digits are not detected, so do not type personal data.</p>
+    <p><b>Legal frame.</b> Egyptian Personal Data Protection Law 151 of 2020 and its executive regulations (Ministerial Decree 816 of 2025). Processing happens on your device, for the purpose of answering your question, on the basis of your own use of the app. You can access, correct and erase your data with the buttons in the app. Complaints: <a href="https://pdpc.gov.eg" rel="noopener">pdpc.gov.eg</a>. Not directed at children under 18.</p>
+    <p><b>Terms.</b> Prototype, provided as is, with no warranty of availability or accuracy. Not tax advice and not a substitute for the Tax Authority or an accountant; the final liability is settled on your return. Each entry carries the date it was checked and the date its rule took effect, and texts can be amended after that. Code licensed MIT (<code>LICENSE</code>); component licences are in <code>THIRD-PARTY-NOTICES.md</code>. Governing law: Egypt. Report content errors through the repository issues page.</p>
+  </div>
+
+  <a class="back" href="./index.html">رجوع للتطبيق</a>
+</div>
+</body>
+</html>
