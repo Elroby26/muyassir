@@ -2,7 +2,7 @@
    Navigations go to the network first, so an installed app always picks up a new build; the
    cached shell is only the fallback when the network is gone. The optional model files are
    cached the first time they are downloaded, so the app keeps working offline afterwards. */
-const CACHE = 'muyassir-shell-v6';
+const CACHE = 'muyassir-shell-v7';
 const ASSETS = [
   './',
   './index.html',

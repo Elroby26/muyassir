@@ -2,7 +2,7 @@
 
 A single-page app that answers Egyptian tax and tax-facilitation questions **from published legislation only**, and declines with a handoff when it has nothing sourced to quote. It installs to a phone home screen and works with no network at all.
 
-A citizen-facing assistant: ask a tax question, get an answer with the law behind it, or get a straight handoff to a person. Content last checked against the published texts: **7 December 2026**.
+A citizen-facing assistant: ask a tax question, get an answer with the law behind it, or get a straight handoff to a person. Content last checked against the published texts: **8 December 2026**.
 
 ## What it does
 
@@ -52,7 +52,7 @@ That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (
 
 - **Not a generative model.** Nothing in the app generates legal text. Either a small local embedding model picks one of the 13 fixed entries, or keyword scoring does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
-- **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`) or the General Authority for Investment (`gafi.gov.eg`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي» — the button says «افتح المصدر» instead.
+- **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
 - **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. Every file the page asks for, including the model weights, is served from its own folder on the same host.
 
 ## Sending a question to a person
@@ -120,7 +120,7 @@ When you change `index.html`, bump the `CACHE` name in `sw.js` (currently `muyas
 
 ## Coverage
 
-13 entries drawn from 6 laws (9 distinct citations, because some entries quote one amended article of a law): income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, and the 5% e-invoice incentive.
+13 entries drawn from 6 laws (10 distinct citations, because some entries quote one amended article of a law and others the amending law): income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, and the 5% e-invoice incentive.
 
 Known gaps, which the app declines on: foreign tax, rental income in detail, capital gains in detail, penalties, customs, transfer pricing, social insurance.
 
@@ -163,6 +163,8 @@ Cross-origin isolation was measured too, with a service worker that injects the 
 
 ## Caveats
 
-- The 2.5% property-disposal entry carries a numbering caveat: the article was published as 43 and corrected by a Gazette supplement on 8 August 2026. The rate and the 60-day payment window are stable.
+- The 2.5% property-disposal entry is Article 42: the article was published as 43 and corrected by a Gazette supplement on 8 August 2026. The rate and the 60-day payment window are stable.
+- The repealed flat-amount entry dates the transitional rule from tax periods starting 1 January 2023, not 2022: the same Gazette supplement of 8 August 2026 corrected that date. Only turnover up to EGP 1m gets the old flat amounts; between EGP 1m and 10m the transitional rule takes 0.5%, 0.75% and 1% of turnover.
+- The 2026 amendments are cited as they stand: Law 149 of 2026 (VAT Article 3), Law 150 of 2026 (temporary tax card, Article 27 bis of the procedures law) and Law 151 of 2026 (dividend tax and the property-disposal article).
 - The corpus is small on purpose. The demo is the source card and the refusal path, not breadth.
 - The retrieval numbers above come from a 26-question set written for this corpus, not from a public benchmark. They measure whether the right entry is picked, nothing more.
