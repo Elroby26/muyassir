@@ -225,6 +225,11 @@
         <p class="note" id="sideNote">النظام بيجاوب من قاعدة معرفة مُنسوخة يدويًا من نصوص منشورة، ومش بيولّد نص قانوني من عنده. أي سؤال خارج التغطية بيتحوّل لموظف بدل ما يخمّن.</p>
       </div>
       <div class="block">
+        <h2 class="sec" id="statsTitle">أكتر الأسئلة على الجهاز</h2>
+        <div id="statsList"></div>
+        <div class="acts" style="margin-top:8px"><button class="btn ghost" id="statsClear" type="button">امسح العدّاد</button></div>
+      </div>
+      <div class="block">
         <h2 class="sec" id="sideTry">جرّب دي</h2>
         <div class="chips" id="chips"></div>
       </div>
@@ -529,6 +534,12 @@ Object.assign(T.ar, {
   aiOff:"اقفل الموديل",
   aiRetry:"حاول تاني",
   aiErr:"الموديل مش متاح دلوقتي. البحث النصي شغال عادي وكل حاجة تانية زي ما هي.",
+  followUp:"اسأل كمان:",
+  statsTitle:"أكتر الأسئلة على الجهاز",
+  statsEmpty:"لسّه مفيش أسئلة متسجلة.",
+  statsClear:"امسح العدّاد",
+  statsCleared:"اتمسح العدّاد",
+  ctxLabel:"السياق اللي قبله:",
   aiTag:"مطابقة دلالية",
   aiMatchline:"الموديل المحلي اختار المدخل ده من مداخل قاعدة المعرفة. الإجابة منقولة من النص المنشور زي ما هي."
 });
@@ -546,6 +557,12 @@ Object.assign(T.en, {
   aiOff:"Unload the model",
   aiRetry:"Try again",
   aiErr:"The model is not available right now. Text search still works and nothing else changes.",
+  followUp:"Ask next:",
+  statsTitle:"Most asked on this device",
+  statsEmpty:"No questions counted yet.",
+  statsClear:"Clear the counter",
+  statsCleared:"Counter cleared",
+  ctxLabel:"Context before it:",
   aiTag:"semantic match",
   aiMatchline:"The local model picked this entry. The answer text itself is copied from the published text."
 });
@@ -838,7 +855,34 @@ const HKEY="muyassir.handoff.v1";
 let handoff = [];
 try{ handoff = JSON.parse(localStorage.getItem(HKEY)||"[]"); }catch(e){ handoff=[]; }
 function saveHandoff(){ try{ localStorage.setItem(HKEY, JSON.stringify(handoff)); }catch(e){} renderHandoff(); }
-function addHandoff(q, why){ if(idHit(q)){ toast(t("privBlockedToast")); return; } handoff.unshift({q, t:new Date().toISOString(), why: why||t("declineBody")}); saveHandoff(); toast(t("handAdded")); }
+/* ---------- local question counter (no analytics service, nothing leaves the device) ---------- */
+const STATS_KEY = "muyassir.stats.v1";
+function statsRead(){ try{ return JSON.parse(localStorage.getItem(STATS_KEY)||"{}"); }catch(e){ return {}; } }
+function statsBump(q){
+  const k = norm(q).slice(0,140); if(!k) return;
+  const st = statsRead();
+  st[k] = { n:(st[k]&&st[k].n||0)+1, t:new Date().toISOString() };
+  const keys = Object.keys(st).sort((a,b)=>(st[b].n||0)-(st[a].n||0)).slice(0,40);
+  const trimmed = {}; keys.forEach(x=>trimmed[x]=st[x]);
+  try{ localStorage.setItem(STATS_KEY, JSON.stringify(trimmed)); }catch(e){}
+  renderStats();
+}
+function renderStats(){
+  const box = document.getElementById("statsList"); if(!box) return;
+  const st = statsRead();
+  const rows = Object.keys(st).map(k=>({q:k, n:st[k].n||0})).sort((a,b)=>b.n-a.n).slice(0,5);
+  box.innerHTML = rows.length
+    ? rows.map(r=>`<div class="kpi"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.q)}</span><b>${r.n}</b></div>`).join("")
+    : `<p class="note">${t("statsEmpty")}</p>`;
+}
+let turns = [];   /* this session's exchanges, in memory only, so an export can carry them */
+function addHandoff(q, why){
+  if(idHit(q)){ toast(t("privBlockedToast")); return; }
+  const ctx = turns.slice(-3).map(x=>({q:x.q, a:x.a}));
+  handoff.unshift({q:q, t:new Date().toISOString(), why: why||t("declineBody"), ctx:ctx});
+  saveHandoff(); toast(t("handAdded"));
+}
+function noteTurn(q, a){ turns.push({q:q, a:a}); if(turns.length>8) turns.shift(); }
 function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),1900); }
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const bodyHTML = txt => {
@@ -869,6 +913,18 @@ function srcBlock(e){
     <div class="srcrow"><span class="k" dir="auto">${t("th5")}</span><span class="v" dir="auto"><a href="${s.url}" target="_blank" rel="noopener">${esc(s.urlLabel||s.url)}</a></span></div>
   </div>`;
 }
+/* follow-up questions come from the knowledge base itself: other entries that share key terms
+   with the one that matched, or cite the same law. Nothing is generated. */
+function followUps(e, n){
+  const keyOf = x => ((LANG==="en" ? (x.keysEn||x.keys||[]) : (x.keys||[]))).map(k=>String(k).toLowerCase());
+  const mine = new Set(keyOf(e));
+  const scored = KB.filter(x=>x.id!==e.id).map(x=>{
+    const shared = keyOf(x).filter(k=>mine.has(k)).length;
+    const sameLaw = (x.src && e.src && x.src.law === e.src.law) ? 1 : 0;
+    return {x:x, s:shared*2+sameLaw};
+  }).filter(o=>o.s>0).sort((a,b)=>b.s-a.s);
+  return scored.slice(0, n||3).map(o=> LANG==="en" ? o.x.en.t : o.x.ar.t);
+}
 function answerCard(e, conf, hits, q, ai){
   const label = conf>=0.85? t("confHigh") : t("confMid");
   return `<div class="msg bot">
@@ -877,6 +933,7 @@ function answerCard(e, conf, hits, q, ai){
     <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
     ${srcBlock(e)}
     <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
+    ${(()=>{ const f=followUps(e,3); return f.length?`<p class="hint" style="margin:10px 0 0">${t("followUp")}</p><div class="chips">${f.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""; })()}
     <div class="acts">
       <a class="btn" href="${e.src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a>
       <button class="btn" data-copy="${esc((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
@@ -1008,16 +1065,17 @@ async function ask(qRaw){
   if(hit){ push(privacyCard(hit)); return; }
   push(`<div class="msg user">${esc(q)}</div>`);
   const qn = norm(q);
+  statsBump(q);
   const val = parseAmount(qn);
   const salaryWord=/(راتب|مرتب|دخل شخصي|معاش)/.test(qn);
   const smeWord=/(حجم|مبيعات|ايراد|اعمال|دخل المشروع|تيرن اوفر)/.test(qn);
-  if(val && val>1000 && salaryWord && !smeWord){ push(calcCard("salary", val)); return; }
-  if(val && val>1000 && smeWord){ push(calcCard("sme", val)); return; }
+  if(val && val>1000 && salaryWord && !smeWord){ push(calcCard("salary", val)); noteTurn(q, LANG==="en"?"salary calculator":"حاسبة المرتبات"); return; }
+  if(val && val>1000 && smeWord){ push(calcCard("sme", val)); noteTurn(q, LANG==="en"?"SME calculator":"حاسبة المشروعات"); return; }
   const r=await matchAI(q);
-  if(r.kind==="answer") push(answerCard(r.e, r.conf, r.hits, q, !!r.ai));
+  if(r.kind==="answer"){ push(answerCard(r.e, r.conf, r.hits, q, !!r.ai)); noteTurn(q, LANG==="en"?r.e.en.t:r.e.ar.t); }
   else if(r.kind==="clarify") push(clarifyCard(r.opts));
   else if(r.kind==="empty") push(declineCard(q, []));
-  else push(declineCard(q, r.ranked, r.gap));
+  else { push(declineCard(q, r.ranked, r.gap)); noteTurn(q, LANG==="en"?"no sourced answer":"مفيش إجابة موثّقة"); }
 }
 document.getElementById("sendBtn").addEventListener("click", ()=>{
   const i=document.getElementById("q"); ask(i.value); i.value=""; i.focus();
@@ -1039,10 +1097,11 @@ function handoffText(){
   const parts=[]; let used=encodeURIComponent(head).length;
   for(let i=0;i<handoff.length && parts.length<8;i++){
     const h=handoff[i];
+    const ctxLine = (h.ctx&&h.ctx.length) ? "\n" + (LANG==="en"?"Context before it: ":"السياق اللي قبله: ") + h.ctx.map(c=>c.q+" → "+c.a).join(" | ") : "";
     const d=new Date(h.t);
     const ts=d.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{dateStyle:"short",timeStyle:"short"});
     const label=LANG==="en"?("Question "+(i+1)+" — "+ts):("السؤال "+(i+1)+" — "+ts);
-    const block=label+"\n"+h.q+(sameWhy?"":("\n"+whyLab+whyOf(h)));
+    const block=label+"\n"+h.q+ctxLine+(sameWhy?"":("\n"+whyLab+whyOf(h)));
     const enc=encodeURIComponent(block).length;
     if(parts.length && used+enc>6000) break;
     parts.push(block); used+=enc;
@@ -1091,6 +1150,7 @@ document.getElementById("hoDl").onclick=()=>{
   a.download="muyassir-handoff.txt"; a.click(); URL.revokeObjectURL(a.href);
 };
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
+document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
 
 /* ================= sources tab ================= */
 const EXTRA=[{t:"الخط الساخن وبيانات الاتصال بمصلحة الضرائب", basis:"صفحة «اتصل بنا» — مركز الاتصالات المتكامل", from:"ساري", status:"live", url:"https://eta.gov.eg/ar/content/atsl-bna", label:"مصلحة الضرائب المصرية — اتصل بنا"}];
@@ -1178,6 +1238,7 @@ function applyLang(){
   set("tabChat",t("tabChat")); set("tabCalc",t("tabCalc")); set("tabSrc",t("tabSrc")); set("tabHand",t("tabHand"));
   set("sideScope",t("sideScope")); set("k1",t("k1")); set("k2",t("k2")); set("k3",t("k3")); set("sideNote",t("sideNote"));
   set("sideTry",t("sideTry")); set("sideGap",t("sideGap")); set("gapNote",t("gapNote"));
+  set("statsTitle",t("statsTitle")); set("statsClear",t("statsClear"));
   set("hoTitle",t("hoTitle")); set("hoIntro",t("hoIntro")); set("hoCopy",t("hoCopy")); set("hoDl",t("hoDl")); set("hoClear",t("hoClear"));
   set("hoMail",t("hoMail")); set("hoWa",t("hoWa"));
   set("srcTitle",t("srcTitle")); set("srcIntro",t("srcIntro"));
@@ -1189,7 +1250,7 @@ function applyLang(){
   document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
   document.getElementById("k1v").textContent=KB.length;
   document.getElementById("k2v").textContent=new Set(KB.map(e=>e.src.law)).size;
-  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); aiRender();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); aiRender();
 }
 document.getElementById("langBtn").onclick=()=>{
   LANG = LANG==="en"?"ar":"en";
