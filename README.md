@@ -128,16 +128,20 @@ A photo or a screenshot of a document can be turned into text on the device: Tes
 
 Arabic letters read well, Arabic-Indic digits do not: on a clean rendered test line the reader returned "00/" for ٨٠٠ and "٠١" for ١٠. So when the extracted text contains Arabic digits the question cannot be sent until the user ticks a box confirming they checked the numbers, and the box says what went wrong in our own test. Text without Arabic digits needs no extra step.
 
-## Voice: tried, and left out on purpose
+## Voice: measured, and left out of the demo
 
-Reading a question out loud was the last item on the list. It was built and measured on the device (transformers.js, quantized whisper, Arabic) and then left out:
+Reading a question out loud was the last item on the list. It was built and measured on the device with quantized whisper (transformers.js, Arabic) and then left out of the app:
 
-| model | size | 6 seconds of speech | result |
+| model | size | 6 s of speech | transcript of the same Egyptian Arabic clip |
 |---|---|---|---|
-| whisper-tiny (q8) | 42 MB | 2-4 s | on a real Egyptian Arabic clip: «احنا عالقومية العربية مختلفة لن المخيط الأطلقية إلى الخليس» |
-| whisper-base (q8) | 77 MB | over 110 s, did not finish | - |
+| whisper-tiny (q8) | 42 MB | 2-4 s | «احنا عالقومية العربية مختلفة لن المخيط الأطلقية إلى الخليس» |
+| whisper-base (q8) | 77 MB | 4-6 s | «نحن معكمية العربية مختلفة من المحيث الأطلسي إلى الثلية في فريق» |
 
-GitHub Pages cannot send the COOP/COEP headers the ONNX runtime needs to use more than one thread, so the accurate model cannot be made fast enough on this host, and the fast one is not accurate enough to route a tax question. Typing stays the way in; a picture is the other option.
+Both are fast enough to demo. An earlier round of measurements put whisper-base above 110 seconds for the same six seconds; that number was wrong, caused by CPU contention on the test machine, not by the browser, and it is corrected here.
+
+Accuracy is what keeps it out: on clean studio Arabic the base model returns «بسم الله رحمن رحيم» for «بسم الله الرحمن الرحيم», and on a 1960s Egyptian radio recording the gist survives while several words are wrong (المحيط came out المحيث, الخليج came out الثلية). It has not been measured on a clean phone recording.
+
+Cross-origin isolation was measured too, with a service worker that injects the COOP/COEP headers GitHub Pages cannot send. It does make the page cross-origin isolated and makes SharedArrayBuffer available, but it changed nothing here: the runtime ran one thread on a one-core test machine, and the same model already ran in 4-6 seconds without it. It would also replace this app's own service worker, which owns offline mode and the model cache, so it is not used.
 
 ## Caveats
 
