@@ -213,6 +213,7 @@
           <input id="q" type="text" autocomplete="off" placeholder="اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله ٨٠٠ ألف">
           <button class="btn primary" id="sendBtn" type="button">اسأل</button>
         </div>
+        <p class="note" id="privNote" style="margin:6px 2px 0"></p>
       </div>
     </div>
     <aside class="side card">
@@ -305,12 +306,12 @@ const VERIFIED = "2026-12-07";
 const KB = [
 { id:"salary-brackets",
   ar:{t:"ضريبة المرتبات: الإعفاء الشخصي والشرائح",
-      a:"ضريبة المرتبات بتتحسب على صافي الدخل السنوي بعد الإعفاء الشخصي، وبعد كده بتتطبّق الشرائح بالتدريج — مش نسبة واحدة على كل المبلغ.\n- الإعفاء الشخصي: 20,000 جنيه في السنة (المادة 13 بند 1).\n- من 1 جنيه لـ 40,000: 0%.\n- أكثر من 40,000 لـ 55,000: 10%.\n- أكثر من 55,000 لـ 70,000: 15%.\n- أكثر من 70,000 لـ 200,000: 20%.\n- أكثر من 200,000 لـ 400,000: 22.5%.\n- أكثر من 400,000: 25%، ولما الدخل يزيد على 1,200,000: 27.5% على الزيادة.\n- صافي الدخل السنوي بيتقرّب لأقرب 10 جنيهات أقل.\nملحوظة: لو صافي الدخل السنوي عدّى 600,000 جنيه، المادة 8 بتضيّق الشرائح الأدنى تدريجيًا، فالأرقام اللي فوق هي حالة الدخل لحد 600 ألف."},
+      a:"ضريبة المرتبات بتتحسب على صافي الدخل السنوي بعد الإعفاء الشخصي، وبعد كده بتتطبّق الشرائح بالتدريج — مش نسبة واحدة على كل المبلغ.\n- الإعفاء الشخصي: 20,000 جنيه في السنة (المادة 13 بند 1).\n- من 1 جنيه لـ 40,000: 0%.\n- أكثر من 40,000 لـ 55,000: 10%.\n- أكثر من 55,000 لـ 70,000: 15%.\n- أكثر من 70,000 لـ 200,000: 20%.\n- أكثر من 200,000 لـ 400,000: 22.5%.\n- أكثر من 400,000: 25%، ولما الدخل يزيد على 1,200,000: 27.5% على الزيادة.\n- صافي الدخل السنوي بيتقرّب لأقرب 10 جنيهات أقل.\nملحوظة: فوق 600,000 جنيه صافي دخل، المادة 8 بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الحاسبة هنا بتحسب لحد 600,000 بس، وفوق كده بتسأل بدل ما تحط رقم."},
   en:{t:"Salary tax: personal exemption and brackets",
-      a:"Salary tax is progressive on annual net income after the personal exemption.\n- Personal exemption: EGP 20,000 a year (Art. 13(1)).\n- EGP 1 to 40,000: 0%.\n- Above 40,000 to 55,000: 10%.\n- Above 55,000 to 70,000: 15%.\n- Above 70,000 to 200,000: 20%.\n- Above 200,000 to 400,000: 22.5%.\n- Above 400,000: 25%, and above 1,200,000: 27.5% on the excess.\nNet income is rounded down to the nearest EGP 10. Above EGP 600,000 net, Art. 8 phases out the lower bands."},
+      a:"Salary tax is progressive on annual net income after the personal exemption.\n- Personal exemption: EGP 20,000 a year (Art. 13(1)).\n- EGP 1 to 40,000: 0%.\n- Above 40,000 to 55,000: 10%.\n- Above 55,000 to 70,000: 15%.\n- Above 70,000 to 200,000: 20%.\n- Above 200,000 to 400,000: 22.5%.\n- Above 400,000: 25%, and above 1,200,000: 27.5% on the excess.\nNet income is rounded down to the nearest EGP 10. Above EGP 600,000 of net income, Art. 8 switches to a separate column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. This calculator covers up to EGP 600,000 and asks above that."},
   keys:["ضريبة المرتبات","شرائح الضريبة","شريحة","الإعفاء الشخصي","اعفاء شخصي","ضريبة الدخل على المرتب","الراتب","المرتب","كام ضريبة على المرتب","الشريحة المعفاة","نسبة الضريبة على الدخل","ضريبة كسب","راتب شهري","خصم الضريبة من المرتب","حساب الضريبة","طريقة الحساب","حساب ضريبة المرتب"],
   keysEn:["salary tax","income tax brackets","personal exemption","payroll tax","tax on salary","monthly salary tax"],
-  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005", art:"المادتان 8 و13 (بند 1) كما استُبدلتا بالقانون 7 لسنة 2024", from:"المرتبات: من أول الشهر التالي للنشر (مارس 2024) — النشاط والمهن: من الفترة الضريبية التي تنتهي بعد النشر", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf", urlLabel:"مصلحة الضرائب — قوانين الضريبة على الدخل", note:"لم تتغير المادتان 8 و13 بالقانون 151 لسنة 2026 (تعديلات 2026 مسّت مواد أخرى)."} },
+  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005", art:"المادتان 8 و13 (بند 1) كما استُبدلتا بالقانون 7 لسنة 2024", from:"المرتبات: من أول الشهر التالي للنشر (مارس 2024) — النشاط والمهن: من الفترة الضريبية التي تنتهي بعد النشر", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf", urlLabel:"مصلحة الضرائب — قانون 7 لسنة 2024 (المادتان 8 و13)", note:"لم تتغير المادتان 8 و13 بالقانون 151 لسنة 2026 (تعديلات 2026 مسّت مواد أخرى)."} },
 
 { id:"annual-return",
   ar:{t:"ميعاد الإقرار الضريبي السنوي",
@@ -334,7 +335,7 @@ const KB = [
   ar:{t:"النظام المبسط للمشروعات لحد 20 مليون جنيه (القانون 6 لسنة 2025)",
       a:"المشروعات اللي حجم أعمالها السنوي ما يزيدش على 20 مليون جنيه — بما فيها الأنشطة المهنية، مسجلة أو غير مسجلة — تقدر تطلب الاستفادة من القانون 6 لسنة 2025، والضريبة على الدخل بتبقى نسبة من حجم الأعمال مش على الربح:\n- أقل من 500 ألف جنيه: 0.4%.\n- من 500 ألف لأقل من 2 مليون: 0.5%.\n- من 2 مليون لأقل من 3 مليون: 0.75%.\n- من 3 مليون لأقل من 10 مليون: 1%.\n- من 10 مليون لـ 20 مليون: 1.5%.\nمعاها: مفيش خصم ولا دفعات مقدمة تحت حساب الضريبة (م 11)، وإقرار سنوي على نموذج مستقل وإقرار القيمة المضافة كل 3 شهور (م 12)، وإعفاء من إمساك الدفاتر مع الالتزام بالنظم المبسطة (م 13)، وإعفاء من رسم تنمية الموارد المالية وضريبة الدمغة ورسوم التوثيق لعقود التأسيس (م 7)، والأرباح الرأسمالية على التصرف في الأصول الثابتة معفاة (م 8)، وتوزيعات الأرباح مش خاضعة لضريبة التوزيعات (م 9).\n- شرط الاستفادة: تقديم الإقرارات في مواعيدها والانضمام لمنظومة الفاتورة أو الإيصال الإلكتروني (م 3)، ومش مسموح تعدل عن الطلب قبل 5 سنين (م 5).\n- مستثنى: أنشطة الاستشارات المهنية اللي 90% من أعمالها على الأقل لشخص أو شخصين، وتقسيم النشاط بغير مبرر اقتصادي (م 4).\n- لو عدّيت 20 مليون بنسبة لحد 20% مرة واحدة تفضل على 1.5%، ولو زادت النسبة أو تكررت تنتهي الاستفادة من السنة اللي بعدها."},
   en:{t:"Simplified regime for businesses up to EGP 20m (Law 6 of 2025)",
-      a:"Businesses with annual turnover up to EGP 20 million, including professional activities, may opt into Law 6 of 2025 and pay income tax on turnover rather than profit:\n- Under 500,000: 0.4%.\n- 500,000 to under 2m: 0.5%.\n- 2m to under 3m: 0.75%.\n- 3m to under 10m: 1%.\n- 10m to 20m: 1.5%.\nAlso: no withholding or advance payments (Art. 11), a separate annual return plus quarterly VAT returns (Art. 12), relief from keeping statutory books (Art. 13), exemption from the state resources development fee, stamp duty and registration fees on incorporation contracts (Art. 7), capital gains on fixed assets exempt (Art. 8), profit distributions not subject to dividend tax (Art. 9). Conditions: file returns on time and join the e-invoice or e-receipt system (Art. 3); no opting out for five years (Art. 5). Excluded: professional consultancies earning 90%+ from one or two clients, and unjustified splitting of activity (Art. 4)."},
+      a:"Businesses with annual turnover up to EGP 20 million, including professional activities, may opt into Law 6 of 2025 and pay income tax on turnover rather than profit:\n- Under 500,000: 0.4%.\n- 500,000 to under 2m: 0.5%.\n- 2m to under 3m: 0.75%.\n- 3m to under 10m: 1%.\n- 10m to 20m: 1.5%.\nAlso: no withholding or advance payments (Art. 11), a separate annual return plus quarterly VAT returns (Art. 12), relief from keeping statutory books (Art. 13), exemption from the state resources development fee, stamp duty and registration fees on incorporation contracts (Art. 7), capital gains on fixed assets exempt (Art. 8), profit distributions not subject to dividend tax (Art. 9). Conditions: file returns on time and join the e-invoice or e-receipt system (Art. 3); no opting out for five years (Art. 5). Excluded: professional consultancies earning 90%+ from one or two clients, and unjustified splitting of activity (Art. 4).\nArt. 10 also lets a project that goes over EGP 20m in any year within five years of opting in keep the 1.5% rate, if the excess is no more than 20% and happens once only; exceeding that margin or repeating the overrun ends the benefit from the following year."},
   keys:["مشروع صغير","المشروعات الصغيرة","ضريبة المشروعات","حجم الاعمال","ضريبة مبسطة","النظام المبسط","20 مليون","عشرين مليون","ضريبة المنشأة الفردية","ضريبة الفريلانس","العمل الحر","ضريبة على المبيعات للمشروع","شركة صغيرة","نسبة ضريبة المشروع","القانون 6 لسنة 2025","ضريبة النشاط التجاري","ضريبة المهنة","خصم تحت حساب الضريبة","دفعات مقدمة","دفعات تحت الحساب","الشركة الصغيرة","ضريبة المنشأة","مشروع","اعمال","تيرن اوفر"],
   keysEn:["small business tax","simplified tax regime","turnover tax","freelance tax","sole proprietorship tax","Law 6 of 2025","turnover","freelance","sme","small business"],
   src:{law:"قانون 6 لسنة 2025 بشأن بعض الحوافز والتيسيرات الضريبية", art:"المواد 3 و4 و5 و7–13", from:"من أول الشهر التالي للنشر — أي من 1 مارس 2025", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf", urlLabel:"نص القانون 6 لسنة 2025 (مصلحة الضرائب)", note:""} },
@@ -425,10 +426,10 @@ const KB = [
 const T = {
   ar:{ brand:"ميسر", sub:"مساعد التيسيرات الضريبية — كل إجابة مربوطة بنص قانوني منشور وتاريخ سريان",
     bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 7 ديسمبر 2026",
-    tabChat:"المحادثة", tabCalc:"الحاسبة", tabSrc:"سجل المصادر", tabHand:"التحويل لموظف",
+    tabChat:"المحادثة", tabCalc:"الحاسبة", tabSrc:"سجل المصادر", tabHand:"تصدير الأسئلة",
     ph:"اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله 800 ألف", send:"اسأل",
-    sideScope:"نطاق التغطية", k1:"مدخلات موثّقة", k2:"قوانين مصدرها", k3:"أسئلة تُحوَّل لموظف",
-    sideNote:"النظام بيجاوب من قاعدة معرفة مُنسوخة يدويًا من نصوص منشورة، ومش بيولّد نص قانوني من عنده. أي سؤال خارج التغطية بيتحوّل لموظف بدل ما يخمّن.",
+    sideScope:"نطاق التغطية", k1:"مدخلات موثّقة", k2:"قوانين مصدرها", k3:"أسئلة للتصدير",
+    sideNote:"النظام بيجاوب من قاعدة معرفة مُنسوخة يدويًا من نصوص منشورة، ومش بيولّد نص قانوني من عنده. أي سؤال خارج التغطية بيتسجل في قائمة تصدير محلية بدل ما يخمّن.",
     sideTry:"جرّب دي", sideGap:"حالات مقصودة للعرض",
     gapNote:"اسأل سؤال خارج التغطية أو عن قانون اتلغى، وشوف الفرق بين الإجابة الموثّقة والتحويل.",
     verified:"إجابة موثّقة", confHigh:"مطابقة عالية", confMid:"مطابقة متوسطة",
@@ -437,14 +438,21 @@ const T = {
     copied:"تم النسخ", matched:"الكلمات اللي طابقت", 
     declinePill:"مفيش إجابة موثّقة", declineT:"مش لاقي إجابة موثّقة للسؤال ده",
     declineBody:"قاعدة المعرفة فيها "+KB.length+" مدخل موثّق بس، والسؤال ده مش داخل فيهم. مش هخمّن ومش هألّف نص قانوني.",
-    declineMaybe:"يمكن تقصد واحد من دول:", declineHand:"حوّل السؤال لموظف",
-    declineNote:"لو حوّلت السؤال، بيتسجل في تبويب «التحويل لموظف» بوقته وبسبب التحويل، وتقدر تبعته من هناك بالبريد أو واتساب لمحاسبك أو لمكتب الضرائب.",
+    declineMaybe:"يمكن تقصد واحد من دول:", declineHand:"صدّر السؤال",
+    declineNote:"اللي بيحصل هنا تصدير محلي على جهازك: السؤال بيتسجل في تبويب «تصدير الأسئلة» عندك بس، ومفيش إرسال تلقائي ولا طابور موظفين متصل. لو قررت تبعته، أنت اللي بتختار المستلم وبتضغط إرسال من بريدك أو واتساب.",
     clarifyT:"السؤال ينفع لأكتر من مدخل — تحب أوضّح أنهي واحد؟",
-    handAdded:"اتسجل في قائمة التحويل", calcHand:"حساب ضريبة على ", 
-    hoTitle:"قائمة التحويل لموظف", hoIntro:"كل سؤال النظام مش لاقي له إجابة موثّقة بيتسجل هنا بوقته وبسبب التحويل، وتقدر تبعته بنفسك بالبريد أو واتساب لمحاسبك أو لمكتب الضرائب. النظام مش بيحاول يجاوب بالتقريب.",
+    handAdded:"اتضاف لقائمة التصدير", calcHand:"حساب ضريبة على ", 
+    privNote:"متكتبش رقم قومي ولا رقم تسجيل ضريبي ولا أي بيانات شخصية — التطبيق بيرفض الأسئلة اللي فيها أرقام زي دي.",
+    privPill:"اتحجب للخصوصية", privT:"السؤال ده فيه أرقام شكلها بيانات شخصية",
+    privNid:"الرسالة فيها أرقام شكلها رقم قومي (١٤ رقم).", privTax:"الرسالة فيها أرقام شكلها رقم تسجيل ضريبي (٩ أرقام).",
+    privBody:"مُيَسِّر مش بيعالج بيانات شخصية زي الرقم القومي أو رقم التسجيل الضريبي، فالسؤال اتحجب قبل ما يوصل للموديل أو يتسجل أو يتصدّر. اكتب سؤالك من غير الرقم.",
+    privBlockedToast:"الرسالة اتحجبت: فيها أرقام شخصية.",
+    salOverShort:"فوق ٦٠٠ ألف: جدول المادة ٨ بيتغيّر — مفيش رقم معروض",
+    smeOverShort:"عدّى ٢٠ مليون: محتاج تأكيد الحالة — مفيش رقم معروض",
+    hoTitle:"تصدير الأسئلة (محلي)", hoIntro:"الأسئلة اللي مُيَسِّر مش لاقي لها إجابة موثّقة بتتسجل هنا على جهازك، في قائمة تصدير بتتحكم فيها أنت — مش طابور موظفين ولا اتصال بسيرفر. تقدر تنزّلها أو تبعتها بنفسك لو حبيت.",
     hoEmpty:"مفيش أسئلة محوّلة لحد الآن.", hoCopy:"انسخ القائمة", hoDl:"نزّل ملف نصي", hoClear:"امسح القائمة", hoCleared:"اتمسحت",
     hoMail:"ابعت بالبريد", hoWa:"ابعت على واتساب", hoSubject:"سؤال من مُيَسِّر",
-    hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. البريد أو واتساب هو اللي بيبعت الرسالة — التطبيق نفسه مش بيبعت حاجة لأي سيرفر.",
+    hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. التطبيق نفسه مش بيبعت حاجة لأي سيرفر؛ الإرسال بيحصل من بريدك أو واتساب لما تضغط أنت.",
     notMineWhy:"الإجابة الموثّقة اللي ظهرت مش مطابقة لسؤالي.",
     srcTitle:"سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ",
     srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بتاريخ تحقق ومدة سريان. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
@@ -455,7 +463,7 @@ const T = {
     calcSide:"السؤال اللي بيتكرر من أصحاب المشروعات الصغيرة مش «إيه القانون؟» بل «أنا عليّا كام؟». الحاسبة بتربط الرقم بالنص، فالممول أو الموظف يقدر يتأكد من مصدر كل خانة.",
     foot1:"مُيَسِّر بيجاوب من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها. النظام مش استشارة ضريبية ومش بديل عن مصلحة الضرائب المصرية؛ الرقم النهائي المستحق بيتحدد على إقرارك وفي مأموريتك.",
     foot2:"الخط الساخن لمصلحة الضرائب: 16395 — البوابة: eservice.incometax.gov.eg",
-    intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: هحوّله لموظف مع وقت السؤال.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- مش بديل عن المصلحة ولا عن محاسبك في الحالات المركّبة.",
+    intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: بيتسجل في قائمة تصدير محلية مع وقت السؤال، وتقدر تبعته بنفسك.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- مش بديل عن المصلحة ولا عن محاسبك في الحالات المركّبة.",
     ex1:"ضريبة مشروع صغير حجم أعماله 800 ألف", ex2:"شرائح ضريبة المرتبات والإعفاء الشخصي",
     ex3:"ميعاد الإقرار السنوي", ex4:"حد التسجيل في القيمة المضافة", ex5:"ضريبة بيع شقة",
     ex6:"حافز الفاتورة الإلكترونية",
@@ -463,10 +471,10 @@ const T = {
     gap3:"هل في إعفاء ضريبي للشركات الناشئة؟", gap4:"نسبة ضريبة التصرف في الأسهم المقيدة"},
   en:{ brand:"Muyassir", sub:"Tax-facilitation assistant — every answer tied to a published legal text and a validity date",
     bVerified:KB.length+" verified entries", bAsOf:"Last verified: 7 Dec 2026",
-    tabChat:"Chat", tabCalc:"Calculator", tabSrc:"Source log", tabHand:"Handoff",
+    tabChat:"Chat", tabCalc:"Calculator", tabSrc:"Source log", tabHand:"Export",
     ph:"Ask about a tax or incentive… e.g. small business with turnover 800,000", send:"Ask",
-    sideScope:"Coverage", k1:"Verified entries", k2:"Source laws", k3:"Questions handed off",
-    sideNote:"Answers come from a hand-copied knowledge base of published texts. The system never generates legal text. Anything outside coverage is handed to a human instead of guessed.",
+    sideScope:"Coverage", k1:"Verified entries", k2:"Source laws", k3:"Questions to export",
+    sideNote:"Answers come from a hand-copied knowledge base of published texts. The system never generates legal text. Anything outside coverage goes into a local export list instead of being guessed.",
     sideTry:"Try these", sideGap:"Deliberate demo cases",
     gapNote:"Ask something out of scope, or about a repealed rule, and compare a sourced answer with a handoff.",
     verified:"Sourced answer", confHigh:"strong match", confMid:"moderate match",
@@ -475,14 +483,21 @@ const T = {
     copied:"Copied", matched:"Matched terms",
     declinePill:"No sourced answer", declineT:"I have no sourced answer for that",
     declineBody:"The knowledge base holds "+KB.length+" verified entries and this question is outside them. I will not guess or compose legal text.",
-    declineMaybe:"Did you mean one of these?", declineHand:"Hand this to a person",
-    declineNote:"A handed-off question is logged in the Handoff tab with its time and the reason, and you can send it from there by email or WhatsApp to your accountant or tax office.",
+    declineMaybe:"Did you mean one of these?", declineHand:"Export the question",
+    declineNote:"What happens here is a local export on your device: the question is logged in the Export tab on your device only, with no automatic sending and no connected staff queue. If you decide to send it, you choose the recipient and press send in your own mail app or WhatsApp.",
     clarifyT:"That could match more than one entry — which one?",
-    handAdded:"Added to the handoff list", calcHand:"Tax computation for ",
-    hoTitle:"Handoff queue", hoIntro:"Every question without a sourced answer is logged here with its time and the reason. You can send it yourself by email or WhatsApp to your accountant or your tax office. The system never answers by approximation.",
+    handAdded:"Added to the export list", calcHand:"Tax computation for ",
+    privNote:"Do not type a national ID, a tax registration number or any personal data — the app refuses questions that contain them.",
+    privPill:"Blocked for privacy", privT:"This question looks like it contains personal data",
+    privNid:"The message contains digits shaped like a national ID (14 digits).", privTax:"The message contains digits shaped like a tax registration number (9 digits).",
+    privBody:"Muyassir does not process personal data such as a national ID or a tax registration number, so the question was blocked before it reached the model, before it was stored and before any export. Ask again without the number.",
+    privBlockedToast:"Blocked: the message contains personal numbers.",
+    salOverShort:"Above 600,000: the Art. 8 table changes — no figure shown",
+    smeOverShort:"Above EGP 20m: needs a case check — no figure shown",
+    hoTitle:"Export list (local)", hoIntro:"Questions Muyassir has no sourced answer for are logged here on your device, in an export list you control — not a staff queue and no server connection. You can download it or send it yourself.",
     hoEmpty:"Nothing handed off yet.", hoCopy:"Copy list", hoDl:"Download .txt", hoClear:"Clear", hoCleared:"Cleared",
     hoMail:"Send by email", hoWa:"Send on WhatsApp", hoSubject:"A question from Muyassir",
-    hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. Your mail app or WhatsApp sends it — this app sends nothing to any server.",
+    hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. The app itself sends nothing to any server; the message goes out from your own mail app or WhatsApp when you press send.",
     notMineWhy:"The sourced answer shown did not match my question.",
     srcTitle:"Source log — every number traces to a text, a source and a date",
     srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a verification date and a validity period. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
@@ -493,7 +508,7 @@ const T = {
     calcSide:"Small business owners rarely ask what the law says; they ask what they owe. The calculator ties the figure to the text, so the taxpayer or the officer can check the source of each line.",
     foot1:"Muyassir answers only from published legal texts, and every answer carries its law, its article and the date the rule took effect. Not tax advice and not a substitute for the Egyptian Tax Authority; the final liability is settled on your return and at your tax office.",
     foot2:"Tax Authority hotline: 16395 — portal: eservice.incometax.gov.eg",
-    intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: I hand it to a person with a timestamp.\n- If a rule changed, I show the date it changed.\n- I am not a substitute for the Authority or your accountant on complex cases.",
+    intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: it goes into a local export list with a timestamp, and you can send it yourself.\n- If a rule changed, I show the date it changed.\n- I am not a substitute for the Authority or your accountant on complex cases.",
     ex1:"Tax for a small business with 800,000 turnover", ex2:"Salary tax brackets and personal exemption",
     ex3:"Annual return deadline", ex4:"VAT registration threshold", ex5:"Tax on selling an apartment",
     ex6:"E-invoice incentive",
@@ -502,11 +517,15 @@ const T = {
 };
 Object.assign(T.ar, {
   aiTitle:"المطابقة الذكية",
-  aiSub:"موديل لغوي صغير بيشتغل جوه التطبيق على جهازك، من غير أي خدمة خارجية. وظيفته بس إنه يختار المدخل المناسب لسؤالك.",
+  aiSub:"المطابقة الدلالية هي المسار الافتراضي: موديل لغوي صغير بيشتغل جوه التطبيق على جهازك، من غير أي خدمة خارجية، ووظيفته بس إنه يختار المدخل المناسب لسؤالك.",
   aiSubLoading:"بينزّل الموديل مرة واحدة وبيخزّنه على جهازك، وبعدها بيشتغل من غير نت.",
-  aiSubOn:"الموديل شغال محليًا جوه التطبيق. هو بس اللي بيختار المدخل؛ نص الإجابة وسندها وتاريخ سريانها لسّه منقولين من النص المنشور.",
+  aiSubOn:"الموديل شغال محليًا جوه التطبيق، وهو المسار اللي بيجاوب. البحث النصي بيفضل بديل لما الموديل مش موجود. نص الإجابة وسندها وتاريخ سريانها لسّه منقولين من النص المنشور.",
+  aiSubMetered:"الاتصال مش واي فاي (مقنّن أو مش معروف)، فمش هنزّل الموديل لوحده. دوس الزرار لو عايز تشغّله.",
   aiLoad:"شغّل الموديل (~٩٠ ميجا)",
   aiLoading:"بيتحمّل",
+  aiProgress:"بينزّل الموديل",
+  aiCancel:"إلغاء التنزيل",
+  aiCancelled:"اتلغى التنزيل، ومش هينزل لوحده تاني.",
   aiOff:"اقفل الموديل",
   aiRetry:"حاول تاني",
   aiErr:"الموديل مش متاح دلوقتي. البحث النصي شغال عادي وكل حاجة تانية زي ما هي.",
@@ -515,11 +534,15 @@ Object.assign(T.ar, {
 });
 Object.assign(T.en, {
   aiTitle:"Semantic matching",
-  aiSub:"A small language model runs inside the app, on your device, with no external service. Its only job is picking the right entry for your question.",
+  aiSub:"Semantic matching is the default path: a small language model runs inside the app, on your device, with no external service, and its only job is picking the right entry for your question.",
   aiSubLoading:"Downloading the model once and keeping it on your device, then it runs with no network.",
-  aiSubOn:"The model runs locally. It only picks the entry; the answer text, its source and its validity date still come from the published text.",
+  aiSubOn:"The model runs locally and it is the path that answers. Keyword search stays as the fallback when the model is not there. The answer text, its source and its validity date still come from the published text.",
+  aiSubMetered:"This is not a wifi connection (metered or unknown), so the model will not download on its own. Press the button if you want it.",
   aiLoad:"Load the model (~90 MB)",
   aiLoading:"Loading",
+  aiProgress:"Downloading the model",
+  aiCancel:"Cancel the download",
+  aiCancelled:"Download cancelled. It will not start on its own again.",
   aiOff:"Unload the model",
   aiRetry:"Try again",
   aiErr:"The model is not available right now. Text search still works and nothing else changes.",
@@ -628,9 +651,34 @@ function aiRender(){
   if(prog) prog.hidden = AI.st !== "loading";
   if(fill) fill.style.width = aiPct() + "%";
   if(AI.st === "ready"){ btn.textContent = t("aiOff"); btn.disabled = false; sub.textContent = t("aiSubOn"); }
-  else if(AI.st === "loading"){ btn.textContent = t("aiLoading") + " " + aiPct() + "%"; btn.disabled = true; sub.textContent = t("aiSubLoading"); }
+  else if(AI.st === "loading"){ btn.textContent = t("aiCancel"); btn.disabled = false; sub.textContent = t("aiProgress") + " — " + aiPct() + "% · " + t("aiSubLoading"); }
   else if(AI.st === "error"){ btn.textContent = t("aiRetry"); btn.disabled = false; sub.textContent = t("aiErr"); }
-  else { btn.textContent = t("aiLoad"); btn.disabled = false; sub.textContent = t("aiSub"); }
+  else { btn.textContent = t("aiLoad"); btn.disabled = false; sub.textContent = aiConn().metered ? t("aiSubMetered") : t("aiSub"); }
+}
+/* auto-start rules: only on wifi or ethernet, only once the first paint is idle, and never again
+   after the user cancels. A metered or unknown connection never starts the download by itself. */
+const AI_AUTO_KEY = "muyassir.ai.auto";
+function aiAutoAllowed(){ try{ return localStorage.getItem(AI_AUTO_KEY) !== "0"; }catch(e){ return true; } }
+function aiAutoBlock(){ try{ localStorage.setItem(AI_AUTO_KEY, "0"); }catch(e){} }
+function aiConn(){
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(!c) return {type:"unknown", metered:true};
+  const type = c.type || "unknown";
+  const slow = /(^|-)2g$/.test(c.effectiveType || "");
+  const metered = !!c.saveData || type === "cellular" || type === "wimax" || slow;
+  return {type:type, metered:metered};
+}
+function aiMaybeAutoStart(){
+  if(AI.st !== "off" || !aiAutoAllowed()) return;
+  let pref = null; try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
+  if(pref === "0") return;
+  const c = aiConn();
+  if(c.metered || (c.type !== "wifi" && c.type !== "ethernet")) return;
+  aiLoad();
+}
+function aiScheduleAuto(){
+  const run = () => setTimeout(() => { if(document.visibilityState === "visible") aiMaybeAutoStart(); }, 1500);
+  if(window.requestIdleCallback) requestIdleCallback(run, {timeout:4000}); else setTimeout(run, 2500);
 }
 /* the model files are stored gzipped in the repo so every file stays small; decompress on the way in */
 function aiPatchFetch(){
@@ -641,7 +689,9 @@ function aiPatchFetch(){
     const isModel = /\/model_quantized\.onnx$/.test(url);
     const isTok = /\/tokenizer\.json$/.test(url);
     if(!isModel && !isTok) return orig(input, init);
-    return orig(url + ".gz", init).then(function(r){
+    const opts = Object.assign({}, init || {});
+    if(AI.ctrl) opts.signal = AI.ctrl.signal;
+    return orig(url + ".gz", opts).then(function(r){
       if(!r.ok) throw new Error("ai asset " + r.status);
       let body = r.body.pipeThrough(new DecompressionStream("gzip"));
       const ts = new TransformStream({ transform(ch, ctl){
@@ -658,6 +708,7 @@ function aiPatchFetch(){
 async function aiLoad(){
   if(AI.st === "loading" || AI.st === "ready") return;
   AI.st = "loading"; AI.loaded = 0; AI.need = AI_BYTES; AI.lastMb = -1; AI.err = "";
+  AI.ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   aiRender();
   try{
     aiPatchFetch();
@@ -678,13 +729,27 @@ async function aiLoad(){
     AI.st = "ready";
     try{ localStorage.setItem(AI_KEY, "1"); }catch(e){}
   }catch(e){
-    AI.st = "error"; AI.err = String((e && e.message) || e);
-    try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+    if(e && (e.name === "AbortError" || (AI.ctrl && AI.ctrl.signal && AI.ctrl.signal.aborted))){
+      AI.st = "off"; AI.err = ""; AI.loaded = 0; AI.lastMb = -1;
+      aiAutoBlock();
+      try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+    } else {
+      AI.st = "error"; AI.err = String((e && e.message) || e);
+      try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+    }
   }
   aiRender();
 }
+function aiCancel(){
+  if(AI.ctrl) try{ AI.ctrl.abort(); }catch(e){}
+  AI.st = "off"; AI.loaded = 0; AI.lastMb = -1;
+  aiAutoBlock();
+  try{ localStorage.setItem(AI_KEY, "0"); }catch(e){}
+  aiRender(); toast(t("aiCancelled"));
+}
 function aiOff(){
   AI.ext = null; AI.st = "off";
+  aiAutoBlock();
   try{ localStorage.setItem(AI_KEY, "0"); }catch(e){}
   aiRender();
 }
@@ -719,34 +784,52 @@ async function matchAI(q){
   return base;
 }
 function aiBoot(){
-  let pref = "0";
-  try{ pref = localStorage.getItem(AI_KEY) || "0"; }catch(e){}
-  if(pref === "1") aiLoad();
+  let pref = null;
+  try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
+  if(pref === "1") aiLoad();        /* already loaded here before: it comes from the device cache */
+  else aiScheduleAuto();            /* otherwise start it in the background only on wifi or ethernet */
 }
 window.__AI = AI;
 (function(){
   const b = document.getElementById("aiBtn");
-  if(b) b.addEventListener("click", function(){ if(AI.st === "ready") aiOff(); else aiLoad(); });
+  if(b) b.addEventListener("click", function(){
+    if(AI.st === "ready") aiOff();
+    else if(AI.st === "loading") aiCancel();
+    else aiLoad();
+  });
 })();
 
 /* ================= numbers ================= */
-const BR=[[40000,0],[55000,.10],[70000,.15],[200000,.20],[400000,.225],[Infinity,.25]];
+/* Art. 8 of the Income Tax Law 91/2005, replaced by Law 7/2024. Above EGP 600,000 of net income
+   the article prints a different column per income band that withdraws the lower bands, and the
+   published table does not settle how the Art. 13(1) personal exemption meets those columns.
+   This app computes the up-to-600,000 column only and asks above that instead of printing a
+   figure the text does not support. */
+const BR=[[40000,0],[55000,.10],[70000,.15],[200000,.20],[400000,.225],[600000,.25]];
 function salaryTax(net){
-  const base=Math.max(0, Math.floor(net/10)*10-20000);
+  const n=Math.floor(net/10)*10;
+  if(n>600000) return {over600k:true};
+  const base=Math.max(0, n-20000);
   let rest=base, tax=0, lo=0, rows=[];
   for(const [cap,rate] of BR){
     if(rest<=0) break;
     const slice=Math.min(rest, cap-lo);
     const amt=slice*rate; tax+=amt;
-    rows.push({from:lo+1, to:cap===Infinity?null:cap, slice, rate, amt});
+    rows.push({from:lo+1, to:cap, slice, rate, amt});
     rest-=slice; lo=cap;
   }
-  return {base, tax, rows, over600k: net>600000};
+  return {base, tax, rows, over600k:false};
 }
+/* Art. 10 of Law 6/2025: "less than 500,000", then "reaching X and less than Y", and the top band
+   "reaching 10,000,000 and not exceeding 20,000,000" — so exactly 20,000,000 is inside the regime. */
 const SME=[[500000,.004],[2000000,.005],[3000000,.0075],[10000000,.01],[20000000,.015]];
+const SME_OVERRUN_CAP=24000000;  /* 20,000,000 plus the 20% margin allowed once by the same article */
 function smeTax(turnover){
-  for(const [cap,r] of SME) if(turnover<cap) return {rate:r, tax:turnover*r, cap};
-  return null;
+  for(let i=0;i<SME.length;i++){
+    const cap=SME[i][0], r=SME[i][1];
+    if(turnover<cap || (i===SME.length-1 && turnover<=cap)) return {rate:r, tax:turnover*r, cap};
+  }
+  return {overrun:true, turnover};
 }
 const fmt = n => (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
@@ -755,7 +838,7 @@ const HKEY="muyassir.handoff.v1";
 let handoff = [];
 try{ handoff = JSON.parse(localStorage.getItem(HKEY)||"[]"); }catch(e){ handoff=[]; }
 function saveHandoff(){ try{ localStorage.setItem(HKEY, JSON.stringify(handoff)); }catch(e){} renderHandoff(); }
-function addHandoff(q, why){ handoff.unshift({q, t:new Date().toISOString(), why: why||t("declineBody")}); saveHandoff(); toast(t("handAdded")); }
+function addHandoff(q, why){ if(idHit(q)){ toast(t("privBlockedToast")); return; } handoff.unshift({q, t:new Date().toISOString(), why: why||t("declineBody")}); saveHandoff(); toast(t("handAdded")); }
 function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),1900); }
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const bodyHTML = txt => {
@@ -819,9 +902,40 @@ function clarifyCard(opts){
     <div class="chips">${opts.map(e=>`<button class="chip" data-q="${esc(LANG==="en"?e.en.t:e.ar.t)}">${esc(LANG==="en"?e.en.t:e.ar.t)}</button>`).join("")}</div>
   </div>`;
 }
+function salaryOverCard(value){
+  const en=LANG==="en";
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${en?"Clarify":"محتاج توضيح"}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Net income above EGP 600,000":"صافي الدخل فوق 600,000 جنيه"}</h3>
+    <p class="ans" style="margin:0">${en
+      ? "Above EGP 600,000 of annual net income, Article 8 (as replaced by Law 7 of 2024) switches to a different column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. The published table does not settle how the EGP 20,000 personal exemption meets those columns, so this calculator does not print a figure for this range. Check it at your tax office or with your accountant; the official text is in the link."
+      : "فوق 600,000 جنيه صافي دخل سنوي، المادة 8 (المستبدلة بالقانون 7 لسنة 2024) بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الجدول المنشور مش بيحدد إزاي الإعفاء الشخصي 20,000 بيتقاطع مع الأعمدة دي، فالحاسبة مش بتحسب الحالة دي ومش بتحط رقم. راجع مأموريتك أو محاسبك، والنص الرسمي في الرابط."}</p>
+    ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+  </div>`;
+}
+function smeOverrunCard(value){
+  const en=LANG==="en";
+  const within = value <= SME_OVERRUN_CAP;
+  const body = en
+    ? (within
+      ? "Article 10 of Law 6 of 2025 lets a project that goes over EGP 20,000,000 in any year within five years of opting in keep the 1.5% rate, if the excess is no more than 20% (up to EGP 24,000,000) and happens once only. Whether that applies depends on your case, so no figure is shown: confirm it at your tax office."
+      : "Article 10 of Law 6 of 2025 keeps the benefit only where the excess over EGP 20,000,000 is no more than 20% and happens once within five years of opting in. This turnover is above that margin, so the law ends the benefit from the following year. No figure is shown here; confirm at your tax office.")
+    : (within
+      ? "المادة 10 من القانون 6 لسنة 2025 بتسمح للمشروع اللي بيعدّي 20 مليون في أي سنة خلال 5 سنين من طلب الاستفادة إنه يفضل بنسبة 1.5%، بشرط إن الزيادة متعديش 20% (يعني لحد 24 مليون) وإنها تكون مرة واحدة بس. استيفاء الشرطين بيتوقف على حالتك، فمفيش رقم معروض: أكدها في مأموريتك."
+      : "المادة 10 من القانون 6 لسنة 2025 بتحفظ الاستفادة بس لو الزيادة على 20 مليون متعديش 20% ومرة واحدة خلال 5 سنين من طلب الاستفادة. حجم الأعمال ده فوق الحد ده، والقانون بيوقف الاستفادة من السنة اللي بعدها. مفيش رقم معروض هنا؛ أكد الحالة في مأموريتك.");
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${en?"Clarify":"محتاج توضيح"}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Turnover above EGP 20,000,000":"حجم الأعمال فوق 20 مليون جنيه"}</h3>
+    <p class="ans" style="margin:0">${body}</p>
+    ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
+  </div>`;
+}
 function calcCard(kind, value){
   if(kind==="salary"){
     const r=salaryTax(value);
+    if(r.over600k) return salaryOverCard(value);
     const rows=r.rows.filter(x=>x.slice>0).map(x=>`<tr><td>${fmt(x.from)} – ${x.to?fmt(x.to):"∞"}</td><td>${fmt(x.slice)}</td><td>${(x.rate*100)}%</td><td>${fmt(x.amt)}</td></tr>`).join("");
     return `<div class="msg bot">
       <div class="msghead"><span class="pill verified">✓ ${t("verified")}</span><span class="pill">${t("confHigh")}</span></div>
@@ -830,13 +944,12 @@ function calcCard(kind, value){
         <div class="small">${LANG==="en"?"after the 20,000 personal exemption; taxable base ":"بعد الإعفاء الشخصي 20,000؛ الوعاء "}${fmt(r.base)}</div></div>
       <table class="breakdown"><thead><tr><th>${LANG==="en"?"Band":"الشريحة"}</th><th>${LANG==="en"?"Amount":"المبلغ"}</th><th>${LANG==="en"?"Rate":"النسبة"}</th><th>${LANG==="en"?"Tax":"الضريبة"}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${t("openSrc")}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
-      ${r.over600k?`<p class="basis">${LANG==="en"?"Net income is above 600,000: Art. 8 phases out the lower bands, so this figure is indicative — confirm at your tax office.":"صافي الدخل أعلى من 600,000 جنيه: المادة 8 بتضيّق الشرائح الأدنى، فالرقم إرشادي — تأكيده في المأمورية."}</p>`:""}
       ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
     </div>`;
   }
   if(kind==="sme"){
     const r=smeTax(value);
-    if(!r) return declineCard(String(value), []);
+    if(r.overrun) return smeOverrunCard(value);
     return `<div class="msg bot">
       <div class="msghead"><span class="pill verified">✓ ${t("verified")}</span><span class="pill">${t("confHigh")}</span></div>
       <h3 style="margin:0 0 8px;font-size:16.5px">${LANG==="en"?"Simplified tax on turnover ":"الضريبة المبسطة على حجم أعمال "}${fmt(value)}</h3>
@@ -861,8 +974,38 @@ function parseAmount(qn){
   if(m[2]==="مليون") v*=1000000;
   return isFinite(v)? v : null;
 }
+/* ================= privacy guard =================
+   TAX-02 forbids processing personal data. A national ID or a tax registration number is
+   blocked before the question reaches the model, before it is stored and before any export. */
+function idHit(raw){
+  const t0 = String(raw||"");
+  const compact = t0.replace(/(\d)[\s\u2010-\u2015.\/-](?=\d)/g, "$1");
+  if(/(^|\D)([23]\d{13})(?!\d)/.test(compact)) return "nid";
+  const re = /\d[\d\s\u2010-\u2015.\/-]*\d/g; let m;
+  while((m = re.exec(t0))){
+    const run = m[0];
+    if(/,/.test(run)) continue;                      /* 100,000,000 is a turnover figure, not a number */
+    if(run.replace(/\D/g, "").length !== 9) continue;
+    const before = t0.slice(Math.max(0, m.index - 32), m.index);
+    const after = t0.slice(m.index + run.length, m.index + run.length + 14);
+    if(/(أعمال|اعمال|مبيعات|إيراد|ايراد|دخل|جنيه|turnover|sales|revenue|income|egp)/i.test(before)) continue;
+    if(/(جنيه|ج\.م|egp|ألف|الف|مليون)/i.test(after)) continue;
+    return "tax";
+  }
+  return null;
+}
+function privacyCard(kind){
+  const what = kind === "nid" ? t("privNid") : t("privTax");
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${t("privPill")}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${t("privT")}</h3>
+    <p class="ans" style="margin:0">${what} ${t("privBody")}</p>
+  </div>`;
+}
 async function ask(qRaw){
   const q=(qRaw||"").trim(); if(!q) return;
+  const hit = idHit(q);
+  if(hit){ push(privacyCard(hit)); return; }
   push(`<div class="msg user">${esc(q)}</div>`);
   const qn = norm(q);
   const val = parseAmount(qn);
@@ -994,11 +1137,13 @@ function renderCalcs(){
   </div>`;
   const c1=document.getElementById("c1"), c2=document.getElementById("c2"), c3=document.getElementById("c3"), c3r=document.getElementById("c3r");
   function up1(){ const v=Number(c1.value||0), r=salaryTax(v);
-    document.getElementById("o1").innerHTML=`<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"taxable base ":"الوعاء "}${fmt(r.base)}${r.over600k?(en?" · above 600k, indicative":" · فوق 600 ألف، إرشادي"):""}</div>`; }
+    document.getElementById("o1").innerHTML = r.over600k
+      ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("salOverShort")}</div>`
+      : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"taxable base ":"الوعاء "}${fmt(r.base)}</div>`; }
   function up2(){ const v=Number(c2.value||0), r=smeTax(v);
-    document.getElementById("o2").innerHTML = r
-      ? `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${(r.rate*100)}% ${en?"of turnover":"من حجم الأعمال"}</div>`
-      : `<div class="big" style="color:var(--danger)">—</div><div class="small">${en?"Above EGP 20m: outside Law 6/2025":"أعلى من 20 مليون: خارج القانون 6/2025"}</div>`; }
+    document.getElementById("o2").innerHTML = r.overrun
+      ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("smeOverShort")}</div>`
+      : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${(r.rate*100)}% ${en?"of turnover":"من حجم الأعمال"}</div>`; }
   function up3(){ const v=Number(c3.value||0), r=Number(c3r.value);
     document.getElementById("o3").innerHTML=`<div class="big">${fmt(v*r)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"total ":"الإجمالي "}${fmt(v+v*r)}</div>`; }
   c1.oninput=up1; c2.oninput=up2; c3.oninput=up3; c3r.onchange=up3; up1(); up2(); up3();
@@ -1040,6 +1185,7 @@ function applyLang(){
   set("calcNoteTitle",t("calcNoteTitle")); set("calcNote",t("calcNote")); set("calcSideTitle",t("calcSideTitle")); set("calcSide",t("calcSide"));
   set("foot1",t("foot1")); set("foot2",t("foot2"));
   document.getElementById("q").placeholder=t("ph"); document.getElementById("sendBtn").textContent=t("send");
+  set("privNote", t("privNote"));
   document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
   document.getElementById("k1v").textContent=KB.length;
   document.getElementById("k2v").textContent=new Set(KB.map(e=>e.src.law)).size;
@@ -1070,6 +1216,13 @@ if(q0){ setTimeout(()=>ask(decodeURIComponent(q0.replace(/\+/g," "))), 60); }
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+  /* when a newer build takes over, load it in this same open instead of leaving the old page up */
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) { hadController = true; return; }
+    try { if (sessionStorage.getItem('muyassir.reloaded') === '1') return; sessionStorage.setItem('muyassir.reloaded', '1'); } catch (e) {}
+    location.reload();
   });
 }
 </script>
