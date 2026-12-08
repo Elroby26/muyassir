@@ -1119,6 +1119,11 @@ function followUps(e, n){
   }).sort((a,b)=> b.s-a.s || (a.x.id<b.x.id?-1:1));
   return scored.slice(0,n).map(o=> LANG==="en" ? o.x.en.t : o.x.ar.t);
 }
+function fuBlock(e){
+  const f=followUps(e,3);
+  if(!f.length) return "";
+  return `<p class="hint" style="margin:10px 0 0">${t("followUp")}</p><div class="chips">${f.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+}
 function answerCard(e, conf, hits, q, ai){
   const label = conf>=0.85? t("confHigh") : t("confMid");
   return `<div class="msg bot">
@@ -1127,7 +1132,7 @@ function answerCard(e, conf, hits, q, ai){
     <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
     ${srcBlock(e)}
     <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
-    ${(()=>{ const f=followUps(e,3); return f.length?`<p class="hint" style="margin:10px 0 0">${t("followUp")}</p><div class="chips">${f.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""; })()}
+    ${fuBlock(e)}
     <div class="acts">
       <a class="btn" href="${e.src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(e.src.url)}</a>
       <button class="btn" data-copy="${esc((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
@@ -1162,6 +1167,7 @@ function salaryOverCard(value){
       ? "Above EGP 600,000 of annual net income, Article 8 (as replaced by Law 7 of 2024) switches to a different column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. The published table does not settle how the EGP 20,000 personal exemption meets those columns, so this calculator does not print a figure for this range. Check it at your tax office or with your accountant; the official text is in the link."
       : "فوق 600,000 جنيه صافي دخل سنوي، المادة 8 (المستبدلة بالقانون 7 لسنة 2024) بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الجدول المنشور مش بيحدد إزاي الإعفاء الشخصي 20,000 بيتقاطع مع الأعمدة دي، فالحاسبة مش بتحسب الحالة دي ومش بتحط رقم. راجع مأموريتك أو محاسبك، والنص الرسمي في الرابط."}</p>
     ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
+    ${fuBlock(KB.find(e=>e.id==="salary-brackets"))}
     <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
   </div>`;
 }
@@ -1180,6 +1186,7 @@ function smeOverrunCard(value){
     <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Turnover above EGP 20,000,000":"حجم الأعمال فوق 20 مليون جنيه"}</h3>
     <p class="ans" style="margin:0">${body}</p>
     ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
+    ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
     <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
   </div>`;
 }
@@ -1197,6 +1204,7 @@ function calcCard(kind, value){
       <table class="breakdown"><thead><tr><th>${LANG==="en"?"Band":"الشريحة"}</th><th>${LANG==="en"?"Amount":"المبلغ"}</th><th>${LANG==="en"?"Rate":"النسبة"}</th><th>${LANG==="en"?"Tax":"الضريبة"}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
       ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
+      ${fuBlock(KB.find(e=>e.id==="salary-brackets"))}
     </div>`;
   }
   if(kind==="sme"){
@@ -1209,6 +1217,7 @@ function calcCard(kind, value){
         <div class="small">${LANG==="en"?"rate ":"النسبة "}${(r.rate*100)}% ${LANG==="en"?"of turnover (Art. 10, Law 6 of 2025)":"من حجم الأعمال (م 10 من القانون 6 لسنة 2025)"}</div></div>
       <p class="basis">${LANG==="en"?"Assumes the business opted in, files on time, joined the e-invoice system, and is not an excluded consultancy (Art. 4).":"بافتراض إن المشروع طلب الاستفادة، وبيقدم الإقرارات في مواعيدها، ومنضم لمنظومة الفاتورة الإلكترونية، ومش من الأنشطة المستثناة في المادة 4."}</p>
       ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
+      ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
       <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${esc(t("calcHand")+value)}" data-why="${esc(t("notMineWhy"))}">${t("notMine")}</button></div>
     </div>`;
   }
