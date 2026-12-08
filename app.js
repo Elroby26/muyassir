@@ -1,0 +1,1762 @@
+/* ============================================================
+   مُيَسِّر — answer engine
+   كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
+   مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
+   ============================================================ */
+const APP_VERSION = "1.1.0";   /* shown in the footer; bump together with CHANGELOG.md */
+
+/* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
+const VERIFIED = "2026-12-08";
+/* Decisions can be added without touching this file: entries.json next to the app is fetched at
+   boot and every entry is validated before it is used. Source, article, in-force date and a
+   verification date are required; an entry that fails is listed in the source log, not answered. */
+const REJECTED = [];
+function lawIdOf(e){ return (e && e.src && e.src.lawId) || LAW_IDS[e && e.id] || "other"; }
+function validEntry(x){
+  const bad = m => { REJECTED.push({id:(x&&x.id)||"(no id)", why:m}); return false; };
+  if(!x || typeof x!=="object") return bad("not an object");
+  if(!x.id || typeof x.id!=="string") return bad("missing id");
+  if(KB.some(e=>e.id===x.id)) return bad("id already used");
+  for(const lang of ["ar","en"]){
+    if(!x[lang] || typeof x[lang]!=="object") return bad("missing "+lang);
+    if(!x[lang].t || !x[lang].a) return bad("missing "+lang+" title or answer");
+  }
+  if(!Array.isArray(x.keys) || !x.keys.length) return bad("missing keywords");
+  const s2 = x.src || {};
+  for(const f of ["law","art","from","url"]) if(!s2[f] || typeof s2[f]!=="string") return bad("missing source "+f);
+  /* a source link is only ever an https page: a javascript: or data: url in a decision file would
+     run in the app's own origin the moment the card was drawn (audit 22) */
+  if(!/^https:\/\/[^\s]+$/i.test(s2.url)) return bad("source url must be an https link");
+  if(["live","ended"].indexOf(s2.status)<0) return bad("source status must be live or ended");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s2.verified||"")) return bad("missing verification date (src.verified)");
+  return true;
+}
+async function loadEntries(){
+  let data = null;
+  try{
+    const r = await fetch("./entries.json", {cache:"no-store"});
+    if(!r.ok) return;
+    data = await r.json();
+  }catch(e){ return; }
+  const list = (data && Array.isArray(data.entries)) ? data.entries : [];
+  for(const x of list){ if(validEntry(x)) KB.push(x); }
+}
+/* The law each entry rests on, as a stable id. Entries quote the same law under different
+   wording (a consolidated law, an amending law), so counting the wording gave 12 where the
+   number of different laws actually cited is 9 (audit 18). One number, computed from data. */
+const LAW_IDS = {
+  "salary-brackets":"91/2005", "annual-return":"206/2020", "payroll-declaration":"206/2020",
+  "sme-simplified":"6/2025", "sme-old-flat":"6/2025", "corporate-rate":"91/2005",
+  "vat-rate":"149/2026", "vat-registration":"67/2016", "dividends":"151/2026",
+  "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023"
+};
+const KB = [
+{ id:"salary-brackets",
+  ar:{t:"ضريبة المرتبات: الإعفاء الشخصي والشرائح",
+      a:"ضريبة المرتبات بتتحسب على صافي الدخل السنوي بعد الإعفاء الشخصي، وبعد كده بتتطبّق الشرائح بالتدريج — مش نسبة واحدة على كل المبلغ.\n- الإعفاء الشخصي: 20,000 جنيه في السنة (المادة 13 بند 1).\n- من 1 جنيه لـ 40,000: 0%.\n- أكثر من 40,000 لـ 55,000: 10%.\n- أكثر من 55,000 لـ 70,000: 15%.\n- أكثر من 70,000 لـ 200,000: 20%.\n- أكثر من 200,000 لـ 400,000: 22.5%.\n- أكثر من 400,000: 25%، ولما الدخل يزيد على 1,200,000: 27.5% على الزيادة.\n- صافي الدخل السنوي بيتقرّب لأقرب 10 جنيهات أقل.\nملحوظة: فوق 600,000 جنيه صافي دخل، المادة 8 بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الحاسبة هنا بتحسب لحد 600,000 بس، وفوق كده بتسأل بدل ما تحط رقم."},
+  en:{t:"Salary tax: personal exemption and brackets",
+      a:"Salary tax is progressive on annual net income after the personal exemption.\n- Personal exemption: EGP 20,000 a year (Art. 13(1)).\n- EGP 1 to 40,000: 0%.\n- Above 40,000 to 55,000: 10%.\n- Above 55,000 to 70,000: 15%.\n- Above 70,000 to 200,000: 20%.\n- Above 200,000 to 400,000: 22.5%.\n- Above 400,000: 25%, and above 1,200,000: 27.5% on the excess.\nNet income is rounded down to the nearest EGP 10. Above EGP 600,000 of net income, Art. 8 switches to a separate column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. This calculator covers up to EGP 600,000 and asks above that."},
+  keys:["ضريبة المرتبات","شرائح الضريبة","شريحة","الإعفاء الشخصي","اعفاء شخصي","ضريبة الدخل على المرتب","الراتب","المرتب","كام ضريبة على المرتب","الشريحة المعفاة","نسبة الضريبة على الدخل","ضريبة كسب","راتب شهري","خصم الضريبة من المرتب","حساب الضريبة","طريقة الحساب","حساب ضريبة المرتب"],
+  keysEn:["salary tax","income tax brackets","personal exemption","payroll tax","tax on salary","monthly salary tax"],
+  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005", art:"المادتان 8 و13 (بند 1) كما استُبدلتا بالقانون 7 لسنة 2024", from:"المرتبات: من أول الشهر التالي للنشر (مارس 2024) — النشاط والمهن: من الفترة الضريبية التي تنتهي بعد النشر", status:"live", url:"http://www.alamiria.com/Sec/TashTxt?id=ZCysHHpa8gI%3D", urlLabel:"الهيئة العامة لشئون المطابع الأميرية — نص القانون 7 لسنة 2024 (الجريدة الرسمية 7 مكرر أ، 21 فبراير 2024)", note:"نسخة المصلحة من نفس العدد (eta.gov.eg/.../law_no.7-2024.pdf) تالفة: الملف 376,980 بايت ونهاية PDF عند البايت 152,774، وكل النسخ المطابقة له على الإنترنت تالفة بنفس الطريقة. النص هنا من موقع الهيئة العامة لشئون المطابع الأميرية، وهي الجهة التي تطبع الجريدة الرسمية. لم تتغير المادتان 8 و13 بالقانون 151 لسنة 2026."} },
+
+{ id:"annual-return",
+  ar:{t:"ميعاد الإقرار الضريبي السنوي",
+      a:"الإقرار السنوي بيتقدم قبل أول أبريل من السنة اللي بعد نهاية الفترة الضريبية للأشخاص الطبيعيين، وقبل أول مايو أو خلال 4 شهور من نهاية السنة المالية للأشخاص الاعتبارية.\n- فترة 2026 (1 يناير – 31 ديسمبر 2026): آخر ميعاد للأفراد 31 مارس 2027، وللشركة اللي سنتها المالية تنتهي 31 ديسمبر 30 أبريل 2027.\n- مش مطالب بإقرار لو دخلك مرتبات بس، أو إيرادات ثروة عقارية في حدود الشريحة المعفاة، أو الاتنين مع بعض في الحد ده.\n- الإقرار بيتقدم على النموذج المعد (نموذج 27 للأفراد) عن طريق البوابة الإلكترونية للمصلحة."},
+  en:{t:"Annual tax return deadline",
+      a:"The annual return is due before 1 April of the year following the tax period for individuals, and before 1 May or within four months of the financial year end for legal persons.\n- Tax period 2026: individuals by 31 March 2027; companies with a 31 December year end by 30 April 2027.\n- No return is required if income is salaries only, or property income within the exempt band, or both together within it.\n- Filed on form 27 (individuals) through the Authority's e-portal."},
+  keys:["ميعاد الإقرار","الاقرار الضريبي","تقديم الاقرار","اخر ميعاد","امتى اقدم الاقرار","الاقرار السنوي","مهلة الاقرار","موعد الاقرار","التسوية السنوية","نموذج 27","اقرار ضريبي سنوي","هل لازم اقدم اقرار"],
+  keysEn:["tax return deadline","annual return","file tax return","when is the tax return due","form 27"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ج) — ولائحته التنفيذية (قرار وزير المالية 286 لسنة 2021)", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:""} },
+
+{ id:"payroll-declaration",
+  ar:{t:"إقرار ضريبة المرتبات (النموذج 4)",
+      a:"أصحاب الأعمال والملتزمون بدفع إيرادات خاضعة للضريبة على المرتبات — بما في ذلك الشركات والمشروعات — عليهم إقرار ربع سنوي (المادة 31 بند ب من قانون الإجراءات الضريبية الموحد).\n- الإقرار على النموذج رقم (4 مرتبات) من خلال البوابة الإلكترونية للمصلحة، وبيبيّن عدد العاملين وبياناتهم كاملة وإجمالي المرتبات المنصرفة خلال الأشهر الثلاثة السابقة، ومعه ما يفيد سداد الضريبة المستحقة (اللائحة التنفيذية).\n- صاحب العمل مسؤول عما يقدمه مسؤولية كاملة، وبيعمل تسجيل وياخد كلمة مرور سرية على البوابة.\n- المواعيد التفصيلية للسداد الشهري وطريقة حساب الخصم لكل شهر بترجع للائحة والقرارات المنفذة؛ لو محتاج تاريخ محدد لشهر معيّن، حوّل السؤال لموظف."},
+  en:{t:"Payroll tax declaration (form 4)",
+      a:"Employers and anyone paying salary income subject to payroll tax, including companies, file a quarterly declaration (Art. 31(b) of the Unified Tax Procedures Law).\n- It is filed on form 4 through the Authority's e-portal, showing the number of employees, their details and total salaries paid over the previous three months, with proof of payment (the executive regulations).\n- The employer is fully responsible for what it files and registers for a portal password.\n- Detailed monthly payment dates and withholding mechanics sit in the regulations and implementing decisions; for a specific month's date, hand the question to a person."},
+  keys:["اقرار المرتبات","النموذج 4","سداد ضريبة المرتبات","ميعاد سداد ضريبة المرتبات","اقرار ربع سنوي","صاحب العمل","خصم ضريبة المرتبات","توريد ضريبة المرتبات"],
+  keysEn:["payroll declaration","form 4","withholding return","payroll tax payment"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 31 (ب) — ولائحته التنفيذية (نموذج 4 مرتبات)", from:"ساري", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"الإقرار ربع سنوي؛ المواعيد التفصيلية للسداد في اللائحة والقرارات المنفذة."} },
+
+{ id:"sme-simplified",
+  ar:{t:"النظام المبسط للمشروعات لحد 20 مليون جنيه (القانون 6 لسنة 2025)",
+      a:"المشروعات اللي حجم أعمالها السنوي ما يزيدش على 20 مليون جنيه — بما فيها الأنشطة المهنية، مسجلة أو غير مسجلة — تقدر تطلب الاستفادة من القانون 6 لسنة 2025، والضريبة على الدخل بتبقى نسبة من حجم الأعمال مش على الربح:\n- أقل من 500 ألف جنيه: 0.4%.\n- من 500 ألف لأقل من 2 مليون: 0.5%.\n- من 2 مليون لأقل من 3 مليون: 0.75%.\n- من 3 مليون لأقل من 10 مليون: 1%.\n- من 10 مليون لـ 20 مليون: 1.5%.\nمعاها: مفيش خصم ولا دفعات مقدمة تحت حساب الضريبة (م 11)، وإقرار سنوي على نموذج مستقل وإقرار القيمة المضافة كل 3 شهور (م 12)، وإعفاء من إمساك الدفاتر مع الالتزام بالنظم المبسطة (م 13)، وإعفاء من رسم تنمية الموارد المالية وضريبة الدمغة ورسوم التوثيق لعقود التأسيس (م 7)، والأرباح الرأسمالية على التصرف في الأصول الثابتة معفاة (م 8)، وتوزيعات الأرباح مش خاضعة لضريبة التوزيعات (م 9).\n- شرط الاستفادة: تقديم الإقرارات في مواعيدها والانضمام لمنظومة الفاتورة أو الإيصال الإلكتروني (م 3)، ومش مسموح تعدل عن الطلب قبل 5 سنين (م 5).\n- مستثنى: أنشطة الاستشارات المهنية اللي 90% من أعمالها على الأقل لشخص أو شخصين، وتقسيم النشاط بغير مبرر اقتصادي (م 4).\n- لو عدّيت 20 مليون بنسبة لحد 20% مرة واحدة تفضل على 1.5%، ولو زادت النسبة أو تكررت تنتهي الاستفادة من السنة اللي بعدها."},
+  en:{t:"Simplified regime for businesses up to EGP 20m (Law 6 of 2025)",
+      a:"Businesses with annual turnover up to EGP 20 million, including professional activities, may opt into Law 6 of 2025 and pay income tax on turnover rather than profit:\n- Under 500,000: 0.4%.\n- 500,000 to under 2m: 0.5%.\n- 2m to under 3m: 0.75%.\n- 3m to under 10m: 1%.\n- 10m to 20m: 1.5%.\nAlso: no withholding or advance payments (Art. 11), a separate annual return plus quarterly VAT returns (Art. 12), relief from keeping statutory books (Art. 13), exemption from the state resources development fee, stamp duty and registration fees on incorporation contracts (Art. 7), capital gains on fixed assets exempt (Art. 8), profit distributions not subject to dividend tax (Art. 9). Conditions: file returns on time and join the e-invoice or e-receipt system (Art. 3); no opting out for five years (Art. 5). Excluded: professional consultancies earning 90%+ from one or two clients, and unjustified splitting of activity (Art. 4).\nArt. 10 also lets a project that goes over EGP 20m in any year within five years of opting in keep the 1.5% rate, if the excess is no more than 20% and happens once only; exceeding that margin or repeating the overrun ends the benefit from the following year."},
+  keys:["مشروع صغير","المشروعات الصغيرة","ضريبة المشروعات","حجم الاعمال","ضريبة مبسطة","النظام المبسط","20 مليون","عشرين مليون","ضريبة المنشأة الفردية","ضريبة الفريلانس","العمل الحر","ضريبة على المبيعات للمشروع","شركة صغيرة","نسبة ضريبة المشروع","القانون 6 لسنة 2025","ضريبة النشاط التجاري","ضريبة المهنة","خصم تحت حساب الضريبة","دفعات مقدمة","دفعات تحت الحساب","الشركة الصغيرة","ضريبة المنشأة","مشروع","اعمال","تيرن اوفر"],
+  keysEn:["small business tax","simplified tax regime","turnover tax","freelance tax","sole proprietorship tax","Law 6 of 2025","turnover","freelance","sme","small business"],
+  src:{law:"قانون 6 لسنة 2025 بشأن بعض الحوافز والتيسيرات الضريبية", art:"المواد 3 و4 و5 و7–13", from:"من أول الشهر التالي للنشر — أي من 1 مارس 2025", status:"live", url:"https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf", urlLabel:"نص القانون 6 لسنة 2025 (مصلحة الضرائب)", note:""} },
+
+{ id:"sme-old-flat",
+  ar:{t:"المبالغ القطعية القديمة للمشروعات الصغيرة (ملغاة)",
+      a:"النظام القديم كان بيحدد مبلغ ضريبة قطعي حسب حجم الأعمال: 1,000 جنيه لو أقل من 250 ألف، 2,500 جنيه من 250 ألف لأقل من 500 ألف، و5,000 جنيه من 500 ألف لأقل من مليون.\nالنظام ده كان في المواد 85 و86 و87 والمواد 93–99 من قانون تنمية المشروعات 152 لسنة 2020، واتلغت بالمادة 15 من القانون 6 لسنة 2025 اللي بيشتغل من 1 مارس 2025. يعني من التاريخ ده المبالغ القطعية مش سارية، واللي ينطبق هو نِسب القانون 6 لسنة 2025 على حجم الأعمال لو المشروع طلب الاستفادة.\nللفترات القديمة فيه معالجة انتقالية في المادة الرابعة من القانون 151 لسنة 2026 بتربط الضرائب غير النهائية للمنشآت اللي رقم أعمالها أقل من 10 مليون عن الفترات الضريبية اللي تبدأ من 1 يناير 2023 لحد ما قبل مارس 2025 — مش من 2022، والتاريخ ده اتصلح باستدراك الجريدة الرسمية عدد 32 مكرر (8 أغسطس 2026). والأرقام مش كلها قطعية: المشروعات اللي حجم أعمالها لحد مليون جنيه بتتحاسب بالمبالغ القطعية القديمة (1,000 / 2,500 / 5,000)، واللي بين مليون و10 مليون بتتحاسب بنسبة من حجم الأعمال: 0.5% من مليون لأقل من 2 مليون، 0.75% من 2 مليون لأقل من 3 مليون، و1% من 3 مليون لـ10 مليون. يعني سؤال «ضريبة 2023» إجابته غير سؤال «ضريبة 2026»."},
+  en:{t:"The old flat-amount SME tax (repealed)",
+      a:"The former system set a flat amount by turnover: EGP 1,000 under 250,000; EGP 2,500 from 250,000 to under 500,000; EGP 5,000 from 500,000 to under 1m. It sat in Arts. 85, 86, 87 and 93–99 of the SME Development Law 152 of 2020 and was repealed by Art. 15 of Law 6 of 2025, in force from 1 March 2025. For earlier periods, Art. 4 of Law 151 of 2026 sets transitional assessments for businesses with turnover under EGP 10m for tax periods starting on or after 1 January 2023 up to before March 2025 (not 2022: a Gazette erratum of 8 August 2026 corrected that date). The old flat amounts apply only up to EGP 1m of turnover; between EGP 1m and 10m the assessment is a percentage of turnover: 0.5% from 1m to under 2m, 0.75% from 2m to under 3m, and 1% from 3m to 10m."},
+  keys:["النظام القديم","قانون 152","المبلغ القطعي","الف جنيه ضريبة","5000 جنيه","2500 جنيه","ضريبة قطعية","قانون تنمية المشروعات","هل النظام القديم لسه شغال","اتلغى","المواد 85","قطعي","المبالغ القطعية","مبلغ قطعي"],
+  keysEn:["old sme tax","flat tax 152","repealed sme tax","law 152 of 2020"],
+  src:{law:"قانون 6 لسنة 2025 — المادة 15 (تلغي المواد 85 و86 و87 والمواد 93–99 من قانون 152 لسنة 2020)", art:"المادة 15، والمادة الرابعة من القانون 151 لسنة 2026 (المعالجة الانتقالية)", from:"انتهى سريان المبالغ القطعية في 28 فبراير 2025", status:"ended", url:"https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf", urlLabel:"نص القانون 6 لسنة 2025 (المادة 15)", note:"المادة الرابعة من القانون 151 لسنة 2026 تسري على الفترات التي تبدأ من 1 يناير 2023 — صُحّح التاريخ باستدراك الجريدة الرسمية عدد 32 مكرر (8 أغسطس 2026). مدخل مقصود للعرض: نفس السؤال كان له جواب مختلف قبل 1 مارس 2025."} },
+
+{ id:"corporate-rate",
+  ar:{t:"سعر الضريبة على أرباح الشركات",
+      a:"السعر العام على صافي أرباح الأشخاص الاعتبارية 22.5% من صافي الأرباح السنوية، ووعاء الضريبة بيتقرّب لأقرب 10 جنيهات أقل (المادة 49).\n- استثناءات بسعر 40%: هيئة قناة السويس، والهيئة المصرية العامة للبترول، والبنك المركزي.\n- شركات البحث عن البترول والغاز وإنتاجها: 40.55%.\n- لو الشركة داخلة في النظام المبسط بالقانون 6 لسنة 2025، الضريبة بتبقى نسبة من حجم الأعمال مش 22.5% على الربح."},
+  en:{t:"Corporate income tax rate",
+      a:"The general rate on the net annual profits of legal persons is 22.5% (Art. 49), with the tax base rounded down to the nearest EGP 10. Exceptions at 40%: the Suez Canal Authority, the Egyptian General Petroleum Corporation and the Central Bank; oil and gas exploration and production companies pay 40.55%. A company inside the Law 6 of 2025 simplified regime pays a percentage of turnover instead."},
+  keys:["ضريبة أرباح الشركات","نسبة الضريبة على الأرباح","سعر ضريبة الشركات","ضريبة الشركات","ضريبة الارباح","ارباح الشركة","22.5","سعر الضريبة على الشركات","ضريبة الاشخاص الاعتبارية","شركة مساهمة","ضريبة الدخل للشركة","نسبة الشركات"],
+  keysEn:["corporate tax","company tax rate","22.5 percent","legal persons tax","corporate","company"],
+  src:{law:"قانون الضريبة على الدخل 91 لسنة 2005 — المادة 49", art:"المادة 49: الفقرة الأولى (22.5%) كما استُبدلت بالقانون 96 لسنة 2015، والفقرة الثانية (40% و40.55%) بنص القانون 91 لسنة 2005 نفسه", from:"ساري", status:"live", url:"https://www.wipo.int/wipolex/ar/legislation/details/20194", urlLabel:"قانون 91 لسنة 2005 — النص المعدل (WIPO Lex)", textAsOf:"16 لسنة 2020", note:"النسخة المعدلة حتى القانون 16 لسنة 2020: 22.5% في الفقرة الأولى، و40% لهيئة قناة السويس والهيئة المصرية العامة للبترول والبنك المركزي، و40.55% لشركات البحث عن البترول والغاز وإنتاجها في الفقرة الثانية."} },
+
+{ id:"vat-rate",
+  ar:{t:"سعر ضريبة القيمة المضافة",
+      a:"السعر العام 14% على السلع والخدمات (من العام المالي 2017/2018، وكان 13% في 2016/2017).\n- استثناء: 5% على الآلات والمعدات المستخدمة في إنتاج سلعة أو أداء خدمة، ما عدا الأتوبيسات وسيارات الركوب، والأجهزة المستخدمة في الأغراض الطبية في حكمها.\n- التصدير: صفر% بشروط وأوضاع اللائحة التنفيذية.\n- في الجدول المرافق للقانون سلع وخدمات بسعر خاص (ضريبة الجدول)، فلازم تراجع بندها قبل الحساب."},
+  en:{t:"VAT rate",
+      a:"The general VAT rate is 14% (since FY2017/2018; it was 13% in FY2016/2017). Machinery and equipment used in producing goods or performing a service are at 5%, except buses and passenger cars, with medical devices treated the same. Exports are zero-rated subject to the executive regulations. The annexed schedule carries special rates for listed goods and services."},
+  keys:["ضريبة القيمة المضافة","القيمة المضافة","نسبة الضريبة على الخدمة","14%","ضريبة المبيعات","ضريبة الخدمات","سعر الضريبة","vat"],
+  keysEn:["vat rate","value added tax","vat 14","vat on services"],
+  src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 3 (الفقرة الأولى) كما استُبدلت بالقانون 149 لسنة 2026", art:"المادة 3 (الفقرة الأولى)", from:"14% من العام المالي 2017/2018", status:"live", url:"https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص الحالي للمادة 3/1 كما أعاد القانون 149 لسنة 2026 كتابته: 13% في 2016/2017 و14% من 2017/2018، و5% للآلات والمعدات والأجهزة الطبية. النسب لم تتغير."} },
+
+{ id:"vat-registration",
+  ar:{t:"حد التسجيل في ضريبة القيمة المضافة",
+      a:"لو إجمالي مبيعاتك من السلع والخدمات الخاضعة (والمعفاة منها) وصل 500 ألف جنيه خلال 12 شهر، لازم تتقدم للمصلحة بطلب تسجيل خلال 30 يوم من تاريخ بلوغ الحد.\n- المستورد أو المصدر أو وكيل التوزيع بيسجل مهما كان حجم معاملاته.\n- الشخص الطبيعي اللي مش بيمارس نشاط بيع سلعة أو أداء خدمة مش ملزم بالتسجيل لو وصل الحد.\n- يجوز بقرار من الوزير تعديل حد التسجيل."},
+  en:{t:"VAT registration threshold",
+      a:"Once total sales of taxable and exempt goods and services reach EGP 500,000 in twelve months, you must apply to register within 30 days of reaching the threshold. Importers, exporters and distributors must register regardless of volume; an individual not carrying on a supply activity is not caught by the threshold. The Minister may amend the threshold."},
+  keys:["حد التسجيل","التسجيل في القيمة المضافة","500 الف","متى اسجل","تسجيل ضريبة المبيعات","حد المبيعات","لازم اسجل ضرايب",
+        "ملزم بالتسجيل","امتى اكون ملزم","التسجيل في ضريبة المبيعات","ملزم","الزام بالتسجيل","اسجل في الضريبة","حد الاعفاء من التسجيل"],
+  keysEn:["vat registration","registration threshold","500000 vat","when to register for vat","registration","threshold",
+          "when must i register","liable to register","must i register for vat","sales tax registration"],
+  src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016", art:"المادة 16", from:"ساري", status:"live", url:"https://portal.eta.gov.eg/sites/default/files/2024-03/vat-law_no.67-2016.pdf", urlLabel:"نص قانون 67 لسنة 2016", note:""} },
+
+{ id:"dividends",
+  ar:{t:"ضريبة توزيعات الأرباح",
+      a:"توزيعات الأرباح بتخضع لضريبة 10% بدون خصم أي تكاليف، وبتنزل لـ 5% لو الأوراق المالية مقيدة في بورصة الأوراق المالية المصرية (المادة 56 مكررًا كما استُبدلت بالقانون 151 لسنة 2026).\n- التوزيعات في صورة أسهم مجانية مش خاضعة.\n- اللي بيوزع بيحجز الضريبة ويوردها للإدارة المركزية للخصم والتحصيل خلال 5 أيام عمل من بداية الشهر التالي للشهر اللي تم فيه التحصيل.\n- أرباح المنشأة الدائمة لغير المقيم بتعتبر موزعة حكمًا خلال 60 يوم من ختام السنة المالية."},
+  en:{t:"Dividend tax",
+      a:"Profit distributions are taxed at 10% with no deduction of costs, reduced to 5% where the securities are listed on the Egyptian Exchange (Art. 56 bis as replaced by Law 151 of 2026). Distributions in the form of bonus shares are not taxed. The distributor withholds and remits within five working days from the start of the month following collection. A non-resident's permanent establishment profits are deemed distributed within 60 days of the financial year end."},
+  keys:["توزيعات الارباح","ارباح الاسهم","الاسهم المجانية","ضريبة التوزيعات","حصة الارباح","الارباح الموزعة","توزيع ارباح","ارباح موزعة","ارباح المساهمين","المساهمين","الارباح اللي بتتوزع","dividend","shareholders"],
+  keysEn:["dividend tax","profit distribution","bonus shares"],
+  src:{law:"قانون 91 لسنة 2005 — المادة 56 مكررًا كما استُبدلت بالقانون 151 لسنة 2026", art:"المادة 56 مكررًا", from:"من 29 يوليو 2026 (اليوم التالي لنشر القانون 151 لسنة 2026)", status:"live", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf", urlLabel:"نص القانون 151 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:""} },
+
+{ id:"realestate",
+  ar:{t:"ضريبة التصرف في العقارات (2.5%)",
+      a:"من 29 يوليو 2026 بقى في ضريبة 2.5% على إجمالي قيمة التصرف في العقارات المبنية أو الأراضي المعدة للبناء، مهما تعددت التصرفات، سواء العقود مشهرة أو غير مشهرة (قانون 151 لسنة 2026، المادة 42 — وردت في النص المنشور برقم 43 وصُحّح ترقيمها باستدراك الجريدة الرسمية عدد 32 مكرر في 8 أغسطس 2026).\n- الخاضع للضريبة: البيع أو الوصية أو التبرع أو الهبة لغير الأصول والأزواج والفروع، أو تقرير حق انتفاع، أو تأجير لمدة تزيد على 50 سنة. أما التصرف للأصول أو الأزواج أو الفروع فمش خاضع.\n- بتسري على تصرف الوارث في العقارات اللي آلت له بالميراث.\n- اللي بيدفع: المتصرف، خلال 60 يوم من تاريخ التصرف، ومقابل التأخير بيسري من اليوم التالي لانتهاء المدة.\n- مش خاضع: البيوع الجبرية إدارية أو قضائية، نزع الملكية للمنفعة العامة أو للتحسين، والتبرع للحكومة ووحدات الإدارة المحلية والأشخاص الاعتبارية العامة والمشروعات ذات النفع العام. والقرى مستثناة.\n- تقديم العقار كحصة عينية في شركة مساهمة مستثنى بشرط عدم التصرف في الأسهم المقابلة 5 سنين.\n- القيمة بتتحدد بما هو مدرج بعقد التصرف، والعبء على المصلحة لو مش ملتزم بالقيمة."},
+  en:{t:"Real property disposal tax (2.5%)",
+      a:"From 29 July 2026 a 2.5% tax applies to the total disposal value of built property or building land, however many disposals, registered or not (Law 151 of 2026, Article 42; the published text numbered it 43, and a Gazette supplement of 8 August 2026 corrected the numbering). Taxable: sale, will, donation or gift to anyone other than ascendants, spouses and descendants; granting a usufruct; or a lease over 50 years. An heir's disposal of inherited property is covered. The disposer pays within 60 days of the disposal, with delay compensation running from the day after. Forced sales, expropriation, and donations to the state or public bodies are excluded, as are villages. Property contributed as an in-kind share in a joint-stock company is exempt if the matching shares are held five years."},
+  keys:["التصرفات العقارية","بيع شقة","بيع عقار","2.5%","ضريبة العقار","ضريبة الشقة","ضريبة الارض","بيع الارض","العقارات","ضريبة التصرف","شهر العقاري","هبة عقار","ضريبة الميراث العقاري","بعت شقة","بعت عقار","شقة","عقار","تمليك","البيع في العقار"],
+  keysEn:["property disposal tax","real estate tax 2.5","selling an apartment tax","land sale tax","apartment","property","land","real estate","flat","selling property"],
+  src:{law:"قانون 151 لسنة 2026 بتعديل قانون 91 لسنة 2005 — المادة 42", art:"المادة 42 (وردت في النص المنشور برقم 43 وصُحّح ترقيمها باستدراك الجريدة 32 مكرر — 8 أغسطس 2026)", from:"من 29 يوليو 2026 (اليوم التالي للنشر)", status:"live", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf", urlLabel:"نص القانون 151 لسنة 2026", note:"الترقيم وحده هو ما صُحّح (43 ← 42)؛ الحكم الموضوعي (2.5% وسداد خلال 60 يومًا) ثابت في النص."} },
+
+{ id:"investment",
+  ar:{t:"الحوافز الاستثمارية في قانون الاستثمار 72 لسنة 2017",
+      a:"المشروعات اللي بتقام بعد العمل بالقانون وبتتفق مع الخريطة الاستثمارية ليها حافز استثماري خصم من صافي الأرباح الخاضعة للضريبة:\n- القطاع (أ) — المناطق الأكثر احتياجًا للتنمية: خصم 50% من التكاليف الاستثمارية.\n- القطاع (ب) — باقي الجمهورية لأنشطة محددة (منها المشروعات المتوسطة والصغيرة، وكثيفة العمالة، والطاقة الجديدة والمتجددة، والمشروعات اللي إنتاجها بيصدّر، وصناعات محددة): خصم 30%.\n- الحافز ما يزيدش على 80% من رأس المال المدفوع حتى بدء النشاط، ومدة الخصم ما تزيدش على 7 سنين من بدء مزاولة النشاط.\n- شرط: شركة أو منشأة جديدة، تتأسس خلال 3 سنين من العمل باللائحة (يجوز مدها لمدد مجموعها 9 سنين)، حسابات منتظمة، وميكونش استخدم أصول منشأة قائمة أو صفّاها عشان المشروع الجديد.\n- وفي المادة 11 مكررًا حافز نقدي من 35% لـ 55% من الضريبة المسددة لأنشطة صناعية بتحددها قرارات مجلس الوزراء، بشرط تمويل بالنقد الأجنبي من الخارج بنسبة 50% على الأقل وبدء النشاط خلال 6 سنين."},
+  en:{t:"Investment incentives under Law 72 of 2017",
+      a:"Projects established after the law and matching the investment map get an incentive deducted from taxable net profits: 50% of investment costs in Sector A (areas most in need of development) and 30% in Sector B for listed activities including SMEs, labour-intensive projects, renewables, export-oriented projects and named industries. The incentive may not exceed 80% of paid-in capital at commencement and the deduction period may not exceed seven years. Conditions: a new company, incorporated within three years of the regulations (extendable to nine), proper books, and no use of assets of an existing entity or its liquidation. Art. 11 bis adds a cash incentive of 35–55% of tax paid for designated industrial activities, requiring at least 50% foreign-currency financing and commencement within six years."},
+  keys:["الحوافز الاستثمارية","قانون الاستثمار","حافز استثماري","القطاع أ","الخريطة الاستثمارية","اعفاءات المستثمرين","مشروع صناعي","الحافز النقدي","72 لسنة 2017","حوافز","حافز","اعفاءات"],
+  keysEn:["investment incentives","investment law 72","sector a incentive","cash incentive 35 55","incentive","incentives"],
+  src:{law:"قانون الاستثمار 72 لسنة 2017", art:"المواد 11 و11 مكررًا و12 (بآخر تعديل بالقانون 160 لسنة 2023)", from:"ساري", status:"live", url:"https://gafiadmin.gafi.gov.eg/media/p5edrscs/investmentlaw72_ar-final.pdf", urlLabel:"نص قانون الاستثمار (الهيئة العامة للاستثمار)", note:""} },
+
+{ id:"tax-card",
+  ar:{t:"البطاقة الضريبية",
+      a:"مأمورية الضرائب بتصدر البطاقة الضريبية للممول المسجل خلال 5 أيام عمل من الطلب، ومدة سريانها 5 سنين من تاريخ الإصدار، وليك حق التجديد أو استخراج بدل فاقد أو تالف.\n- مفيش جهة حكومية أو غير حكومية تتعامل معاك إلا بالبطاقة الضريبية أو شهادة التسجيل، والبطاقة بقت ضمن إجراءات التأسيس أو الترخيص بمزاولة النشاط أو تجديده.\n- شهادة التسجيل بتتفيد تسجيلك وبتتصدر خلال 5 أيام عمل من التسجيل.\n- من 29 يوليو 2026 (القانون 150 لسنة 2026) بقى للمصلحة إنها تمنح، بناءً على طلب الممول، بطاقة ضريبية مؤقتة لمدة 8 شهور لأغراض استكمال إجراءات تأسيس النشاط وترخيصه (المادة 27 مكررًا). البطاقة المؤقتة مش مسموح استخدامها في إصدار فواتير أو إيصالات إلكترونية، وأي مستحقات للمصلحة خلال مدة سريانها بتتوفي من تاريخ انتهاء صلاحيتها."},
+  en:{t:"Tax card",
+      a:"The tax office issues a tax card to a registered taxpayer within five working days of the request; it is valid for five years and can be renewed or replaced if lost or damaged. No government or private body may deal with you without the tax card or registration certificate, and the card is now part of incorporation or activity licensing and renewal. The registration certificate is issued within five working days of registration.\n- Since 29 July 2026 (Law 150 of 2026) the Authority may, on the taxpayer's request, issue a temporary tax card valid eight months to complete incorporation and licensing procedures (Art. 27 bis). The temporary card may not be used to issue e-invoices or e-receipts, and amounts due to the Authority during its validity are paid from its expiry."},
+  keys:["البطاقة الضريبية","بطاقة ضريبية","شهادة التسجيل","ازاي اطلع بطاقة","تأسيس شركة ورق","السجل التجاري والضريبي"],
+  keysEn:["tax card","registration certificate","tax registration","card"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020 — المادتان 27 و27 مكررًا (المضافة بالقانون 150 لسنة 2026)", art:"المادتان 27 و27 مكررًا", from:"ساري — المادة 27 مكررًا من 29 يوليو 2026", status:"live", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf", urlLabel:"نص القانون 150 لسنة 2026 (المادة 27 مكررًا — مصلحة الضرائب)", note:"مدد إصدار البطاقة (5 أيام عمل) وسريانها (5 سنين) في المادة 27 من قانون 206 لسنة 2020."} },
+
+{ id:"einvoice",
+  ar:{t:"حافز 5% للفاتورة والإيصال الإلكتروني",
+      a:"الممول من الأشخاص الطبيعيين بيستحق حافز ما يجاوزش 5% من الضريبة المستحقة سنويًا لو قدّم فواتير وإيصالات إلكترونية (المادة 149، سارية من 16 يونيو 2023 بالقانون 30 لسنة 2023).\n- الضوابط والإجراءات التنفيذية بيصدرها وزير المالية، فالنسبة الفعلية وطريقة الصرف بيتحددوا بالقرار.\n- من نفس القانون: التكاليف والمصروفات لازم تكون مؤيدة بفاتورة إلكترونية من يوليو 2023، وبإيصال إلكتروني من يناير 2025، ويجوز للوزير مد المهلتين سنة."},
+  en:{t:"5% incentive for e-invoices and e-receipts",
+      a:"An individual taxpayer earns an incentive of up to 5% of the annual tax due when issuing e-invoices and e-receipts (Art. 149, in force from 16 June 2023 under Law 30 of 2023). The Minister of Finance sets the implementing rules, so the actual rate and payment method come from that decision. The same law requires costs and expenses to be supported by e-invoices from July 2023 and e-receipts from January 2025, each extendable by a year."},
+  keys:["الفاتورة الالكترونية","الايصال الالكتروني","حافز 5%","منظومة الفاتورة","الفاتورة الإلكترونية","ايوصل الكتروني","خصم 5% من الضريبة","الفواتير الالكترونية","الزامية الفاتورة","الفاتورة بقت الزامية","الايصالات الالكترونية"],
+  keysEn:["e-invoice","e-receipt","einvoice incentive 5","invoice","receipt"],
+  src:{law:"قانون 91 لسنة 2005 — المادة 149 كما استُبدلت بالقانون 30 لسنة 2023", art:"المادة 149", from:"من 16 يونيو 2023", status:"live", url:"https://eta.gov.eg/sites/default/files/2024-03/law_no.30-2023.pdf", urlLabel:"نص القانون 30 لسنة 2023 (مصلحة الضرائب)", note:""} }
+];
+
+/* ================= i18n ================= */
+const T = {
+  ar:{ brand:"ميسر", sub:"مساعد التيسيرات الضريبية — كل إجابة مربوطة بنص قانوني منشور وتاريخ سريان",
+    bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 8 ديسمبر 2026",
+    tabChat:"المحادثة", tabCalc:"الحاسبة", tabSrc:"سجل المصادر", tabHand:"تصدير الأسئلة",
+    ph:"اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله 800 ألف", send:"اسأل",
+    sideScope:"نطاق التغطية", k1:"مدخلات موثّقة", k2:"قوانين مصدرها", k3:"أسئلة للتصدير",
+    sideNote:"النظام بيجاوب من قاعدة معرفة مُنسوخة يدويًا من نصوص منشورة، ومش بيولّد نص قانوني من عنده. أي سؤال خارج التغطية بيتسجل في قائمة تصدير محلية بدل ما يخمّن.",
+    sideTry:"جرّب دي", sideGap:"حالات مقصودة للعرض",
+    gapNote:"اسأل سؤال خارج التغطية أو عن قانون اتلغى، وشوف الفرق بين الإجابة الموثّقة والتحويل.",
+    verified:"إجابة موثّقة", confHigh:"مطابقة عالية", confMid:"مطابقة متوسطة",
+    srcHead:"السند", law:"القانون", art:"المادة", from:"السريان", checked:"آخر تحقق", status:"الحالة",
+    live:"ساري", ended:"منتهي السريان", openSrc:"افتح النص الرسمي", openSrcOther:"افتح المصدر", notMine:"دي مش إجابتي", copy:"انسخ الإجابة",
+    copied:"تم النسخ", matched:"الكلمات اللي طابقت", 
+    declinePill:"مفيش إجابة موثّقة", declineT:"مش لاقي إجابة موثّقة للسؤال ده",
+    declineBody:"قاعدة المعرفة فيها "+KB.length+" مدخل موثّق بس، والسؤال ده مش داخل فيهم. مش هخمّن ومش هألّف نص قانوني.",
+    declineMaybe:"يمكن تقصد واحد من دول:", declineHand:"صدّر السؤال",
+    declineNote:"اللي بيحصل هنا تصدير محلي على جهازك: السؤال بيتسجل في تبويب «تصدير الأسئلة» عندك بس، ومفيش إرسال تلقائي ولا طابور موظفين متصل. لو قررت تبعته، أنت اللي بتختار المستلم وبتضغط إرسال من بريدك أو واتساب.",
+    clarifyT:"السؤال ينفع لأكتر من مدخل — تحب أوضّح أنهي واحد؟",
+    handAdded:"اتضاف لقائمة التصدير", calcHand:"حساب ضريبة على ", 
+    privNote:"متكتبش رقم قومي ولا رقم تسجيل ضريبي ولا أي بيانات شخصية — التطبيق بيرفض الأسئلة اللي فيها أرقام زي دي.",
+    privPill:"اتحجب للخصوصية", privT:"السؤال ده فيه أرقام شكلها بيانات شخصية",
+    privNid:"الرسالة فيها أرقام شكلها رقم قومي (١٤ رقم).", privTax:"الرسالة فيها أرقام شكلها رقم تسجيل ضريبي (٩ أرقام).",
+    privBody:"مُيَسِّر مش بيعالج بيانات شخصية زي الرقم القومي أو رقم التسجيل الضريبي، فالسؤال اتحجب قبل ما يوصل للموديل أو يتسجل أو يتصدّر. اكتب سؤالك من غير الرقم.",
+    privBlockedToast:"الرسالة اتحجبت: فيها أرقام شخصية.",
+    salOverShort:"فوق ٦٠٠ ألف: جدول المادة ٨ بيتغيّر — مفيش رقم معروض",
+    smeOverShort:"عدّى ٢٠ مليون: محتاج تأكيد الحالة — مفيش رقم معروض",
+    hoTitle:"تصدير الأسئلة (محلي)", hoIntro:"الأسئلة اللي مُيَسِّر مش لاقي لها إجابة موثّقة بتتسجل هنا على جهازك، في قائمة تصدير بتتحكم فيها أنت — مش طابور موظفين ولا اتصال بسيرفر. تقدر تنزّلها أو تبعتها بنفسك لو حبيت.",
+    hoEmpty:"مفيش أسئلة محوّلة لحد الآن.", hoCopy:"انسخ القائمة", hoDl:"نزّل ملف نصي", hoClear:"امسح القائمة", hoCleared:"اتمسحت",
+    hoMail:"ابعت بالبريد", hoWa:"ابعت على واتساب", hoSubject:"سؤال من مُيَسِّر",
+    hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. التطبيق نفسه مش بيبعت حاجة لأي سيرفر؛ الإرسال بيحصل من بريدك أو واتساب لما تضغط أنت.",
+    tabRev:"مراجعة محلية", revTitle:"مراجعة محلية للتصدير",
+    ocrBtn:"من صورة", ocrConsentBtn:"نزّل أدوات القراءة (15 ميجا)", ocrCancelBtn:"من صورة",
+    ocrHint:"قراءة الصور تجريبية: اقرأ سؤال من صورة أو سكرين شوت — القراءة بتحصل على جهازك، والصورة مش بتتبعت لأي مكان.",
+    ocrMetered:"قراءة الصور محتاجة تنزيل أدوات قرابة 15 ميجا مرة واحدة. اتصالك مش واي فاي، فمش هينزّلها غير لما توافق.",
+    ocrLoading:"بننزّل أدوات القراءة", ocrReading:"بنقرأ الصورة على جهازك",
+    ocrExp:"قراءة الصور تجريبية، وأدق حاجة فيها لسه النص المكتوب. راجع النص اللي طلع قبل ما تسأل.",
+    ocrDigits:"النص ده كان فيه أرقام عربية، فاتحولت لأرقام إنجليزية (0-9). قراءة الأرقام من الصور مش دقيقة، فراجع كل رقم وعدّله قبل ما تسأل.",
+    ocrConfirm:"راجعت الأرقام اللي في النص وعدّلتها. (في اختبارنا، القارئ قرأ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام هي أضعف حاجة فيه.)",
+    ocrUse:"اسأل بالنص ده", ocrCancel:"إلغاء", ocrNoText:"مفيش نص واضح في الصورة.", ocrErr:"حصلت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
+    revIntro:"افتح ملف التصدير اللي نزّلته من التطبيق ومرّ عليه هنا: لكل سؤال تسجّل حالته وملاحظتك. كله على الجهاز — مفيش سيرفر ومفيش طابور موظفين، والمراجعة بتتنزّل كملف لما تخلص.",
+    revPickLabel:"افتح ملف تصدير", revDl:"نزّل المراجعة", revClear:"امسح المراجعة",
+    revPriv:"الملف بيتقرأ ويتحفظ في المتصفح على جهازك بس. التطبيق مش بيبعت حاجة لأي سيرفر، ولو الملف فيه رقم قومي أو رقم تسجيل ضريبي بيترفض ومش بيتحفظ.",
+    revEmpty:"مفيش ملف مفتوح. نزّل التصدير من تبويب «تصدير الأسئلة» وافتحه هنا.",
+    revNotePh:"ملاحظتك على السؤال…", revStatus:"الحالة", revNoteLabel:"الملاحظة",
+    revStOpen:"مفتوح", revStAnswered:"اتجاوب", revStNoSource:"محتاج مصدر",
+    revImported:"اتفتح: ", revBlocked:"الملف فيه رقم قومي أو رقم تسجيل ضريبي. امسحه من الملف الأول وبعدين افتحه تاني.",
+    revBadFile:"الملف مش مفهوم. افتح ملف التصدير زي ما نزّلته من التطبيق.",
+    revCleared:"اتمسحت المراجعة", revSaved:"المراجعة نزلت كملف", revEmptyFile:"الملف فاضي.",
+    notMineWhy:"الإجابة الموثّقة اللي ظهرت مش مطابقة لسؤالي.",
+    srcTitle:"سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ",
+    srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بمدة سريان، وتاريخ التحقق واحد للقاعدة كلها ومكتوب تحت الجدول. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
+    th1:"المدخل", th2:"السند", th3:"السريان", th4:"الحالة", th5:"الرابط",
+    calcNoteTitle:"إيه اللي الحاسبة بتعمله بالظبط",
+    calcNote:"الحاسبة مش بتفسّر قانون، هي بتطبّق الأرقام المنشورة في المواد المذكورة تحت كل حاسبة: شرائح المادة 8، ونِسب المادة 10 من القانون 6 لسنة 2025، وسعر المادة 3 من قانون القيمة المضافة. أي بند مش داخل في الحساب (خصومات، إعفاءات إضافية، جدول السلع) مذكور تحت كل نتيجة عشان تعرف حدود الرقم.",
+    calcSideTitle:"ليه الحاسبة جزء من الفكرة",
+    calcSide:"السؤال اللي بيتكرر من أصحاب المشروعات الصغيرة مش «إيه القانون؟» بل «أنا عليّا كام؟». الحاسبة بتربط الرقم بالنص، فالممول أو الموظف يقدر يتأكد من مصدر كل خانة.",
+    foot1:"مُيَسِّر بيجاوب من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها. النظام مش استشارة ضريبية ومش بديل عن مصلحة الضرائب المصرية؛ الرقم النهائي المستحق بيتحدد على إقرارك وفي مأموريتك.",
+    foot2:"الخط الساخن لمصلحة الضرائب: 16395 — البوابة: eservice.incometax.gov.eg",
+    intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: بيتسجل في قائمة تصدير محلية مع وقت السؤال، وتقدر تبعته بنفسك.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- مش بديل عن المصلحة ولا عن محاسبك في الحالات المركّبة.",
+    ex1:"ضريبة مشروع صغير حجم أعماله 800 ألف", ex2:"شرائح ضريبة المرتبات والإعفاء الشخصي",
+    ex3:"ميعاد الإقرار السنوي", ex4:"حد التسجيل في القيمة المضافة", ex5:"ضريبة بيع شقة",
+    ex6:"حافز الفاتورة الإلكترونية",
+    gap1:"كام ضريبة على شركة في السعودية؟", gap2:"المبالغ القطعية القديمة للمشروعات الصغيرة",
+    gap3:"هل في إعفاء ضريبي للشركات الناشئة؟", gap4:"نسبة ضريبة التصرف في الأسهم المقيدة"},
+  en:{ brand:"Muyassir", sub:"Tax-facilitation assistant — every answer tied to a published legal text and a validity date",
+    bVerified:KB.length+" verified entries", bAsOf:"Last verified: 8 Dec 2026",
+    tabChat:"Chat", tabCalc:"Calculator", tabSrc:"Source log", tabHand:"Export",
+    ph:"Ask about a tax or incentive… e.g. small business with turnover 800,000", send:"Ask",
+    sideScope:"Coverage", k1:"Verified entries", k2:"Source laws", k3:"Questions to export",
+    sideNote:"Answers come from a hand-copied knowledge base of published texts. The system never generates legal text. Anything outside coverage goes into a local export list instead of being guessed.",
+    sideTry:"Try these", sideGap:"Deliberate demo cases",
+    gapNote:"Ask something out of scope, or about a repealed rule, and compare a sourced answer with a handoff.",
+    verified:"Sourced answer", confHigh:"strong match", confMid:"moderate match",
+    srcHead:"Source", law:"Law", art:"Article", from:"In force", checked:"Last verified", status:"Status",
+    live:"in force", ended:"no longer in force", openSrc:"Open the official text", openSrcOther:"Open the source", notMine:"Not my answer", copy:"Copy answer",
+    copied:"Copied", matched:"Matched terms",
+    declinePill:"No sourced answer", declineT:"I have no sourced answer for that",
+    declineBody:"The knowledge base holds "+KB.length+" verified entries and this question is outside them. I will not guess or compose legal text.",
+    declineMaybe:"Did you mean one of these?", declineHand:"Export the question",
+    declineNote:"What happens here is a local export on your device: the question is logged in the Export tab on your device only, with no automatic sending and no connected staff queue. If you decide to send it, you choose the recipient and press send in your own mail app or WhatsApp.",
+    clarifyT:"That could match more than one entry — which one?",
+    handAdded:"Added to the export list", calcHand:"Tax computation for ",
+    privNote:"Do not type a national ID, a tax registration number or any personal data — the app refuses questions that contain them.",
+    privPill:"Blocked for privacy", privT:"This question looks like it contains personal data",
+    privNid:"The message contains digits shaped like a national ID (14 digits).", privTax:"The message contains digits shaped like a tax registration number (9 digits).",
+    privBody:"Muyassir does not process personal data such as a national ID or a tax registration number, so the question was blocked before it reached the model, before it was stored and before any export. Ask again without the number.",
+    privBlockedToast:"Blocked: the message contains personal numbers.",
+    salOverShort:"Above 600,000: the Art. 8 table changes — no figure shown",
+    smeOverShort:"Above EGP 20m: needs a case check — no figure shown",
+    hoTitle:"Export list (local)", hoIntro:"Questions Muyassir has no sourced answer for are logged here on your device, in an export list you control — not a staff queue and no server connection. You can download it or send it yourself.",
+    hoEmpty:"Nothing handed off yet.", hoCopy:"Copy list", hoDl:"Download .txt", hoClear:"Clear", hoCleared:"Cleared",
+    hoMail:"Send by email", hoWa:"Send on WhatsApp", hoSubject:"A question from Muyassir",
+    hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. The app itself sends nothing to any server; the message goes out from your own mail app or WhatsApp when you press send.",
+    tabRev:"Local review", revTitle:"Local review of an export",
+    ocrBtn:"From an image", ocrConsentBtn:"Download the reading tools (15 MB)", ocrCancelBtn:"From an image",
+    ocrHint:"Reading images is experimental: read a question from a photo or screenshot - it happens on your device and the image is never sent anywhere.",
+    ocrMetered:"Reading images needs a one-time download of about 15 MB. You are not on wifi, so it will not download unless you agree.",
+    ocrLoading:"Downloading the reading tools", ocrReading:"Reading the image on your device",
+    ocrExp:"Reading images is experimental, and typing is still the most accurate. Check the text it produced before you ask.",
+    ocrDigits:"This text contained Arabic digits, so they were converted to 0-9. Digits are where reading images is least accurate, so check and fix every number before you ask.",
+    ocrConfirm:"I checked and corrected the numbers in this text. (In our own test the reader turned ٨٠٠ into \"00/\" and ١٠ into \"٠١\", so digits are its weakest part.)",
+    ocrUse:"Ask with this text", ocrCancel:"Cancel", ocrNoText:"No clear text was found in the image.", ocrErr:"Something went wrong reading the image. Try a clearer picture or type the question.",
+    revIntro:"Open the export file you downloaded from the app and work through it here: give each question a status and a note. Everything stays on this device - no server, no staff queue - and the review downloads as a file when you are done.",
+    revPickLabel:"Open an export file", revDl:"Download the review", revClear:"Clear the review",
+    revPriv:"The file is read and kept in this browser on your device only. The app sends nothing to any server, and a file containing a national ID or tax registration number is refused rather than stored.",
+    revEmpty:"No file open. Download the export from the export tab and open it here.",
+    revNotePh:"Your note on this question...", revStatus:"Status", revNoteLabel:"Note",
+    revStOpen:"Open", revStAnswered:"Answered", revStNoSource:"Needs a source",
+    revImported:"Opened: ", revBlocked:"This file contains a national ID or tax registration number. Remove it from the file, then open it again.",
+    revBadFile:"That file was not recognised. Open the export file exactly as the app downloaded it.",
+    revCleared:"Review cleared", revSaved:"Review downloaded", revEmptyFile:"The file is empty.",
+    notMineWhy:"The sourced answer shown did not match my question.",
+    srcTitle:"Source log — every number traces to a text, a source and a date",
+    srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a validity period, and one verification date for the whole base is printed under the table. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
+    th1:"Entry", th2:"Legal basis", th3:"In force", th4:"Status", th5:"Link",
+    calcNoteTitle:"What the calculator actually does",
+    calcNote:"It does not interpret law. It applies the published numbers in the articles cited under each calculator: Art. 8 brackets, Art. 10 rates of Law 6 of 2025, and Art. 3 of the VAT law. Anything not in the sum (deductions, extra reliefs, the annexed schedule) is named under each result so the limit of the figure is visible.",
+    calcSideTitle:"Why a calculator belongs here",
+    calcSide:"Small business owners rarely ask what the law says; they ask what they owe. The calculator ties the figure to the text, so the taxpayer or the officer can check the source of each line.",
+    foot1:"Muyassir answers only from published legal texts, and every answer carries its law, its article and the date the rule took effect. Not tax advice and not a substitute for the Egyptian Tax Authority; the final liability is settled on your return and at your tax office.",
+    foot2:"Tax Authority hotline: 16395 — portal: eservice.incometax.gov.eg",
+    intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: it goes into a local export list with a timestamp, and you can send it yourself.\n- If a rule changed, I show the date it changed.\n- I am not a substitute for the Authority or your accountant on complex cases.",
+    ex1:"Tax for a small business with 800,000 turnover", ex2:"Salary tax brackets and personal exemption",
+    ex3:"Annual return deadline", ex4:"VAT registration threshold", ex5:"Tax on selling an apartment",
+    ex6:"E-invoice incentive",
+    gap1:"How much tax on a company in Saudi Arabia?", gap2:"The old flat-amount SME tax",
+    gap3:"Is there a tax exemption for startups?", gap4:"Tax rate on listed share disposals"},
+};
+Object.assign(T.ar, {
+  aiTitle:"المطابقة الذكية",
+  aiSub:"المطابقة بالكلمات المفتاحية هي المسار الافتراضي، وشغّالة على جهازك من غير نت. لو حبيت، تقدر تشغّل كمان موديل لغوي صغير جوه التطبيق، ووظيفته بس إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز.",
+  aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت.",
+  aiSubOn:"الموديل شغال محليًا جوه التطبيق، وهو المسار اللي بيجاوب. البحث النصي بيفضل بديل لما الموديل مش موجود. نص الإجابة وسندها وتاريخ سريانها لسّه منقولين من النص المنشور.",
+  aiSubMetered:"الاتصال مش واي فاي (مقنّن أو مش معروف)، فمش هنزّل الموديل لوحده. دوس الزرار لو عايز تشغّله.",
+  aiLoad:"شغّل الموديل (~٨٥ ميجا تحميل)",
+  aiLoading:"بيتحمّل",
+  aiProgress:"بينزّل الموديل",
+  aiCancel:"إلغاء التنزيل",
+  aiCancelled:"اتلغى التنزيل، ومش هينزل لوحده تاني.",
+  aiOff:"اقفل الموديل",
+  aiRetry:"حاول تاني",
+  aiErr:"الموديل مش متاح دلوقتي. البحث النصي شغال عادي وكل حاجة تانية زي ما هي.",
+  followUp:"اسأل كمان:",
+  statsTitle:"أكتر الأسئلة على الجهاز",
+  statsEmpty:"لسّه مفيش أسئلة متسجلة.",
+  statsClear:"امسح العدّاد",
+  statsCleared:"اتمسح العدّاد",
+  ctxLabel:"السياق اللي قبله:",
+  aiTag:"مطابقة دلالية",
+  aiMatchline:"الموديل المحلي اختار المدخل ده من مداخل قاعدة المعرفة. الإجابة منقولة من النص المنشور زي ما هي."
+});
+Object.assign(T.en, {
+  aiTitle:"Semantic matching",
+  aiSub:"Keyword matching is the default path, and it runs on your device with no network. If you want, a small language model can also run inside the app; its only job is picking the right entry for your question. It never writes an answer and never sends anything off the device.",
+  aiSubLoading:"It downloads 85 MB once and keeps those files compressed on your device. While it runs it decompresses them in memory (about 135 MB), and after that it works with no network.",
+  aiSubOn:"The model runs locally and it is the path that answers. Keyword search stays as the fallback when the model is not there. The answer text, its source and its validity date still come from the published text.",
+  aiSubMetered:"This is not a wifi connection (metered or unknown), so the model will not download on its own. Press the button if you want it.",
+  aiLoad:"Load the model (~85 MB download)",
+  aiLoading:"Loading",
+  aiProgress:"Downloading the model",
+  aiCancel:"Cancel the download",
+  aiCancelled:"Download cancelled. It will not start on its own again.",
+  aiOff:"Unload the model",
+  aiRetry:"Try again",
+  aiErr:"The model is not available right now. Text search still works and nothing else changes.",
+  followUp:"Ask next:",
+  statsTitle:"Most asked on this device",
+  statsEmpty:"No questions counted yet.",
+  statsClear:"Clear the counter",
+  statsCleared:"Counter cleared",
+  ctxLabel:"Context before it:",
+  aiTag:"semantic match",
+  aiMatchline:"The local model picked this entry. The answer text itself is copied from the published text."
+});
+
+/* ---- 1.1.0 wording: the app describes itself accurately (audit 01, 15, 19, 21, 6.5) ---- */
+Object.assign(T.ar, {
+  verified:"منقول من نص منشور",
+  verifiedDef:"معناه إن كلام الإجابة منسوخ حرفيًا من النص القانوني المكتوب في السند، ومش معناه إن النظام متأكد إنه فهم سؤالك. قوة المطابقة بتتحسب من كلمات سؤالك اللي ظهرت في المدخل.",
+  confHigh:"مطابقة قوية للسؤال", confMid:"مطابقة متوسطة", confLow:"مطابقة ضعيفة — راجع",
+  weakCover:"كلمات من سؤالك مش موجودة في المدخل اللي طابق، فالمطابقة مش قوية. راجع إن ده اللي بتقصده، أو اضغط زر «دي مش إجابتي» عشان يتسجل في قائمة التصدير.",
+  calcPill:"حساب من نص المادة",
+  statsTotal:"إجمالي الأسئلة", statsNoEntry:"سؤال خارج التغطية",
+  privPhone:"الرسالة فيها أرقام شكلها رقم موبايل مصري.", privEmail:"الرسالة فيها بريد إلكتروني.",
+  privBody:"مُيَسِّر مش بيعالج بيانات شخصية زي الرقم القومي أو رقم التسجيل الضريبي أو رقم الموبايل أو البريد، فالسؤال اتحجب قبل ما يوصل للموديل أو يتسجل أو يتصدّر. اكتب سؤالك من غير البيانات دي.",
+  qTooLong:"السؤال طويل جدًا (الحد 600 حرف). اختصره.",
+  badLink:"الرابط ده فيه سؤال مش مقبول (رموز أو طول زيادة)، فاتجاهل. اكتب سؤالك في الخانة.",
+  aiTitle:"المطابقة الدلالية (اختيارية)",
+  aiSub:"المطابقة بالكلمات هي المسار الافتراضي. الموديل ده اختياري: بينزّل مرة واحدة (~85 ميجا) وبعدها بيشتغل من غير نت، ووظيفته بس إنه يختار المدخل. نص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور.",
+  aiSubOn:"الموديل شغال محليًا وهو اللي بيختار المدخل. المطابقة بالكلمات بتفضل المسار البديل لما الموديل مش موجود. نص الإجابة وسندها لسه منقولين من النص المنشور.",
+  aiLoad:"شغّل الموديل (~85 ميجا تنزيل، ~217 ميجا على الجهاز)",
+  aiStorage:"المساحة المستخدمة على الجهاز فعليًا: ",
+  footAffil:"مُيَسِّر منتج مستقل، غير تابع لمصلحة الضرائب المصرية ولا معتمد منها، ومش بيمثلها.",
+  legalLink:"عن التطبيق والخصوصية والشروط",
+  versionLabel:"الإصدار",
+  dataTitle:"بياناتي على الجهاز",
+  dataNote:"كل حاجة التطبيق بيحفظها على جهازك في مكان واحد: قائمة التصدير، والمراجعة، والعدّاد المجهول. مفيش نسخة على أي سيرفر، فلو بيانات المتصفح اتمسحت بتضيع. صدّرها كملف لو محتاج تحتفظ بها.",
+  dataExport:"صدّر كل بياناتي (JSON)", dataRestore:"استعد من ملف", dataClear:"امسح كل بياناتي",
+  dataClearConfirm:"متأكد؟ هتمسح قائمة التصدير والمراجعة والعدّاد من الجهاز.",
+  dataDone:"تم", dataEmpty:"مفيش بيانات محفوظة.", dataBad:"الملف ده مش ملف بيانات مُيَسِّر.",
+  bVerifiedUnit:"مدخل منقول من نص منشور", bAsOfLabel:"آخر تحقق",
+  textAsOf:"النص كما نُشر حتى قانون",
+  ocrNumbers:"الأرقام اللي اتقرأت",
+  srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية. كل مدخل متسجل بمدة سريانه وبتاريخ التحقق اللي اتراجع فيه بنفسه، لأن المداخل بتستند لنسخ مختلفة من النصوص. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
+  intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: بيتسجل في قائمة تصدير محلية مع وقت السؤال، وتقدر تبعته بنفسك.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- نسخة تجريبية: مش منتج رسمي، ومش تابعة لمصلحة الضرائب المصرية ولا معتمدة منها، ومش بديل عنها ولا عن محاسبك."
+});
+Object.assign(T.en, {
+  verified:"Text copied from a published source",
+  verifiedDef:"It means the answer wording is copied word for word from the legal text in the source card. It does not mean the system is sure it understood your question: match strength is counted from how many of your question words appear in the entry.",
+  confHigh:"strong match to your question", confMid:"moderate match", confLow:"weak match — check it",
+  weakCover:"Words from your question are missing from the entry that matched, so the match is not strong. Check that this is what you meant, or press the Not-my-answer button to log it in the export list.",
+  calcPill:"computed from the article",
+  statsTotal:"Questions asked", statsNoEntry:"outside coverage",
+  privPhone:"The message contains digits shaped like an Egyptian mobile number.", privEmail:"The message contains an email address.",
+  privBody:"Muyassir does not process personal data such as a national ID, a tax registration number, a mobile number or an email address, so the question was blocked before it reached the model, before it was stored and before any export. Ask again without it.",
+  qTooLong:"That question is too long (600 characters max). Shorten it.",
+  badLink:"That link carries a question this app will not use (markup or length), so it was ignored. Type your question in the box.",
+  aiTitle:"Semantic matching (optional)",
+  aiSub:"Keyword matching is the default path. This model is optional: it downloads once (~85 MB) and then runs with no network, and its only job is choosing the entry. The answer text and its source still come from the published text.",
+  aiSubOn:"The model runs locally and it is the one choosing the entry. Keyword matching stays as the fallback when the model is not loaded. The answer text and its source still come from the published text.",
+  aiLoad:"Load the model (~85 MB download, ~217 MB on the device)",
+  aiStorage:"Actually used on this device: ",
+  footAffil:"Muyassir is an independent product. It is not affiliated with, endorsed by, or acting for the Egyptian Tax Authority.",
+  legalLink:"About, privacy and terms",
+  versionLabel:"Version",
+  dataTitle:"My data on this device",
+  dataNote:"Everything the app keeps on your device sits in one place: the export list, the review, and the anonymous counter. There is no copy on any server, so clearing browser data loses it. Export it as a file if you need to keep it.",
+  dataExport:"Export all my data (JSON)", dataRestore:"Restore from a file", dataClear:"Delete all my data",
+  dataClearConfirm:"Sure? This deletes the export list, the review and the counter from this device.",
+  dataDone:"Done", dataEmpty:"Nothing stored yet.", dataBad:"That file is not a Muyassir data file.",
+  bVerifiedUnit:"entries copied from a published text", bAsOfLabel:"Last verified",
+  textAsOf:"text as published up to Law",
+  ocrNumbers:"numbers read",
+  srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries its own validity period and the date it was itself checked, because entries rest on different versions of the texts. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
+  intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: it goes into a local export list with a timestamp, and you can send it yourself.\n- If a rule changed, I show the date it changed.\n- Prototype: not an official product, not affiliated with or endorsed by the Egyptian Tax Authority, and no substitute for it or for your accountant."
+});
+let LANG = (location.hash.match(/lang=(en|ar)/)||[])[1] || "ar";
+const t = k => T[LANG][k];
+
+/* ================= text matching ================= */
+/* Arabic-Indic (٠-٩) and Persian (۰-۹) digits become ASCII before anything reads a
+   number, so the matcher, the amount parser, the privacy guard and the OCR text all see the same
+   digits the calculator and the ID check expect. */
+const AR_DIGITS=/[\u0660-\u0669\u06F0-\u06F9]/;
+function toAsciiDigits(s){
+  return String(s==null?"":s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function(c){
+    const n=c.charCodeAt(0);
+    return String(n<=0x0669 ? n-0x0660 : n-0x06F0);
+  });
+}
+const DIAC=/[\u064B-\u0652\u0670\u0640]/g;
+const COLL={ "عايز":"اريد","عاوز":"اريد","محتاج":"اريد","كام":"كم","امتى":"متى","فين":"اين","ازاي":"كيف","ليه":"لماذا",
+  "بتاع":"","بتاعة":"","بتاعت":"","دلوقتي":"الان","مرتب":"راتب","مرتبي":"راتب","شغل":"نشاط","شركتي":"شركه",
+  "مشروعي":"مشروع","اقدم":"تقديم","اسجل":"تسجيل","عليا":"مستحق","بيدفع":"يدفع","هيدفع":"يدفع","ضرايب":"ضريبة",
+  "الضرايب":"ضريبة","مصلحه":"مصلحة","لسه":"","شغال":"ساري","اتلغى":"الغاء","الغيت":"الغاء","بيتحسب":"حساب","بتتحسب":"حساب"};
+const STOP=new Set("من في على عن الي الى ان ال لا ما هل هو هي انا انت ممكن لو كان كانت عندي مع او ثم قد كل بعض ايضا كذلك ده دي دا كده بس برضو يعني ايه ايش شو اي كيف ازاي اعرف كم كام بكام معلومات سؤال سمحت بعد قبل عند ازاى ايه؟ and the for with what how much is are do does of to a an in on my i you tell me please about".split(/\s+/));
+function norm(s){
+  return toAsciiDigits(String(s||"")).toLowerCase().replace(DIAC,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^\p{L}\p{N}%]+/gu," ").replace(/\s+/g," ").trim();
+}
+function toks(s){
+  const out=[]; const seen=new Set();
+  for(let w of norm(s).split(" ")){
+    if(!w) continue;
+    w = COLL[w]!==undefined ? COLL[w] : w;
+    if(!w) continue;
+    if(w.length>3 && w.startsWith("ال")) w = w.slice(2);
+    if(STOP.has(w)||w.length<2) continue;
+    if(!seen.has(w)){ seen.add(w); out.push(w); }
+  }
+  return out;
+}
+let DF=new Map();
+let PDF=new Map();
+function buildIndex(){
+  DF=new Map(); PDF=new Map();
+  for(const e of KB){
+    const keys = [...(e.keys||[]), ...(e.keysEn||[])];
+    const phrases=[], set=new Set(), list=[];
+    for(const k of keys){
+      const nk = norm(k);
+      if(nk.includes(" ")) phrases.push(nk);
+      /* every keyword counts as a keyword, however many words it has: an entry whose keys were
+         all multi-word phrases could never anchor a match, so its own title lost to a neighbour. */
+      for(const tk of toks(k)){
+        if(!set.has(tk)){ set.add(tk); list.push(tk); }
+      }
+    }
+    e._ph=phrases; e._set=set; e._list=list;   /* _sec was created empty and never filled (audit 25) */
+    e._title=new Set(toks(LANG==="en"?e.en.t:e.ar.t));
+    e._titleN=norm(LANG==="en"?e.en.t:e.ar.t);
+    for(const tk of set) DF.set(tk,(DF.get(tk)||0)+1);
+  }
+  /* how many entries claim each phrase: a law name shared by two entries says much less about
+     which entry is meant than a phrase only one entry owns */
+  for(const e of KB){
+    const ln=norm((e.src&&e.src.law)||"");
+    for(const p of e._ph) PDF.set(p,(PDF.get(p)||0)+(ln.indexOf(p)>=0?2:1));
+  }
+}
+const wt = w => { const d=DF.get(w)||0; return d<=2?1.0 : d<=4?0.55 : 0.2; };
+/* Egyptian Arabic attaches prepositions and possessives to the word: «بضريبة», «أرباحها».
+   These variants let a keyword find them without a stemmer that would over-match. */
+function variants(w){
+  const out=[w];
+  if(w.length>4 && /^[بلوكف]/.test(w)) out.push(w.slice(1));
+  if(w.length>5 && /(ها|هم|نا|ات|ين)$/.test(w)) out.push(w.slice(0,-2));
+  if(w.length>6 && /(هما|يهم|تها)$/.test(w)) out.push(w.slice(0,-3));
+  return out;
+}
+/* حالات معروفة إنها خارج التغطية — النظام بيعترف بيها بدل ما يقرّبها لمدخل قريب */
+const GAPS=[
+  {re:/(السعودي|الامارات|دبي|قطر|الكويت|البحرين|عمان|الاردن|تركيا|امريكا|اوروبا|بريطانيا|المانيا|saudi|arabia|uae|dubai|qatar|kuwait|bahrain|jordan|turkey|america|europe|britain|germany|canada)/, msg:"النظام ده مبني على القانون المصري بس، وأي سؤال عن ضريبة في دولة تانية خارج نطاقه — مش هقرب له إجابة مصرية."},
+  {re:/(ايجار|موجر|ماجور|ثروه|rental|rent income|landlord)/, msg:"ضريبة الثروة العقارية على الإيجار حكم مختلف عن ضريبة التصرف في العقار، ومش داخل في قاعدة المعرفة الحالية."},
+  {re:/(راسمالي|تصرف.*(اسهم|اوراق ماليه)|(اسهم|اوراق ماليه).*تصرف|capital gain|shares disposal)/, msg:"الأرباح الرأسمالية من التصرف في الأسهم والأوراق المالية ليها أحكام خاصة (ومنها تعديلات 2026 وتجاوزات عن فترات سابقة)، ومش مغطّاة في النسخة دي."},
+  {re:/(غرامه|غرامات|مقابل تاخير|عقوبه|تاخير|penalt|fine|late payment)/, msg:"الغرامات ومقابل التأخير ليها نصوص ومحاسبة خاصة، ومش مغطّاة هنا عشان الرقم ميتحسبش بالتقريب."},
+  {re:/(جمارك|ضريبه جمركيه|تسعير تحويلي|اتفاقيه منع الازدواج|تامينات|تامين اجتماعي|customs|transfer pricing|double tax|social insurance)/, msg:"الموضوع ده خارج قاعدة المعرفة الحالية (جمارك/تسعير تحويلي/اتفاقيات/تأمينات)."},
+  /* «ضريبة على الميراث» used to land on the property-disposal or the company-tax entry; neither
+     is about inheritance, and the two cards it offered were both wrong (audit 24) */
+  /* the app offers «هل في إعفاء ضريبي للشركات الناشئة؟» as a demo of a question it cannot answer,
+     so it must not answer it (it used to return the corporate rate card with confidence 1) */
+  {re:/(?=.*(ناشي|ناشئ|ستارتب|startup|start-up))(?=.*(اعفاء|معفا|exempt))/,
+   msg:"النسخة دي مفيهاش نص بإعفاء ضريبي خاص بالشركات الناشئة، فمش هجاوب من عندي: اللي في القاعدة هو شروط التسجيل والشرائح. أي إعفاء خاص محتاج نص صريح أو رأي مستشار.",
+   en:"This build holds no text on a tax exemption for startups, so it will not answer from memory: what it does hold is the registration conditions and the brackets. A specific exemption needs an explicit text or an adviser."},
+  {re:/(ميراث|ارث|التركات|تركات|inheritance|inherited|estate tax)/,
+   msg:"ضريبة الميراث والتركات مش مغطّاة في النسخة دي: اللي بيخص العقار الموروث هو ضريبة التصرف (2.5%) لما يتم التصرف فيه، ومفيش هنا نص عن التركات نفسها.",
+   en:"Inheritance and estate tax are not covered here: what applies to an inherited property is the 2.5% disposal tax when it is actually disposed of, and this build holds no text on estates."}
+];
+function score(e, qt, qn){
+  let s=0; const hits=new Set(); let anchor=false;
+  for(const p of e._ph) if(qn.includes(p)){
+    const d=PDF.get(p)||1;
+    s += (2.4 + 0.35*p.split(" ").length) * (d<=1?1:d<=2?0.5:0.3);
+    hits.add(p); anchor=true;
+  }
+  for(const w of qt){
+    const ww=wt(w);
+    let hit=null;
+    for(const v of variants(w)){ if(e._set.has(v)){ hit=v; break; } }
+    if(hit){ s += ww*(hit===w?1:0.8); hits.add(hit); if(ww>=0.55) anchor=true; continue; }
+    if(w.length>4 && ww>=0.55){
+      for(const k of e._list){ if(k.length>4 && (k.startsWith(w)||w.startsWith(k))){ s+=0.45*ww; hits.add(w); break; } }
+    }
+  }
+  let ov=0; for(const w of qt) if(e._title.has(w)) ov++;
+  s += 0.4*ov;
+  /* an entry's own title, asked as a question, is the strongest signal there is */
+  if(e._titleN && e._titleN.length>6 && qn.includes(e._titleN)) s += 3.0;
+  let qw=0; for(const w of qt) qw+=wt(w);
+  /* confidence is the share of the question the entry accounts for, so it lives in [0,1]:
+     the old formula produced 1.133, 1.907 and 4.347 and the interface turned those into
+     "strong match" without any meaning (audit 19). */
+  const raw = s/(1.35+0.75*Math.min(qw,3.2));
+  return {s, raw: raw, conf: Math.max(0, Math.min(1, raw)), hits:[...hits], anchor, cover: cover(e, qt)};
+}
+/* how much of the question the chosen entry actually speaks to: the share of the question's
+   own words that appear in its keywords or its title. A card may only claim a strong match,
+   and may only wear the "copied from a source" pill as an answer to this question, when this
+   is high enough (audit 01/6.5). */
+function cover(e, qt){
+  if(!qt.length) return 0;
+  if(!e._set) buildIndex();   /* the index is built at start-up; a caller that runs earlier still gets a real answer */
+  let hit=0;
+  for(const w of qt){
+    let found=e._title.has(w);
+    if(!found) for(const v of variants(w)){ if(e._set.has(v)){ found=true; break; } }
+    if(found) hit++;
+  }
+  return hit/qt.length;
+}
+/* An answer is only called a sourced answer when it clears both bars: enough confidence on its
+   own, and a real margin over the runner-up. Two entries scoring almost the same is a question
+   for the user, not an answer. */
+const ACCEPT_MIN = 0.55;
+const MARGIN = 1.25;
+/* A question that asks *when registration is required* must be answered by the registration
+   entry, whatever else the words look like. "امتى أكون ملزم بالتسجيل في ضريبة المبيعات؟" used to
+   be answered with the 14% rate card, because the rate entry owned the phrase «ضريبة المبيعات»
+   and a confident keyword answer could not be corrected (audit 01). */
+const INTENTS = [
+  {id:"registration", label:"التسجيل", en:"registration",
+   re:/(تسجيل|اسجل|بسجل|مسجل|ملزم|سجل في الضريبه|registration|register)/,
+   allow:["vat-registration","tax-card"]},
+  {id:"rate", label:"النسبة", en:"the rate",
+   re:/(نسبه|سعر|كام في الميه|٪|%|rate|percent)/,
+   allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets"]}
+];
+function intentsOf(qn){ return INTENTS.filter(function(x){ return x.re.test(qn); }); }
+function match(q){
+  const qn=norm(q), qt=toks(q);
+  if(!qt.length) return {kind:"empty"};
+  if(!KB.length) return {kind:"empty", ranked:[]};
+  if(!KB[0]._ph) buildIndex();   /* the index is built at start-up; matching before that still works */
+  for(const g of GAPS) if(g.re.test(qn)) return {kind:"decline", gap:(LANG==="en"&&g.en)?g.en:g.msg, ranked:[]};
+  let ranked = KB.map(e=>({e, ...score(e,qt,qn)})).sort((a,b)=>b.raw-a.raw);
+  const want = intentsOf(qn);
+  if(want.length && ranked.length){
+    const ok = KB.filter(function(e){ return want.every(function(w){ return w.allow.indexOf(e.id)>=0; }); })
+                 .map(function(e){ return e.id; });
+    if(ok.length && ok.indexOf(ranked[0].e.id)<0){
+      const fit = ranked.filter(function(r){ return ok.indexOf(r.e.id)>=0; });
+      if(fit.length && fit[0].raw >= 0.28 && fit[0].anchor){ ranked = fit; }
+      else return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt,
+        gap: LANG==="en"
+          ? "The question is about "+want.map(function(w){return w.en;}).join(" and ")+", and the entry that matched is not. I have no sourced answer for this wording."
+          : "السؤال ده عن "+want.map(function(w){return w.label;}).join(" و")+"، والمدخل اللي طابق مش عن كده. مفيش إجابة موثّقة للسؤال بالصيغة دي."};
+    }
+  }
+  const top=ranked[0], second=ranked[1];
+  if(!top || top.raw < 0.28 || !top.anchor) return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt};
+  const close = !!(second && second.anchor && second.raw > 0 && top.raw < second.raw*MARGIN);
+  if(top.raw < ACCEPT_MIN || close){
+    /* a weak match is not worth a "which one did you mean?" card; only a real near-tie is */
+    const opts=[top.e];
+    if(top.raw >= 0.45 && second && second.anchor && second.raw > 0.2 && second.e !== top.e) opts.push(second.e);
+    if(opts.length>1) return {kind:"clarify", opts:opts, ranked:ranked, lowconf:true};
+    return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt};
+  }
+  return {kind:"answer", e:top.e, conf:top.conf, raw:top.raw, cover:top.cover, hits:top.hits, ranked:ranked, q:q};
+}
+
+
+/* ================= local semantic model (optional, offline) ================= */
+const AI = { st:"off", err:"", ext:null, vec:null, probes:null, loaded:0, need:0, lastMb:-1, patched:false };
+const AI_ID = "Xenova/multilingual-e5-small";
+const AI_BYTES = 135390915; /* onnx model + tokenizer once decompressed: what it costs in memory while it runs */
+const AI_GZ_BYTES = 84906928; /* what the device actually downloads: the two files, gzipped */
+const AI_KEY = "muyassir.ai.v1";
+function aiPct(){ return AI.need ? Math.min(99, Math.round(AI.loaded / AI.need * 100)) : 0; }
+function aiRender(){
+  const bar = document.getElementById("aiBar"); if(!bar) return;
+  const btn = document.getElementById("aiBtn");
+  const sub = document.getElementById("aiSub");
+  const ttl = document.getElementById("aiTitle");
+  if(ttl) ttl.textContent = t("aiTitle");
+  const prog = document.getElementById("aiProg");
+  const fill = document.getElementById("aiProgBar");
+  bar.classList.toggle("on", AI.st === "ready");
+  if(prog) prog.hidden = AI.st !== "loading";
+  if(fill) fill.style.width = aiPct() + "%";
+  if(AI.st === "ready"){ btn.textContent = t("aiOff"); btn.disabled = false; sub.textContent = t("aiSubOn"); showStorage(); }
+  else if(AI.st === "loading"){ btn.textContent = t("aiCancel"); btn.disabled = false; sub.textContent = t("aiProgress") + " — " + aiPct() + "% · " + t("aiSubLoading"); }
+  else if(AI.st === "error"){ btn.textContent = t("aiRetry"); btn.disabled = false; sub.textContent = t("aiErr"); }
+  else { btn.textContent = t("aiLoad"); btn.disabled = false; sub.textContent = aiConn().metered ? t("aiSubMetered") : t("aiSub"); }
+}
+/* auto-start rules: only on wifi or ethernet, only once the first paint is idle, and never again
+   after the user cancels. A metered or unknown connection never starts the download by itself. */
+const AI_AUTO_KEY = "muyassir.ai.auto";
+function aiAutoAllowed(){ try{ return localStorage.getItem(AI_AUTO_KEY) !== "0"; }catch(e){ return true; } }
+function aiAutoBlock(){ try{ localStorage.setItem(AI_AUTO_KEY, "0"); }catch(e){} }
+function aiConn(){
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(!c) return {type:"unknown", metered:true};
+  const type = c.type || "unknown";
+  const slow = /(^|-)2g$/.test(c.effectiveType || "");
+  const metered = !!c.saveData || type === "cellular" || type === "wimax" || slow;
+  return {type:type, metered:metered};
+}
+function aiMaybeAutoStart(){
+  if(AI.st !== "off" || !aiAutoAllowed()) return;
+  let pref = null; try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
+  if(pref === "0") return;
+  const c = aiConn();
+  if(c.metered || (c.type !== "wifi" && c.type !== "ethernet")) return;
+  aiLoad();
+}
+function aiScheduleAuto(){
+  const run = () => setTimeout(() => { if(document.visibilityState === "visible") aiMaybeAutoStart(); }, 1500);
+  if(window.requestIdleCallback) requestIdleCallback(run, {timeout:4000}); else setTimeout(run, 2500);
+}
+/* the model files are stored gzipped in the repo so every file stays small; decompress on the way in */
+function aiPatchFetch(){
+  if(AI.patched) return; AI.patched = true;
+  const orig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const isModel = /\/model_quantized\.onnx$/.test(url);
+    const isTok = /\/tokenizer\.json$/.test(url);
+    if(!isModel && !isTok) return orig(input, init);
+    const opts = Object.assign({}, init || {});
+    if(AI.ctrl) opts.signal = AI.ctrl.signal;
+    return orig(url + ".gz", opts).then(function(r){
+      if(!r.ok) throw new Error("ai asset " + r.status);
+      /* the bar counts the bytes coming down the wire, because that is what the button promises.
+         counting the decompressed stream made it promise 85 MB and climb to 129. */
+      const parts = r.body.tee();
+      const ts = new TransformStream({ transform(ch, ctl){
+        AI.loaded += ch.byteLength;
+        const mb = (AI.loaded / 1048576) | 0;
+        if(mb !== AI.lastMb){ AI.lastMb = mb; aiRender(); }
+        ctl.enqueue(ch);
+      }});
+      parts[0].pipeThrough(ts).pipeTo(new WritableStream({ write(){} })).catch(function(){});
+      const body = parts[1].pipeThrough(new DecompressionStream("gzip"));
+      return new Response(body, { headers: { "content-type": isTok ? "application/json" : "application/octet-stream" } });
+    });
+  };
+}
+async function aiLoad(){
+  if(AI.st === "loading" || AI.st === "ready") return;
+  AI.st = "loading"; AI.loaded = 0; AI.need = AI_GZ_BYTES; AI.lastMb = -1; AI.err = "";
+  AI.ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  aiRender();
+  try{
+    aiPatchFetch();
+    const mod = await import("./transformers.min.js");
+    const env = mod.env;
+    env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = "./models/";
+    env.backends.onnx.wasm.numThreads = 1; env.backends.onnx.wasm.wasmPaths = "./";
+    if(!env.backends.onnx.wasm.wasmBinary){
+      const gz = await window.fetch("./ort-wasm-simd-threaded.asyncify.wasm.gz");
+      if(!gz.ok) throw new Error("wasm " + gz.status);
+      env.backends.onnx.wasm.wasmBinary = await new Response(gz.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    const idxRes = await window.fetch("./ai-index.json");
+    if(!idxRes.ok) throw new Error("index " + idxRes.status);
+    const idx = await idxRes.json();
+    AI.vec = idx.entries; AI.probes = idx.probes;
+    AI.ext = await mod.pipeline("feature-extraction", AI_ID, { dtype: "q8" });
+    AI.st = "ready";
+    try{ localStorage.setItem(AI_KEY, "1"); }catch(e){}
+  }catch(e){
+    if(e && (e.name === "AbortError" || (AI.ctrl && AI.ctrl.signal && AI.ctrl.signal.aborted))){
+      AI.st = "off"; AI.err = ""; AI.loaded = 0; AI.lastMb = -1;
+      aiAutoBlock();
+      try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+    } else {
+      AI.st = "error"; AI.err = String((e && e.message) || e);
+      try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
+    }
+  }
+  aiRender();
+}
+function aiCancel(){
+  if(AI.ctrl) try{ AI.ctrl.abort(); }catch(e){}
+  AI.st = "off"; AI.loaded = 0; AI.lastMb = -1;
+  aiAutoBlock();
+  try{ localStorage.setItem(AI_KEY, "0"); }catch(e){}
+  aiRender(); toast(t("aiCancelled"));
+}
+function aiOff(){
+  AI.ext = null; AI.st = "off";
+  aiAutoBlock();
+  try{ localStorage.setItem(AI_KEY, "0"); }catch(e){}
+  aiRender();
+}
+function aiCos(a, b){ let s = 0; for(let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+async function aiRank(q){
+  if(AI.st !== "ready" || !AI.ext) return null;
+  const out = await AI.ext(["query: " + q], { pooling: "mean", normalize: true });
+  const v = out.tolist()[0];
+  let b1 = null, b2 = null;
+  for(const id in AI.vec){
+    const s = aiCos(v, AI.vec[id]);
+    if(!b1 || s > b1.s){ b2 = b1; b1 = { id: id, s: s }; }
+    else if(!b2 || s > b2.s){ b2 = { id: id, s: s }; }
+  }
+  let pr = -1;
+  for(const p of AI.probes){ const s = aiCos(v, p.v); if(s > pr) pr = s; }
+  return { id: b1.id, s1: b1.s, id2: b2 ? b2.id : null, s2: b2 ? b2.s : 0, probe: pr };
+}
+/* the model only chooses the entry. The text, the source and the validity date are the fixed ones. */
+async function matchAI(q){
+  const base = match(q);
+  if(AI.st !== "ready") return base;
+  let r = null;
+  try{ r = await aiRank(q); }catch(e){ return base; }
+  if(!r) return base;
+  if(base.kind === "decline" && base.gap) return base;            /* curated out-of-coverage stays absolute */
+  /* the question sits nearer the out-of-coverage probes than any entry: decline, whatever the
+     keyword matcher made of it */
+  if(r.probe > r.s1 + 0.05) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
+  /* The model may only help where the keyword matcher did not already answer. A confident keyword
+     answer is never downgraded to a question, and never swapped for another entry: the model must
+     not be worse than the matcher it sits on top of. */
+  if(base.kind === "answer") return base;
+  const margin = r.s1 - (r.s2 || 0);
+  /* an answer the keyword matcher could not reach needs a high score of its own, plus a real gap
+     over the runner-up (or a score high enough to stand on its own) */
+  if(r.s1 >= 0.88 && (margin >= 0.012 || r.s1 >= 0.93)){
+    const e = KB.find(function(x){ return x.id === r.id; });
+    if(e) return { kind: "answer", e: e, conf: Math.min(0.99, r.s1), hits: [], ranked: base.ranked || [], ai: true, sim: r.s1 };
+  }
+  /* Only a real tie is worth a question: the two candidates within 0.006 of each other, the
+     runner-up itself a plausible match, and the top too low to answer on its own. */
+  if(r.s1 >= 0.80 && r.s1 < 0.93 && margin <= 0.006 && r.id2 && (r.s2 || 0) >= 0.85){
+    const e1 = KB.find(function(x){ return x.id === r.id; });
+    const e2 = KB.find(function(x){ return x.id === r.id2; });
+    if(e1 && e2) return { kind: "clarify", opts: [e1, e2], ranked: base.ranked || [] };
+  }
+  return base;
+}
+function aiBoot(){
+  let pref = null;
+  try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
+  if(pref === "1") aiLoad();        /* already loaded here before: it comes from the device cache */
+  else aiScheduleAuto();            /* otherwise start it in the background only on wifi or ethernet */
+}
+window.__AI = AI;
+(function(){
+  const b = document.getElementById("aiBtn");
+  if(b) b.addEventListener("click", function(){
+    if(AI.st === "ready") aiOff();
+    else if(AI.st === "loading") aiCancel();
+    else aiLoad();
+  });
+})();
+
+/* ================= numbers ================= */
+/* Art. 8 of the Income Tax Law 91/2005, replaced by Law 7/2024. Above EGP 600,000 of net income
+   the article prints a different column per income band that withdraws the lower bands, and the
+   published table does not settle how the Art. 13(1) personal exemption meets those columns.
+   This app computes the up-to-600,000 column only and asks above that instead of printing a
+   figure the text does not support. */
+const BR=[[40000,0],[55000,.10],[70000,.15],[200000,.20],[400000,.225],[600000,.25]];
+function salaryTax(net){
+  if(!isFinite(net) || net<0) return {invalid:true};
+  const n=Math.floor(net/10)*10;
+  if(n>600000) return {over600k:true};
+  const base=Math.max(0, n-20000);
+  let rest=base, tax=0, lo=0, rows=[];
+  for(const [cap,rate] of BR){
+    if(rest<=0) break;
+    const slice=Math.min(rest, cap-lo);
+    const amt=slice*rate; tax+=amt;
+    rows.push({from:lo+1, to:cap, slice, rate, amt});
+    rest-=slice; lo=cap;
+  }
+  return {base, tax, rows, over600k:false};
+}
+/* Art. 10 of Law 6/2025: "less than 500,000", then "reaching X and less than Y", and the top band
+   "reaching 10,000,000 and not exceeding 20,000,000" — so exactly 20,000,000 is inside the regime. */
+const SME=[[500000,.004],[2000000,.005],[3000000,.0075],[10000000,.01],[20000000,.015]];
+const SME_OVERRUN_CAP=24000000;  /* 20,000,000 plus the 20% margin allowed once by the same article */
+function smeTax(turnover){
+  if(!isFinite(turnover) || turnover<0) return {invalid:true};
+  for(let i=0;i<SME.length;i++){
+    const cap=SME[i][0], r=SME[i][1];
+    if(turnover<cap || (i===SME.length-1 && turnover<=cap)) return {rate:r, tax:turnover*r, cap};
+  }
+  return {overrun:true, turnover};
+}
+const fmt = n => (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+/* One format per language. The header badge said «٧ ديسمبر ٢٠٢٦», the source card printed
+   «2026-12-08» and the entry count was «13» next to «١٣» in the same screen (audit 23). */
+function fmtDate(iso){
+  const str = String(iso||"");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const parts = str.split("-").map(Number);
+  const dt = new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  try{ return dt.toLocaleDateString(LANG==="en"?"en-GB":"ar-EG",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}); }
+  catch(e){ return str; }
+}
+function fmtNum(v){ try{ return Number(v).toLocaleString(LANG==="en"?"en-US":"ar-EG"); }catch(e){ return String(v); } }
+
+/* ================= state ================= */
+const HKEY="muyassir.handoff.v1";
+let handoff = [];
+try{ handoff = JSON.parse(localStorage.getItem(HKEY)||"[]"); }catch(e){ handoff=[]; }
+function saveHandoff(){ try{ localStorage.setItem(HKEY, JSON.stringify(handoff)); }catch(e){} renderHandoff(); }
+/* ---------- local question counter (no analytics service, nothing leaves the device) ---------- */
+const STATS_KEY = "muyassir.stats.v2";
+const STATS_OLD = "muyassir.stats.v1";
+function statsRead(){
+  try{ const j=JSON.parse(localStorage.getItem(STATS_KEY)||"{}");
+    if(!j || typeof j!=="object") return {total:0, by:{}};
+    j.total = j.total||0; j.by = j.by||{}; return j;
+  }catch(e){ return {total:0, by:{}}; }
+}
+/* The counter is anonymous: how many questions were asked, and which entry answered them. It
+   never holds the question. The old key held the question text itself, phone numbers included,
+   which contradicted the promise printed under the box (audit 04). */
+function statsBump(entryId){
+  const st = statsRead();
+  st.total = (st.total||0)+1;
+  const id = String(entryId||"none").slice(0,40);
+  st.by[id] = (st.by[id]||0)+1;
+  st.last = new Date().toISOString().slice(0,10);
+  const keys = Object.keys(st.by).sort((a,b)=>st.by[b]-st.by[a]).slice(0,40);
+  const by = {}; keys.forEach(k=>by[k]=st.by[k]); st.by = by;
+  try{ localStorage.setItem(STATS_KEY, JSON.stringify(st)); }catch(e){}
+  renderStats();
+}
+function renderStats(){
+  const box = document.getElementById("statsList"); if(!box) return;
+  const st = statsRead(), by = st.by||{};
+  const rows = Object.keys(by).map(k=>({id:k, n:by[k]})).sort((a,b)=>b.n-a.n).slice(0,5);
+  const titleOf = id => { const e=KB.find(x=>x.id===id); return e ? (LANG==="en"?e.en.t:e.ar.t) : t("statsNoEntry"); };
+  box.innerHTML = rows.length
+    ? `<div class="kpi"><span>${esc(t("statsTotal"))}</span><b>${st.total||0}</b></div>` +
+      rows.map(r=>`<div class="kpi"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titleOf(r.id))}</span><b>${r.n}</b></div>`).join("")
+    : `<p class="note">${t("statsEmpty")}</p>`;
+}
+let turns = [];   /* this session's exchanges, in memory only, so an export can carry them */
+/* an older build could store a question holding a national ID or a tax number (Arabic-Indic
+   digits slipped past the guard). Those keys are removed from this device on boot. */
+function purgeStoredIds(){
+  /* the old counter stored whole questions; it is deleted rather than migrated */
+  try{ if(localStorage.getItem(STATS_OLD)!==null) localStorage.removeItem(STATS_OLD); }catch(e){}
+  try{
+    const ho=JSON.parse(localStorage.getItem(HKEY)||"[]");
+    if(Array.isArray(ho)){
+      const kept=ho.filter(function(h){ return !idHit(h&&h.q); });
+      if(kept.length!==ho.length){ handoff=kept; localStorage.setItem(HKEY, JSON.stringify(kept)); }
+    }
+  }catch(e){}
+  try{
+    const rv=JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]");
+    if(Array.isArray(rv)){
+      const kept=rv.filter(function(x){ return !idHit(x&&x.q); });
+      if(kept.length!==rv.length) localStorage.setItem(REVIEW_KEY, JSON.stringify(kept));
+    }
+  }catch(e){}
+}
+function addHandoff(q, why){
+  if(idHit(q)){ toast(t("privBlockedToast")); return; }
+  const ctx = turns.slice(-3).map(x=>({q:x.q, a:x.a}));
+  handoff.unshift({q:q, t:new Date().toISOString(), why: why||t("declineBody"), ctx:ctx});
+  saveHandoff(); toast(t("handAdded"));
+}
+function noteTurn(q, a){ turns.push({q:q, a:a}); if(turns.length>8) turns.shift(); }
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),1900); }
+/* Escaping for both contexts. The old version escaped & < > only, and the result was put inside
+   attribute values, so a double quote in a question closed the attribute and added a handler
+   (audit 03). Quotes are escaped now, and nothing the user typed is written into an attribute at
+   all: a button carries a generated key and the text lives in the map below. */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/`/g,"&#96;");
+let _dk = 0;
+const DATA = new Map();
+function keep(v){ const k = "k"+(++_dk); DATA.set(k, v); return k; }
+function dat(k){ return DATA.get(k); }
+/* the question the user typed is shown as text, never as markup */
+function pushUser(q){
+  const d = document.createElement("div");
+  d.className = "msg user";
+  d.textContent = q;
+  stream.appendChild(d);
+  const go=()=>{ stream.scrollTop=stream.scrollHeight+999; };
+  requestAnimationFrame(go); setTimeout(go,80);
+}
+const bodyHTML = txt => {
+  const out=[]; let inList=false;
+  for(const raw of txt.split("\n")){
+    const l=raw.trim();
+    if(l.startsWith("- ")){
+      if(!inList){ out.push("<ul>"); inList=true; }
+      out.push("<li>"+esc(l.slice(2))+"</li>");
+    } else {
+      if(inList){ out.push("</ul>"); inList=false; }
+      if(l) out.push("<p>"+esc(l)+"</p>");
+    }
+  }
+  if(inList) out.push("</ul>");
+  return out.join("");
+};
+
+/* ================= renderers ================= */
+/* only a government domain is presented as the official text; any other link is just a source */
+const OFFICIAL_HOST=/(^|\.)gov\.eg$/i;
+function isOfficialUrl(u){ try{ return OFFICIAL_HOST.test(new URL(u, location.href).hostname); }catch(e){ return false; } }
+function openSrcLabel(u){ return t(isOfficialUrl(u) ? "openSrc" : "openSrcOther"); }
+function srcBlock(e){
+  const s=e.src;
+  const st = s.status==="ended" ? `<span class="tag dead">${t("ended")}</span>` : `<span class="tag live">${t("live")}</span>`;
+  return `<div class="src">
+    <div class="srcrow"><span class="k" dir="auto">${t("law")}</span><span class="v" dir="auto"><b>${esc(s.law)}</b></span></div>
+    <div class="srcrow"><span class="k" dir="auto">${t("art")}</span><span class="v" dir="auto">${esc(s.art)}</span></div>
+    <div class="srcrow"><span class="k" dir="auto">${t("from")}</span><span class="v" dir="auto">${esc(s.from)} · ${st}</span></div>
+    <div class="srcrow"><span class="k" dir="auto">${t("checked")}</span><span class="v" dir="auto">${esc(fmtDate(s.verified||VERIFIED))}${s.textAsOf? " · "+esc(t("textAsOf")+" "+s.textAsOf):""}${s.note? " — "+esc(s.note):""}</span></div>
+    <div class="srcrow"><span class="k" dir="auto">${t("th5")}</span><span class="v" dir="auto"><a href="${s.url}" target="_blank" rel="noopener">${esc(s.urlLabel||s.url)}</a></span></div>
+  </div>`;
+}
+/* follow-up questions come from the knowledge base itself: other entries that share key terms
+   with the one that matched, or cite the same law. Nothing is generated. */
+/* Three follow-ups for every entry, built from the knowledge base itself: entries that share key
+   terms score highest, then entries on the same law, then entries in force in the same period.
+   Nothing is generated and every suggestion is another sourced entry. */
+function followUps(e, n){
+  n = n || 3;
+  const wordsOf = x => new Set(toks((LANG==="en"?x.en.t:x.ar.t)+" "+((x.keys||[]).join(" "))+" "+((x.keysEn||[]).join(" "))));
+  const mine = wordsOf(e);
+  const scored = KB.filter(x=>x.id!==e.id).map(x=>{
+    /* a rare shared word says more about relatedness than a word every entry uses */
+    let shared=0; for(const w of wordsOf(x)) if(mine.has(w)) shared += 1/(1+(DF.get(w)||0));
+    const sameLaw = (x.src && e.src && x.src.law === e.src.law) ? 2 : 0;
+    const sameFrom = (x.src && e.src && x.src.from === e.src.from) ? 1 : 0;
+    const sameStatus = (x.src && e.src && x.src.status === e.src.status) ? 1 : 0;
+    return {x:x, s:shared*3+sameLaw+sameFrom+sameStatus};
+  }).sort((a,b)=> b.s-a.s || (a.x.id<b.x.id?-1:1));
+  return scored.slice(0,n).map(o=> LANG==="en" ? o.x.en.t : o.x.ar.t);
+}
+function fuBlock(e){
+  const f=followUps(e,3);
+  if(!f.length) return "";
+  return `<p class="hint" style="margin:10px 0 0">${t("followUp")}</p><div class="chips">${f.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+}
+function answerCard(e, conf, hits, q, ai, cover){
+  /* A card may only call the match strong when the entry actually speaks to the question's own
+     words. Confidence alone is not enough: the VAT rate card scored 1.133 on a registration
+     question and wore "strong match" (audit 01, 19). */
+  const cov = (typeof cover === "number") ? cover : 1;
+  const label = (cov>=0.6 && conf>=0.85) ? t("confHigh") : (cov>=0.4 && conf>=0.55) ? t("confMid") : t("confLow");
+  const weak = cov<0.5 ? `<p class="note" style="margin:8px 0 0;color:var(--amber)">${t("weakCover")}</p>` : "";
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill verified" title="${esc(t("verifiedDef"))}">✓ ${t("verified")}</span><span class="pill">${label}</span>${ai?`<span class="pill ai">${t("aiTag")}</span>`:""}</div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${esc(LANG==="en"?e.en.t:e.ar.t)}</h3>
+    <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
+    ${srcBlock(e)}
+    <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
+    ${weak}
+    ${fuBlock(e)}
+    <div class="acts">
+      <a class="btn" href="${esc(e.src.url)}" target="_blank" rel="noopener">↗ ${openSrcLabel(e.src.url)}</a>
+      <button class="btn" data-copy="${keep((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
+      <button class="btn" data-hand="${keep(q)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button>
+    </div>
+  </div>`;
+}
+function declineCard(q, ranked, gap){
+  const sug = (ranked||[]).slice(0,2).filter(r=>r.conf>0.22).map(r=>LANG==="en"?r.e.en.t:r.e.ar.t);
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill decline">${t("declinePill")}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${t("declineT")}</h3>
+    <p class="ans" style="margin:0">${gap? esc(gap) : t("declineBody")}</p>
+    ${sug.length?`<p class="hint" style="margin:10px 0 0">${t("declineMaybe")}</p><div class="chips">${sug.map(s=>`<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:""}
+    <div class="acts"><button class="btn primary" data-hand="${keep(q)}" data-why="${keep(gap? gap : t("declineBody"))}">${t("declineHand")}</button></div>
+    <p class="matchline">${t("declineNote")}</p>
+  </div>`;
+}
+function clarifyCard(opts){
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">؟</span></div>
+    <h3 style="margin:0 0 10px;font-size:16px">${t("clarifyT")}</h3>
+    <div class="chips">${opts.map(e=>`<button class="chip" data-q="${esc(LANG==="en"?e.en.t:e.ar.t)}">${esc(LANG==="en"?e.en.t:e.ar.t)}</button>`).join("")}</div>
+  </div>`;
+}
+function salaryOverCard(value){
+  const en=LANG==="en";
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${en?"Clarify":"محتاج توضيح"}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Net income above EGP 600,000":"صافي الدخل فوق 600,000 جنيه"}</h3>
+    <p class="ans" style="margin:0">${en
+      ? "Above EGP 600,000 of annual net income, Article 8 (as replaced by Law 7 of 2024) switches to a different column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. The published table does not settle how the EGP 20,000 personal exemption meets those columns, so this calculator does not print a figure for this range. Check it at your tax office or with your accountant; the official text is in the link."
+      : "فوق 600,000 جنيه صافي دخل سنوي، المادة 8 (المستبدلة بالقانون 7 لسنة 2024) بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الجدول المنشور مش بيحدد إزاي الإعفاء الشخصي 20,000 بيتقاطع مع الأعمدة دي، فالحاسبة مش بتحسب الحالة دي ومش بتحط رقم. راجع مأموريتك أو محاسبك، والنص الرسمي في الرابط."}</p>
+    ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
+    ${fuBlock(KB.find(e=>e.id==="salary-brackets"))}
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
+  </div>`;
+}
+function smeOverrunCard(value){
+  const en=LANG==="en";
+  const within = value <= SME_OVERRUN_CAP;
+  const body = en
+    ? (within
+      ? "Article 10 of Law 6 of 2025 lets a project that goes over EGP 20,000,000 in any year within five years of opting in keep the 1.5% rate, if the excess is no more than 20% (up to EGP 24,000,000) and happens once only. Whether that applies depends on your case, so no figure is shown: confirm it at your tax office."
+      : "Article 10 of Law 6 of 2025 keeps the benefit only where the excess over EGP 20,000,000 is no more than 20% and happens once within five years of opting in. This turnover is above that margin, so the law ends the benefit from the following year. No figure is shown here; confirm at your tax office.")
+    : (within
+      ? "المادة 10 من القانون 6 لسنة 2025 بتسمح للمشروع اللي بيعدّي 20 مليون في أي سنة خلال 5 سنين من طلب الاستفادة إنه يفضل بنسبة 1.5%، بشرط إن الزيادة متعديش 20% (يعني لحد 24 مليون) وإنها تكون مرة واحدة بس. استيفاء الشرطين بيتوقف على حالتك، فمفيش رقم معروض: أكدها في مأموريتك."
+      : "المادة 10 من القانون 6 لسنة 2025 بتحفظ الاستفادة بس لو الزيادة على 20 مليون متعديش 20% ومرة واحدة خلال 5 سنين من طلب الاستفادة. حجم الأعمال ده فوق الحد ده، والقانون بيوقف الاستفادة من السنة اللي بعدها. مفيش رقم معروض هنا؛ أكد الحالة في مأموريتك.");
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${en?"Clarify":"محتاج توضيح"}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Turnover above EGP 20,000,000":"حجم الأعمال فوق 20 مليون جنيه"}</h3>
+    <p class="ans" style="margin:0">${body}</p>
+    ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
+    ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
+    <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
+  </div>`;
+}
+function calcCard(kind, value){
+  value = Math.max(0, Number(value)||0);   /* a negative or non-numeric amount is never computed */
+  if(kind==="salary"){
+    const r=salaryTax(value);
+    if(r.over600k) return salaryOverCard(value);
+    const rows=r.rows.filter(x=>x.slice>0).map(x=>`<tr><td>${fmt(x.from)} – ${x.to?fmt(x.to):"∞"}</td><td>${fmt(x.slice)}</td><td>${(x.rate*100)}%</td><td>${fmt(x.amt)}</td></tr>`).join("");
+    return `<div class="msg bot">
+      <div class="msghead"><span class="pill verified" title="${esc(t("verifiedDef"))}">✓ ${t("calcPill")}</span></div>
+      <h3 style="margin:0 0 8px;font-size:16.5px">${LANG==="en"?"Salary tax on ":"ضريبة على صافي دخل سنوي "}${fmt(value)}</h3>
+      <div class="out"><div class="big">${fmt(r.tax)} ${LANG==="en"?"EGP":"جنيه"}</div>
+        <div class="small">${LANG==="en"?"after the 20,000 personal exemption; taxable base ":"بعد الإعفاء الشخصي 20,000؛ الوعاء "}${fmt(r.base)}</div></div>
+      <table class="breakdown"><thead><tr><th>${LANG==="en"?"Band":"الشريحة"}</th><th>${LANG==="en"?"Amount":"المبلغ"}</th><th>${LANG==="en"?"Rate":"النسبة"}</th><th>${LANG==="en"?"Tax":"الضريبة"}</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
+      ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
+      ${fuBlock(KB.find(e=>e.id==="salary-brackets"))}
+    </div>`;
+  }
+  if(kind==="sme"){
+    const r=smeTax(value);
+    if(r.overrun) return smeOverrunCard(value);
+    return `<div class="msg bot">
+      <div class="msghead"><span class="pill verified" title="${esc(t("verifiedDef"))}">✓ ${t("calcPill")}</span></div>
+      <h3 style="margin:0 0 8px;font-size:16.5px">${LANG==="en"?"Simplified tax on turnover ":"الضريبة المبسطة على حجم أعمال "}${fmt(value)}</h3>
+      <div class="out"><div class="big">${fmt(r.tax)} ${LANG==="en"?"EGP":"جنيه"}</div>
+        <div class="small">${LANG==="en"?"rate ":"النسبة "}${(r.rate*100)}% ${LANG==="en"?"of turnover (Art. 10, Law 6 of 2025)":"من حجم الأعمال (م 10 من القانون 6 لسنة 2025)"}</div></div>
+      <p class="basis">${LANG==="en"?"Assumes the business opted in, files on time, joined the e-invoice system, and is not an excluded consultancy (Art. 4).":"بافتراض إن المشروع طلب الاستفادة، وبيقدم الإقرارات في مواعيدها، ومنضم لمنظومة الفاتورة الإلكترونية، ومش من الأنشطة المستثناة في المادة 4."}</p>
+      ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
+      ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
+      <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
+    </div>`;
+  }
+  return "";
+}
+
+/* ================= chat ================= */
+const stream=document.getElementById("stream");
+function push(html){ stream.insertAdjacentHTML("beforeend", html); const go=()=>{ stream.scrollTop=stream.scrollHeight+999; }; requestAnimationFrame(go); setTimeout(go,80); setTimeout(go,260); }
+/* The amount is read from the raw question, before the matcher normalises it: normalising turns
+   "800,000" into "800 000" and the old pattern then took the first group only, so 800,000 became
+   800, 20,000,000 became 20, and a single group or "مليون" produced nothing (audit 07). */
+const SCALE = {"الف":1e3,"ألف":1e3,"الاف":1e3,"k":1e3,"مليون":1e6,"million":1e6,"m":1e6,"مليار":1e9,"bn":1e9};
+function amountFromToken(tok){
+  let t = String(tok).replace(/[\u00A0\u202F\u2009]/g," ").trim().replace(/^[.,]+|[.,]+$/g,"");
+  if(!t) return null;
+  /* 800 000 / 800,000 / 1.200.000: groups of three after a short first group are thousands */
+  if(/^\d{1,3}(?:[ .,]\d{3})+$/.test(t)) return Number(t.replace(/[ .,]/g,""));
+  if(/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(t)) return Number(t.replace(/,/g,""));
+  t = t.replace(/,/g,".");
+  if(/^\d+(?:\.\d+)?$/.test(t)) return Number(t);
+  return null;
+}
+function parseAmount(raw){
+  const s = toAsciiDigits(String(raw==null?"":raw))
+    .replace(/[\u066C\u066B]/g,",")
+    .replace(/[\u00A0\u202F\u2009]/g," ");
+  const re = /\d[\d\s.,]{0,18}\d|\d/g;
+  let m;
+  while((m = re.exec(s))){
+    const tok = m[0].replace(/[\s.,]+$/,"");
+    const base = amountFromToken(tok);
+    if(base===null || !isFinite(base) || base<0) continue;
+    const after = s.slice(m.index + m[0].length, m.index + m[0].length + 14).trim().toLowerCase();
+    /* no \b here: JavaScript word boundaries are ASCII-only, so "ألف" would never match.
+       the lookahead keeps "8 months" from reading as millions. */
+    const word = (after.match(/^(مليار|مليون|ملييون|ملايين|الاف|الف|ألف|k|million|bn|m)(?![a-z\u0621-\u064A])/)||[])[1];
+    const v = word ? base * (SCALE[word]||1) : base;
+    if(isFinite(v) && v>=0) return v;
+  }
+  return null;
+}
+/* ================= privacy guard =================
+   TAX-02 forbids processing personal data. A national ID or a tax registration number is
+   blocked before the question reaches the model, before it is stored and before any export. */
+const MONEY_WORDS = /(أعمال|اعمال|مبيعات|إيراد|ايراد|دخل|جنيه|ج\.م|راتب|مرتب|مبلغ|قيمه|قيمة|turnover|sales|revenue|income|salary|egp|amount)/i;
+const PHONE_WORDS = /(تليفون|تلفون|موبايل|محمول|واتس|واتساب|رقمي|نمرتي|phone|mobile|whatsapp|call me)/i;
+function idHit(raw){
+  const t0 = toAsciiDigits(String(raw||""));   /* Arabic-Indic digits are the same digits */
+  const compact = t0.replace(/(\d)[\s\u2010-\u2015.\/-](?=\d)/g, "$1");
+  if(/(^|\D)([23]\d{13})(?!\d)/.test(compact)) return "nid";
+  if(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(t0)) return "email";
+  /* Egyptian mobile numbers: 010/011/012/015 and eight more digits, written locally, as +20, or
+     as 0020. With the leading 0 or the country code the run is unambiguous, so it is always
+     blocked; a bare ten-digit run is only blocked when the words around it say it is a phone
+     number, so a turnover written without separators is not mistaken for one (audit 04). */
+  if(/(^|\D)(?:(?:\+?20|0020)1[0125]\d{8}|01[0125]\d{8})(?!\d)/.test(compact)) return "phone";
+  if(PHONE_WORDS.test(t0) && /(^|\D)(1[0125]\d{8})(?!\d)/.test(compact)) return "phone";
+  /* a landline: 0 + area code + 7 or 8 digits, only when the question is about a phone */
+  if(PHONE_WORDS.test(t0) && /(^|\D)0[2-9]\d{7,8}(?!\d)/.test(compact)) return "phone";
+  /* nine digits: a tax registration number only when the words around it are about registration.
+     The old rule blocked every nine-digit number, so "فاتورة رقم 123456789" was refused (audit 20). */
+  const re = /\d[\d\s\u2010-\u2015.\/-]*\d/g; let m;
+  while((m = re.exec(t0))){
+    const run = m[0];
+    if(/,/.test(run)) continue;                      /* 100,000,000 is a turnover figure, not a number */
+    if(run.replace(/\D/g, "").length !== 9) continue;
+    const before = t0.slice(Math.max(0, m.index - 40), m.index);
+    const after = t0.slice(m.index + run.length, m.index + run.length + 20);
+    if(MONEY_WORDS.test(before)) continue;
+    if(/(جنيه|ألف|الف|مليون)/i.test(after)) continue;
+    if(/(تسجيل|تسجيلي|ضريبي|الضريبيه|الضريبية|بطاقه|بطاقة|ملف|رقم قومي|tax|registration)/i.test(before+after)) return "tax";
+  }
+  return null;
+}
+function privacyCard(kind){
+  const what = kind === "nid" ? t("privNid") : kind === "phone" ? t("privPhone")
+             : kind === "email" ? t("privEmail") : t("privTax");
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill warn">${t("privPill")}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${t("privT")}</h3>
+    <p class="ans" style="margin:0">${what} ${t("privBody")}</p>
+  </div>`;
+}
+const MAX_Q = 600;   /* a question is a question, not a document: a #q= link cannot carry more */
+async function ask(qRaw){
+  const q=String(qRaw==null?"":qRaw).trim(); if(!q) return;
+  if(q.length>MAX_Q){ toast(t("qTooLong")); return; }
+  const hit = idHit(q);
+  if(hit){ push(privacyCard(hit)); return; }
+  pushUser(q);
+  /* "-5000" must never reach a calculator: a minus sign is not a figure */
+  const negAmount = /(^|[^\d])-[\s\u0660-\u0669\u06F0-\u06F9\d]/.test(q);
+  const val = negAmount ? null : parseAmount(q);
+  const qn = norm(q);
+  /* turnover first, then personal income: «دخل المشروع» is a turnover question, «صافي دخل» is a
+     salary-bracket question and used to fall through to a clarification card (audit 08) */
+  const smeWord=/(حجم|مبيعات|ايراد|اعمال|تيرن اوفر|دخل المشروع|turnover|sales|revenue)/.test(qn);
+  const salaryWord=/(راتب|مرتب|معاش|دخل شخصي|صافي دخل|دخل سنوي|دخل|salary|net income|annual income|income)/.test(qn);
+  if(val && val>1000 && smeWord){ statsBump("calc-sme"); push(calcCard("sme", val)); noteTurn(q, LANG==="en"?"SME calculator":"حاسبة المشروعات"); return; }
+  if(val && val>1000 && salaryWord){ statsBump("calc-salary"); push(calcCard("salary", val)); noteTurn(q, LANG==="en"?"salary calculator":"حاسبة المرتبات"); return; }
+  const r=await matchAI(q);
+  if(r.kind==="answer"){ statsBump(r.e.id); push(answerCard(r.e, r.conf, r.hits, q, !!r.ai, r.cover)); noteTurn(q, LANG==="en"?r.e.en.t:r.e.ar.t); }
+  else if(r.kind==="clarify"){ statsBump("clarify"); push(clarifyCard(r.opts)); }
+  else if(r.kind==="empty"){ statsBump("none"); push(declineCard(q, [])); }
+  else { statsBump("none"); push(declineCard(q, r.ranked, r.gap)); noteTurn(q, LANG==="en"?"no sourced answer":"مفيش إجابة موثّقة"); }
+}
+document.getElementById("sendBtn").addEventListener("click", ()=>{
+  const i=document.getElementById("q"); ask(i.value); i.value=""; i.focus();
+});
+document.getElementById("q").addEventListener("keydown", e=>{ if(e.key==="Enter"){ ask(e.target.value); e.target.value=""; } });
+stream.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.q){ ask(dat(b.dataset.q)); return; }
+  if(b.dataset.hand){ addHandoff(dat(b.dataset.hand), dat(b.dataset.why)||""); return; }
+  if(b.dataset.copy){ const txt=String(dat(b.dataset.copy)||""); navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast(t("copied"))); }
+});
+
+/* ================= what is stored on this device ================= */
+function showStorage(){
+  const el=document.getElementById("aiStorage"); if(!el) return;
+  if(!navigator.storage || !navigator.storage.estimate){ el.textContent=""; return; }
+  navigator.storage.estimate().then(function(e){
+    const mb=Math.round((e.usage||0)/1048576);
+    el.textContent=t("aiStorage")+fmtNum(mb)+" MB";
+  }).catch(function(){ el.textContent=""; });
+}
+function allData(){
+  return {format:"muyassir-data", v:1, exported:new Date().toISOString(),
+          handoff:handoff, review:review, stats:statsRead()};
+}
+function downloadText(name, text, type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain;charset=utf-8"}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+/* one export, one restore, one delete: the three stores used to have three separate clear
+   buttons and no way back (audit 04, 17) */
+function exportAllData(){
+  downloadText("muyassir-data.json", JSON.stringify(allData(), null, 2), "application/json");
+  toast(t("dataDone"));
+}
+function restoreAllData(text){
+  let j=null;
+  try{ j=JSON.parse(String(text||"")); }catch(e){ j=null; }
+  if(!j || j.format!=="muyassir-data"){ toast(t("dataBad")); return false; }
+  handoff=Array.isArray(j.handoff)? j.handoff.filter(function(h){ return h && typeof h.q==="string" && !idHit(h.q); }) : [];
+  review=Array.isArray(j.review)? j.review.filter(function(x){ return x && typeof x.q==="string" && !idHit(x.q); }) : [];
+  try{ localStorage.setItem(HKEY, JSON.stringify(handoff)); }catch(e){}
+  try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); }catch(e){}
+  if(j.stats && typeof j.stats==="object"){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(j.stats)); }catch(e){} }
+  renderHandoff(); renderReview(); renderStats();
+  toast(t("dataDone"));
+  return true;
+}
+function clearAllData(){
+  if(typeof confirm==="function" && !confirm(t("dataClearConfirm"))) return;
+  [HKEY, REVIEW_KEY, STATS_KEY, STATS_OLD, AI_KEY, AI_AUTO_KEY].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  handoff=[]; review=[]; turns=[];
+  renderHandoff(); renderReview(); renderStats();
+  toast(t("dataDone"));
+}
+
+/* ================= handoff tab ================= */
+function handoffText(){
+  const head=LANG==="en"?"Questions Muyassir could not answer from a published text:":"أسئلة مُيَسِّر مش لاقي لها إجابة موثّقة:";
+  const whyLab=LANG==="en"?"Why it was handed off: ":"سبب التحويل: ";
+  if(!handoff.length) return head;                 /* an empty list has no first item to describe */
+  const whyOf=h=>(h.why||t("declineBody"));
+  const sameWhy=handoff.every(h=>whyOf(h)===whyOf(handoff[0]));
+  const parts=[]; let used=encodeURIComponent(head).length;
+  for(let i=0;i<handoff.length && parts.length<8;i++){
+    const h=handoff[i];
+    const ctxLine = (h.ctx&&h.ctx.length) ? "\n" + (LANG==="en"?"Context before it: ":"السياق اللي قبله: ") + h.ctx.map(c=>c.q+" → "+c.a).join(" | ") : "";
+    const d=new Date(h.t);
+    const ts=d.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{dateStyle:"short",timeStyle:"short"});
+    const label=LANG==="en"?("Question "+(i+1)+" — "+ts):("السؤال "+(i+1)+" — "+ts);
+    const block=label+"\n"+h.q+ctxLine+(sameWhy?"":("\n"+whyLab+whyOf(h)));
+    const enc=encodeURIComponent(block).length;
+    /* 6,000 encoded characters were being handed to mailto:, and several mail clients cut the
+       message there; the list stays readable and the rest is named as a count (audit 25) */
+    if(parts.length && used+enc>1800) break;
+    parts.push(block); used+=enc;
+  }
+  const rest=handoff.length-parts.length;
+  const more=rest>0?(LANG==="en"?("+"+rest+" more in the app."):("وفي "+rest+" سؤال كمان في التطبيق.")):"";
+  const tail=[sameWhy?(whyLab+whyOf(handoff[0])):"",more].filter(Boolean).join("\n");
+  return head+"\n\n"+parts.join("\n\n")+(tail?"\n\n"+tail:"");
+}
+function renderHandoff(){
+  const n=handoff.length;
+  document.getElementById("hoCount").textContent=n;
+  document.getElementById("k3v").textContent=n;
+  const box=document.getElementById("hoList");
+  const row=document.getElementById("hoSendRow");
+  const mail=document.getElementById("hoMail");
+  const wa=document.getElementById("hoWa");
+  const note=document.getElementById("hoSendNote");
+  if(!n){
+    box.innerHTML=`<div class="empty">${t("hoEmpty")}</div>`;
+    if(row) row.hidden=true;
+    if(note) note.textContent="";
+    return;
+  }
+  box.innerHTML=handoff.map(h=>{
+    const d=new Date(h.t);
+    const ts=d.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{dateStyle:"short",timeStyle:"short"});
+    return `<div class="ho"><span class="t">${esc(ts)}</span><span>${esc(h.q)}${h.why?`<span class="why">${esc(h.why)}</span>`:""}</span></div>`;
+  }).join("");
+  if(row){
+    row.hidden=false;
+    const txt=handoffText();
+    mail.href="mailto:?subject="+encodeURIComponent(t("hoSubject"))+"&body="+encodeURIComponent(txt);
+    wa.href="https://wa.me/?text="+encodeURIComponent(txt);
+    note.textContent=t("hoSendNote");
+  }
+}
+document.getElementById("hoCopy").onclick=()=>{
+  const txt=handoff.map(h=>new Date(h.t).toISOString()+"\t"+h.q).join("\n");
+  navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast(t("copied")));
+};
+document.getElementById("hoDl").onclick=()=>{
+  const txt=handoff.map(h=>new Date(h.t).toISOString()+"\t"+h.q).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  a.download="muyassir-handoff.txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
+document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
+document.getElementById("dataExport").onclick=exportAllData;
+document.getElementById("dataClear").onclick=clearAllData;
+document.getElementById("dataFile").addEventListener("change", function(e){
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(){ restoreAllData(rd.result); e.target.value=""; };
+  rd.readAsText(f);
+});
+
+/* ================= reading a question out of an image (optional, on device) ================= */
+const OCR = { st:"off", err:"", prog:0, loaded:0, need:15413400, lastMb:-1, worker:null, consent:false, pending:null, digits:false };
+const OCR_FILES = [
+  {url:"./ocr/tesseract.min.js", bytes:66695},
+  {url:"./ocr/worker.min.js", bytes:123724},
+  {url:"./ocr/tesseract-core-simd-lstm.wasm.js", bytes:3938657},
+  {url:"./ocr/ara.traineddata.gz", bytes:11452795}
+];
+function ocrPct(){ return OCR.need ? Math.min(99, Math.round(OCR.loaded / OCR.need * 100)) : 0; }
+function ocrRender(){
+  const sub=document.getElementById("ocrSub"), btn=document.getElementById("ocrBtn");
+  const box=document.getElementById("ocrBox"), prog=document.getElementById("ocrProg"), fill=document.getElementById("ocrProgBar");
+  if(!sub || !btn) return;
+  btn.textContent = OCR.st==="consent" ? t("ocrConsentBtn") : t("ocrBtn");
+  if(OCR.st==="loading"){ sub.textContent=t("ocrLoading")+" — "+ocrPct()+"%"; if(prog){prog.hidden=false; if(fill) fill.style.width=ocrPct()+"%";} }
+  else if(OCR.st==="reading"){ sub.textContent=t("ocrReading"); if(prog){prog.hidden=false; if(fill) fill.style.width=Math.max(5,Math.round(OCR.prog*100))+"%";} }
+  else if(OCR.st==="consent"){ sub.textContent=t("ocrMetered"); if(prog) prog.hidden=true; }
+  else if(OCR.st==="error"){ sub.textContent=OCR.err||t("ocrErr"); if(prog) prog.hidden=true; }
+  else { sub.textContent=t("ocrHint"); if(prog) prog.hidden=true; }
+  if(box) box.hidden = !(OCR.st==="reading" || OCR.st==="done" || OCR.st==="error");
+}
+async function ocrAssets(){
+  for(const f of OCR_FILES){
+    const r=await fetch(f.url,{cache:"force-cache"});
+    if(!r.ok) throw new Error("ocr asset "+r.status);
+    if(!r.body){ OCR.loaded+=f.bytes; continue; }
+    const rd=r.body.getReader();
+    for(;;){
+      const g=await rd.read(); if(g.done) break;
+      OCR.loaded+=g.value.byteLength;
+      const mb=(OCR.loaded/1048576)|0;
+      if(mb!==OCR.lastMb){ OCR.lastMb=mb; ocrRender(); }
+    }
+  }
+}
+function ocrScript(){
+  return new Promise((res,rej)=>{
+    if(window.Tesseract) return res();
+    const el=document.createElement("script");
+    el.src="./ocr/tesseract.min.js";
+    el.onload=()=>res();
+    el.onerror=()=>rej(new Error("ocr script"));
+    document.head.appendChild(el);
+  });
+}
+async function ocrWorker(){
+  if(OCR.worker) return OCR.worker;
+  await ocrScript();
+  const w=await window.Tesseract.createWorker("ara", 1, {
+    workerPath:"./ocr/worker.min.js",
+    corePath:"./ocr/tesseract-core-simd-lstm.wasm.js",
+    langPath:"./ocr",
+    gzip:true,
+    logger:(m)=>{ if(m && m.status==="recognizing text" && typeof m.progress==="number"){ OCR.prog=m.progress; ocrRender(); } }
+  });
+  OCR.worker=w; return w;
+}
+async function ocrStart(file){
+  if(!file) return;
+  OCR.err="";
+  try{
+    if(!OCR.worker){
+      const c=aiConn();
+      const quiet = (c.type==="wifi" || c.type==="ethernet") && !c.metered;
+      if(!quiet && !OCR.consent){ OCR.st="consent"; OCR.pending=file; ocrRender(); return; }
+      OCR.st="loading"; OCR.loaded=0; OCR.lastMb=-1; ocrRender();
+      await ocrAssets();
+    }
+    OCR.st="reading"; OCR.prog=0; ocrRender();
+    const w=await ocrWorker();
+    const r=await w.recognize(file);
+    const rawTxt=String((r && r.data && r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    /* the reader mixes scripts inside one number ("8٠0"): ASCII everywhere, so the confirmed text
+       parses exactly like a typed question */
+    const txt=toAsciiDigits(rawTxt);
+    OCR.st="done"; OCR.prog=1; ocrRender();
+    const box=document.getElementById("ocrText"), note=document.getElementById("ocrNote");
+    if(box) box.value=txt;
+    /* digits are where the reader fails, so the numbers it produced are shown back and the
+       question cannot be sent until they are checked (audit 09) */
+    const nums = (txt.match(/\d[\d.,]*/g)||[]).filter(function(x){ return x.replace(/\D/g,"").length>=2; }).slice(0,8);
+    const hasArDigits = AR_DIGITS.test(rawTxt);
+    const hasNums = nums.length>0;
+    OCR.digits = !!hasNums;
+    if(note) note.textContent = txt ? (hasNums ? t("ocrDigits") : t("ocrExp")) : t("ocrNoText");
+    /* a hard stop: with Arabic digits in the text the question cannot be sent until the numbers are confirmed */
+    const row=document.getElementById("ocrConfirmRow"), cb=document.getElementById("ocrConfirm"), lab=document.getElementById("ocrConfirmLabel");
+    if(row && cb && lab){
+      row.hidden = !hasNums;
+      cb.checked = false;
+      lab.textContent = hasNums ? (t("ocrConfirm")+" — "+t("ocrNumbers")+": "+nums.join(" · ")) : t("ocrConfirm");
+    }
+    ocrUseState();
+    if(!txt) OCR.st="error", OCR.err=t("ocrNoText"), ocrRender();
+  }catch(e){
+    OCR.st="error"; OCR.err=t("ocrErr"); OCR.prog=0; ocrRender();
+  }
+}
+function ocrUseState(){
+  const use=document.getElementById("ocrUse"), cb=document.getElementById("ocrConfirm");
+  if(!use) return;
+  use.disabled = !!(OCR.digits && cb && !cb.checked);
+}
+(function(){
+  const btn=document.getElementById("ocrBtn"), inp=document.getElementById("ocrFile");
+  const cb0=document.getElementById("ocrConfirm");
+  if(cb0) cb0.addEventListener("change", ocrUseState);
+  if(!btn || !inp) return;
+  btn.onclick=()=>{
+    if(OCR.st==="consent"){ OCR.consent=true; const f=OCR.pending; OCR.st="off"; if(f) ocrStart(f); return; }
+    inp.click();
+  };
+  inp.addEventListener("change", e=>{
+    const f=e.target.files && e.target.files[0]; e.target.value="";
+    if(f) ocrStart(f);
+  });
+  document.getElementById("ocrUse").onclick=()=>{
+    const v=(document.getElementById("ocrText").value||"").trim();
+    if(!v) return;
+    if(OCR.digits && !document.getElementById("ocrConfirm").checked){ ocrUseState(); toast(t("ocrDigits")); return; }
+    document.getElementById("ocrBox").hidden=true;
+    OCR.st="off"; OCR.digits=false; ocrUseState(); ocrRender();
+    const q=document.getElementById("q"); q.value="";
+    ask(v);
+  };
+  document.getElementById("ocrCancel").onclick=()=>{
+    document.getElementById("ocrBox").hidden=true;
+    document.getElementById("ocrText").value="";
+    document.getElementById("ocrNote").textContent="";
+    if(OCR.worker && OCR.st==="reading"){ try{ OCR.worker.terminate(); }catch(e){} OCR.worker=null; }
+    OCR.st="off"; OCR.err=""; OCR.pending=null; OCR.digits=false; ocrUseState(); ocrRender();
+  };
+})();
+
+/* ================= local review workspace ================= */
+const REVIEW_KEY="muyassir.review.v1";
+let review=[];   /* {q, why, ctx, status, note} - this device only */
+const REV_ST=[{k:"open"},{k:"answered"},{k:"nosource"}];
+const revStLabel=k=>t(k==="answered"?"revStAnswered":k==="nosource"?"revStNoSource":"revStOpen");
+function revLoad(){
+  try{ const raw=localStorage.getItem(REVIEW_KEY); if(!raw) return;
+    const j=JSON.parse(raw); if(Array.isArray(j)) review=j.filter(x=>x&&typeof x.q==="string");
+  }catch(e){ review=[]; }
+}
+function revSave(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); }catch(e){} }
+function revParse(text){
+  const raw=String(text||"").replace(/\r/g,"");
+  if(!raw.trim()) return [];
+  const mapItems = items => items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||"")})).filter(x=>x.q);
+  const asJson = txt => { try{ const j=JSON.parse(txt); if(j && Array.isArray(j.items)) return mapItems(j.items); }catch(e){} return null; };
+  /* our own export first: the marker block carries the review exactly as it was saved */
+  const mi=raw.indexOf(REV_MARK);
+  if(mi>=0){ const got=asJson(raw.slice(mi+REV_MARK.length).trim()); if(got && got.length) return got; }
+  const whole=asJson(raw.trim());
+  if(whole && whole.length) return whole;
+  const out=[];
+  const tabLines=raw.split("\n").filter(l=>l.includes("\t"));
+  if(tabLines.length && tabLines.every(l=>/^\d{4}-\d\d-\d\dT/.test(l.split("\t")[0]))){
+    tabLines.forEach(l=>{ const p=l.split("\t"); const q=p.slice(1).join("\t").trim(); if(q) out.push({q:q,why:"",ctx:[],status:"open",note:""}); });
+    return out;
+  }
+  const labelRe=/^(السؤال|Question)\s*\d+\s*[—–-]/;
+  const ctxRe=/^(السياق اللي قبله|Context before it):\s*/;
+  const whyRe=/^(سبب التحويل|Why it was handed off):\s*/;
+  raw.split(/\n\s*\n/).forEach(b=>{
+    const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!lines.length || !labelRe.test(lines[0])) return;
+    const it={q:"",why:"",ctx:[],status:"open",note:""};
+    lines.slice(1).forEach(ln=>{
+      if(ctxRe.test(ln)) it.ctx=ln.replace(ctxRe,"").split("|").map(s=>s.trim()).filter(Boolean);
+      else if(whyRe.test(ln)) it.why=ln.replace(whyRe,"");
+      else if(!it.q) it.q=ln;
+      else if(!it.why) it.why=ln;
+    });
+    if(it.q) out.push(it);
+  });
+  return out;
+}
+function renderReview(){
+  document.getElementById("revCount").textContent=review.length;
+  const box=document.getElementById("revList");
+  if(!review.length){ box.innerHTML='<div class="empty">'+esc(t("revEmpty"))+'</div>'; return; }
+  box.innerHTML=review.map((it,i)=>{
+    const opts=REV_ST.map(s=>'<option value="'+s.k+'"'+(it.status===s.k?' selected':'')+'>'+esc(revStLabel(s.k))+'</option>').join("");
+    return '<div class="ho" style="display:block">'
+      +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">'
+      +'<span class="t">'+(i+1)+'</span>'
+      +'<span style="display:flex;gap:6px;align-items:center"><span class="hint">'+esc(t("revStatus"))+'</span><select data-ri="'+i+'" class="revst">'+opts+'</select></span></div>'
+      +'<div style="margin:6px 0" dir="auto">'+esc(it.q)+'</div>'
+      +(it.why?'<div class="why">'+esc(it.why)+'</div>':"")
+      +((it.ctx&&it.ctx.length)?'<div class="hint">'+esc(it.ctx.join(" | "))+'</div>':"")
+      +'<textarea data-ri="'+i+'" class="revnote" rows="2" placeholder="'+esc(t("revNotePh"))+'" style="width:100%;margin-top:6px">'+esc(it.note||"")+'</textarea>'
+      +'</div>';
+  }).join("");
+}
+const REV_MARK="--- muyassir-review ---";
+function revReviewText(){
+  const head=(LANG==="en"?"Muyassir export - local review":"مراجعة محلية لتصدير مُيَسِّر");
+  const d=new Date();
+  const lines=review.map((it,i)=>(i+1)+") "+it.q+"\n   "+t("revStatus")+": "+revStLabel(it.status||"open")+(it.note?("\n   "+t("revNoteLabel")+": "+it.note):""));
+  /* the readable part is for the person; the block under the marker is what the app reads back,
+     so its own export reopens with the same questions, statuses and notes */
+  const items=review.map(it=>({q:String(it.q||""),why:String(it.why||""),ctx:Array.isArray(it.ctx)?it.ctx.map(String):[],status:(it.status==="answered"||it.status==="nosource")?it.status:"open",note:String(it.note||"")}));
+  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n")+"\n\n"+REV_MARK+"\n"+JSON.stringify({format:"muyassir-review",v:1,items:items});
+}
+document.getElementById("revFile").addEventListener("change", e=>{
+  const f=e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const items=revParse(rd.result);
+    if(!items.length){ toast(t("revBadFile")); e.target.value=""; return; }
+    const bad=items.filter(x=>idHit(x.q));
+    if(bad.length){ toast(t("revBlocked")); e.target.value=""; return; }
+    review=items; revSave(); renderReview(); toast(t("revImported")+items.length);
+    e.target.value="";
+  };
+  rd.readAsText(f);
+});
+document.getElementById("revList").addEventListener("input", e=>{
+  const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
+  if(el.classList.contains("revnote")) review[i].note=el.value;
+  else if(el.classList.contains("revst")) review[i].status=el.value;
+  revSave();
+});
+document.getElementById("revList").addEventListener("change", e=>{
+  const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
+  if(el.classList.contains("revst")){ review[i].status=el.value; revSave(); }
+});
+document.getElementById("revDl").onclick=()=>{
+  if(!review.length){ toast(t("revEmpty")); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([revReviewText()],{type:"text/plain;charset=utf-8"}));
+  a.download="muyassir-review.txt"; a.click(); URL.revokeObjectURL(a.href); toast(t("revSaved"));
+};
+document.getElementById("revClear").onclick=()=>{ review=[]; try{localStorage.removeItem(REVIEW_KEY);}catch(e){} renderReview(); toast(t("revCleared")); };
+
+/* ================= sources tab ================= */
+const EXTRA=[{t:"الخط الساخن وبيانات الاتصال بمصلحة الضرائب", basis:"صفحة «اتصل بنا» — مركز الاتصالات المتكامل", from:"ساري", status:"live", url:"https://eta.gov.eg/ar/content/atsl-bna", label:"مصلحة الضرائب المصرية — اتصل بنا"}];
+function renderSources(){
+  const rows=KB.map(e=>`<tr>
+      <td><b>${esc(LANG==="en"?e.en.t:e.ar.t)}</b></td>
+      <td>${esc(e.src.law)}<br><span class="hint">${esc(e.src.art)}</span><br><span class="hint">${esc(t("checked"))}: ${esc(fmtDate(e.src.verified||VERIFIED))}</span></td>
+      <td>${esc(e.src.from)}</td>
+      <td>${e.src.status==="ended"?`<span class="tag dead">${t("ended")}</span>`:`<span class="tag live">${t("live")}</span>`}</td>
+      <td><a href="${e.src.url}" target="_blank" rel="noopener">${esc(e.src.urlLabel||"رابط")}</a></td></tr>`).join("");
+  const ex=EXTRA.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.basis)}</td><td>${esc(x.from)}</td><td><span class="tag live">${t("live")}</span></td><td><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></td></tr>`).join("");
+  document.querySelector("#srcTable tbody").innerHTML=rows+ex;
+  if(REJECTED.length){
+    const rej = REJECTED.map(x=>`<tr><td dir="auto">${esc(x.id)}</td><td colspan="4"><span class="tag dead">${LANG==="en"?"rejected: ":"مرفوض: "}</span>${esc(x.why)}</td></tr>`).join("");
+    document.querySelector("#srcTable tbody").insertAdjacentHTML("beforeend", rej);
+  }
+  const laws = new Set(KB.map(lawIdOf)).size;
+  document.getElementById("srcFoot").textContent = LANG==="en"
+    ? "Coverage: "+fmtNum(KB.length)+" entries resting on "+fmtNum(laws)+" different laws. Each row carries the date that entry was checked against the published text; entries built on a consolidated version say which version (see the note on the card). Table-schedule goods, penalties, late-payment compensation, transfer pricing, double-tax treaties, customs, social insurance and estates are outside this base and are handed off."
+    : "حد التغطية: "+fmtNum(KB.length)+" مدخل مستندين على "+fmtNum(laws)+" قوانين مختلفة. كل صف معاه تاريخ التحقق من النص المنشور للمدخل ده نفسه، والمدخل اللي بيستند لنسخة مجمعة بيقول النسخة إيه (في ملاحظة البطاقة). أسئلة جدول السلع، والغرامات ومقابل التأخير، والتسعير التحويلي، واتفاقيات منع الازدواج، والجمارك، والتأمينات، والتركات خارج القاعدة وبتتحول لموظف.";
+}
+
+/* ================= calculators ================= */
+function renderCalcs(){
+  const en=LANG==="en";
+  /* a language switch rebuilds this markup, so the numbers already typed (and the chosen VAT
+     rate) are carried over instead of snapping back to the defaults */
+  const keep={};
+  ["c1","c2","c3","c3r"].forEach(function(id){ const el=document.getElementById(id); if(el) keep[id]=el.value; });
+  const v1=keep.c1!==undefined?keep.c1:"240000";
+  const v2=keep.c2!==undefined?keep.c2:"800000";
+  const v3=keep.c3!==undefined?keep.c3:"10000";
+  const v3r=keep.c3r!==undefined?keep.c3r:"0.14";
+  document.getElementById("calcs").innerHTML=`
+  <div class="calc">
+    <h3>${en?"Salary tax":"ضريبة المرتبات"}</h3>
+    <p class="sub">${en?"Annual net income, Art. 8 brackets":"صافي الدخل السنوي، شرائح المادة 8"}</p>
+    <div class="field"><label for="c1">${en?"Annual net income (EGP)":"صافي الدخل السنوي (جنيه)"}</label><input id="c1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="c1h" value="${esc(v1)}"><span class="hint" id="c1h" hidden>${en?"Annual net income in Egyptian pounds":"صافي الدخل السنوي بالجنيه"}</span></div>
+    <div class="out" id="o1"></div>
+    <p class="basis">${en?"Personal exemption EGP 20,000 (Art. 13(1)) then Art. 8 bands. Excludes other reliefs and the phase-out above EGP 600,000.":"إعفاء شخصي 20,000 جنيه (م 13 بند 1) ثم شرائح المادة 8. مش داخل فيها إعفاءات تانية ولا التضييق فوق 600 ألف."}</p>
+  </div>
+  <div class="calc">
+    <h3>${en?"Simplified SME tax":"الضريبة المبسطة للمشروعات"}</h3>
+    <p class="sub">${en?"Turnover up to EGP 20m, Art. 10 of Law 6/2025":"حجم أعمال لحد 20 مليون، م 10 من القانون 6/2025"}</p>
+    <div class="field"><label for="c2">${en?"Annual turnover (EGP)":"حجم الأعمال السنوي (جنيه)"}</label><input id="c2" type="text" inputmode="decimal" autocomplete="off" value="${esc(v2)}"></div>
+    <div class="out" id="o2"></div>
+    <p class="basis">${en?"Assumes opt-in and eligibility under Arts. 3 and 4. No withholding or advance payments under Art. 11.":"بافتراض طلب الاستفادة واستيفاء شروط المادتين 3 و4. مفيش خصم ولا دفعات مقدمة (م 11)."}</p>
+  </div>
+  <div class="calc">
+    <h3>${en?"VAT":"ضريبة القيمة المضافة"}</h3>
+    <p class="sub">${en?"Art. 3 rates":"نِسب المادة 3"}</p>
+    <div class="field"><label for="c3">${en?"Amount (EGP)":"المبلغ (جنيه)"}</label><input id="c3" type="text" inputmode="decimal" autocomplete="off" value="${esc(v3)}"></div>
+    <div class="field"><label for="c3r">${en?"Rate":"النسبة"}</label>
+      <select id="c3r"><option value="0.14"${v3r==="0.14"?" selected":""}>${en?"14% general":"14% السعر العام"}</option><option value="0.05"${v3r==="0.05"?" selected":""}>${en?"5% machinery / equipment":"5% آلات ومعدات إنتاج"}</option><option value="0"${v3r==="0"?" selected":""}>${en?"0% exports":"0% تصدير"}</option></select></div>
+    <div class="out" id="o3"></div>
+    <p class="basis">${en?"Excludes the annexed schedule's special rates and exempt goods.":"مش داخل فيها أسعار الجدول المرافق ولا السلع المعفاة."}</p>
+  </div>`;
+  const c1=document.getElementById("c1"), c2=document.getElementById("c2"), c3=document.getElementById("c3"), c3r=document.getElementById("c3r");
+  /* typed or pasted Arabic-Indic digits are read the same as ASCII ones, and a negative amount
+     is clamped to zero instead of being computed */
+  const readNum = el => {
+    const v = Number(toAsciiDigits(el.value).replace(/[,\s]/g,""));
+    if(!isFinite(v) || v<0){ el.value="0"; return 0; }
+    return v;
+  };
+  function up1(){ const v=readNum(c1), r=salaryTax(v);
+    document.getElementById("o1").innerHTML = r.over600k
+      ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("salOverShort")}</div>`
+      : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"taxable base ":"الوعاء "}${fmt(r.base)}</div>`; }
+  function up2(){ const v=readNum(c2), r=smeTax(v);
+    document.getElementById("o2").innerHTML = r.overrun
+      ? `<div class="big" style="color:var(--danger)">—</div><div class="small">${t("smeOverShort")}</div>`
+      : `<div class="big">${fmt(r.tax)} ${en?"EGP":"جنيه"}</div><div class="small">${(r.rate*100)}% ${en?"of turnover":"من حجم الأعمال"}</div>`; }
+  function up3(){ const v=readNum(c3), r=Number(c3r.value);
+    document.getElementById("o3").innerHTML=`<div class="big">${fmt(v*r)} ${en?"EGP":"جنيه"}</div><div class="small">${en?"total ":"الإجمالي "}${fmt(v+v*r)}</div>`; }
+  c1.oninput=up1; c2.oninput=up2; c3.oninput=up3; c3r.onchange=up3; up1(); up2(); up3();
+}
+
+/* ================= shell ================= */
+function renderIntro(){
+  const html=`<div class="msg bot intro">
+    <div class="msghead"><span class="pill verified">مُيَسِّر · نسخة تجريبية</span><span class="pill">${KB.length} ${LANG==="en"?"entries":"مدخل"}</span><span class="pill">${VERIFIED}</span></div>
+    <div class="ans" dir="auto">${bodyHTML(t("intro"))}</div>
+    <div class="chips">
+      <button class="chip" data-q="${esc(t("ex1"))}">${esc(t("ex1"))}</button>
+      <button class="chip" data-q="${esc(t("ex2"))}">${esc(t("ex2"))}</button>
+      <button class="chip" data-q="${esc(t("ex3"))}">${esc(t("ex3"))}</button>
+      <button class="chip" data-q="${esc(t("ex4"))}">${esc(t("ex4"))}</button>
+      <button class="chip" data-q="${esc(t("ex5"))}">${esc(t("ex5"))}</button>
+      <button class="chip" data-q="${esc(t("ex6"))}">${esc(t("ex6"))}</button>
+    </div>
+  </div>`;
+  /* switching language translates the shell; it must never throw the conversation away */
+  const first=stream.firstElementChild;
+  if(first && first.classList.contains("intro")){ first.outerHTML=html; return; }
+  if(stream.children.length) return;
+  stream.innerHTML=html;
+}
+function renderSide(){
+  document.getElementById("chips").innerHTML=[t("ex1"),t("ex2"),t("ex3"),t("ex4"),t("ex5"),t("ex6")]
+    .map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("");
+  document.getElementById("gapChips").innerHTML=[t("gap1"),t("gap2"),t("gap3"),t("gap4")]
+    .map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("");
+}
+function applyLang(){
+  document.documentElement.lang=LANG; document.documentElement.dir=LANG==="en"?"ltr":"rtl";
+  document.body.dir=LANG==="en"?"ltr":"rtl";
+  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
+  set("brandTitle",t("brand")); set("brandSub",t("sub")); set("bVerified",t("bVerified")); set("bAsOf",t("bAsOf"));
+  set("tabChat",t("tabChat")); set("tabCalc",t("tabCalc")); set("tabSrc",t("tabSrc")); set("tabHand",t("tabHand"));
+  set("sideScope",t("sideScope")); set("k1",t("k1")); set("k2",t("k2")); set("k3",t("k3")); set("sideNote",t("sideNote"));
+  set("sideTry",t("sideTry")); set("sideGap",t("sideGap")); set("gapNote",t("gapNote"));
+  set("statsTitle",t("statsTitle")); set("statsClear",t("statsClear"));
+  set("hoTitle",t("hoTitle")); set("hoIntro",t("hoIntro")); set("hoCopy",t("hoCopy")); set("hoDl",t("hoDl")); set("hoClear",t("hoClear"));
+  set("hoMail",t("hoMail")); set("hoWa",t("hoWa"));
+  set("tabRev",t("tabRev")); set("revTitle",t("revTitle")); set("revIntro",t("revIntro"));
+  set("revPickLabel",t("revPickLabel")); set("revDl",t("revDl")); set("revClear",t("revClear")); set("revPriv",t("revPriv"));
+  set("ocrUse",t("ocrUse")); set("ocrCancel",t("ocrCancel")); ocrRender();
+  set("srcTitle",t("srcTitle")); set("srcIntro",t("srcIntro"));
+  set("th1",t("th1")); set("th2",t("th2")); set("th3",t("th3")); set("th4",t("th4")); set("th5",t("th5"));
+  set("calcNoteTitle",t("calcNoteTitle")); set("calcNote",t("calcNote")); set("calcSideTitle",t("calcSideTitle")); set("calcSide",t("calcSide"));
+  set("foot1",t("foot1")); set("foot2",t("foot2"));
+  document.getElementById("q").placeholder=t("ph"); document.getElementById("sendBtn").textContent=t("send");
+  set("privNote", t("privNote"));
+  document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
+  document.getElementById("k1v").textContent=fmtNum(KB.length);
+  document.getElementById("k2v").textContent=fmtNum(new Set(KB.map(lawIdOf)).size);
+  set("bVerified", fmtNum(KB.length)+" "+t("bVerifiedUnit"));
+  set("bAsOf", t("bAsOfLabel")+": "+fmtDate(VERIFIED));
+  set("verLabel", t("versionLabel")+" "+APP_VERSION);
+  set("footAffil", t("footAffil"));
+  set("legalLink", t("legalLink"));
+  set("legalLink2", t("legalLink"));
+  set("dataTitle", t("dataTitle")); set("dataNote", t("dataNote"));
+  set("dataExport", t("dataExport")); set("dataRestoreLabel", t("dataRestore")); set("dataClear", t("dataClear"));
+  showStorage();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); aiRender(); ocrRender();
+}
+document.getElementById("langBtn").onclick=()=>{
+  LANG = LANG==="en"?"ar":"en";
+  history.replaceState(null,"","#lang="+LANG);
+  applyLang();
+};
+const TABS=["chat","calc","src","hand","rev"];
+function selectTab(name){
+  TABS.forEach(function(v){
+    const panel=document.getElementById("view-"+v); if(panel) panel.hidden = (v!==name);
+    const btn=document.querySelector('nav.tabs button[data-tab="'+v+'"]');
+    if(btn){ btn.setAttribute("aria-selected", v===name?"true":"false"); btn.tabIndex = v===name?0:-1; }
+  });
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b, i){
+  b.onclick=function(){ selectTab(b.dataset.tab); };
+  /* arrow keys move between tabs, Home/End jump to the ends: the strip was a row of buttons with
+     no keyboard model and no aria-controls (audit 13) */
+  b.addEventListener("keydown", function(e){
+    const k=e.key; let to=-1;
+    if(k==="ArrowLeft"||k==="ArrowUp") to=(i+TABS.length-1)%TABS.length;
+    else if(k==="ArrowRight"||k==="ArrowDown") to=(i+1)%TABS.length;
+    else if(k==="Home") to=0;
+    else if(k==="End") to=TABS.length-1;
+    if(to<0) return;
+    e.preventDefault();
+    const next=document.querySelectorAll("nav.tabs button")[to];
+    if(next){ next.focus(); selectTab(next.dataset.tab); }
+  });
+});
+document.querySelector(".side").addEventListener("click", e=>{ const b=e.target.closest("button[data-q]"); if(b) ask(b.dataset.q); });
+
+/* boot */
+loadEntries().then(function(){
+purgeStoredIds();
+revLoad();
+applyLang();
+aiBoot();
+const tab0=(location.hash.match(/tab=(chat|calc|src|hand|rev)/)||[])[1];
+if(tab0){ const b=document.querySelector('nav.tabs button[data-tab="'+tab0+'"]'); if(b) b.click(); }
+/* A question may arrive in the address (#q=...). It is checked before it is used: decoded,
+   stripped of control characters, refused if it still carries markup, and capped in length, so a
+   prepared link can only ever ask a question (audit 03). */
+const q0=(location.hash.match(/q=([^&]+)/)||[])[1];
+if(q0){
+  let text="";
+  try{ text=decodeURIComponent(q0.replace(/\+/g," ")); }catch(e){ text=""; }
+  text=String(text).replace(/[\u0000-\u001F\u007F]/g," ").trim();
+  if(!text || /[<>"'`]/.test(text) || text.length>MAX_Q){ toast(t("badLink")); }
+  else setTimeout(()=>ask(text), 60);
+  try{ history.replaceState(null,"",location.pathname+location.search+"#"+((location.hash.match(/lang=(en|ar)/)||[])[0]||"")); }catch(e){}
+}
+});
+
+/* ================= service worker registration ================= */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+  /* when a newer build takes over, load it in this same open instead of leaving the old page up */
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) { hadController = true; return; }
+    try { if (sessionStorage.getItem('muyassir.reloaded') === '1') return; sessionStorage.setItem('muyassir.reloaded', '1'); } catch (e) {}
+    location.reload();
+  });
+}
+
+/* ================= test hook =================
+   The automated tests run these exact functions inside a DOM, so what is checked is the shipped
+   code and not a copy of it. Nothing here is used by the interface. */
+window.__muyassir = {
+  get KB(){ return KB; },
+  get T(){ return T; },
+  get t(){ return t; },
+  match: match, matchAI: matchAI, parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
+  answerCard: answerCard, ask: ask, salaryTax: salaryTax, smeTax: smeTax, validEntry: validEntry,
+  lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData
+};
