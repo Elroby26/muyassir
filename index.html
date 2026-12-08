@@ -942,15 +942,23 @@ async function matchAI(q){
   try{ r = await aiRank(q); }catch(e){ return base; }
   if(!r) return base;
   if(base.kind === "decline" && base.gap) return base;            /* curated out-of-coverage stays absolute */
-  if(r.probe > r.s1 + 0.04) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
+  /* the question sits nearer the out-of-coverage probes than any entry: decline, whatever the
+     keyword matcher made of it */
+  if(r.probe > r.s1 + 0.05) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
+  /* The model may only help where the keyword matcher did not already answer. A confident keyword
+     answer is never downgraded to a question, and never swapped for another entry: the model must
+     not be worse than the matcher it sits on top of. */
+  if(base.kind === "answer") return base;
   const margin = r.s1 - (r.s2 || 0);
-  if(r.s1 >= 0.86 && margin >= 0.03){
+  /* an answer the keyword matcher could not reach needs a high score of its own, plus a real gap
+     over the runner-up (or a score high enough to stand on its own) */
+  if(r.s1 >= 0.88 && (margin >= 0.012 || r.s1 >= 0.93)){
     const e = KB.find(function(x){ return x.id === r.id; });
     if(e) return { kind: "answer", e: e, conf: Math.min(0.99, r.s1), hits: [], ranked: base.ranked || [], ai: true, sim: r.s1 };
   }
-  /* the two nearest entries are within noise of each other: ask which one instead of dressing a
-     coin flip as a sourced answer */
-  if(r.s1 >= 0.80 && margin < 0.03 && r.id2){
+  /* Only a real tie is worth a question: the two candidates within 0.006 of each other, the
+     runner-up itself a plausible match, and the top too low to answer on its own. */
+  if(r.s1 >= 0.80 && r.s1 < 0.93 && margin <= 0.006 && r.id2 && (r.s2 || 0) >= 0.85){
     const e1 = KB.find(function(x){ return x.id === r.id; });
     const e2 = KB.find(function(x){ return x.id === r.id2; });
     if(e1 && e2) return { kind: "clarify", opts: [e1, e2], ranked: base.ranked || [] };
@@ -1299,6 +1307,7 @@ stream.addEventListener("click", e=>{
 function handoffText(){
   const head=LANG==="en"?"Questions Muyassir could not answer from a published text:":"أسئلة مُيَسِّر مش لاقي لها إجابة موثّقة:";
   const whyLab=LANG==="en"?"Why it was handed off: ":"سبب التحويل: ";
+  if(!handoff.length) return head;                 /* an empty list has no first item to describe */
   const whyOf=h=>(h.why||t("declineBody"));
   const sameWhy=handoff.every(h=>whyOf(h)===whyOf(handoff[0]));
   const parts=[]; let used=encodeURIComponent(head).length;
