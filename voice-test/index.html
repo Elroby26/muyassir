@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قياس قراءة الصوت</title>
+<style>
+  :root{--ink:#12211f;--ink2:#4b5f5c;--line:#d7e2df;--brand:#0d7a63;--brand-l:#e6f2ef;--warn:#8a4b00;--bad:#a11d1d}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f7f6;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:20px;margin:8px 0 6px}
+  .sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  button{font:inherit;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);margin-bottom:10px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  button.rec{background:#a11d1d;border-color:#a11d1d;color:#fff;font-weight:600}
+  button:disabled{opacity:.5}
+  label.file{display:block;text-align:center;padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--brand);background:var(--brand-l);margin-bottom:10px}
+  .prog{height:10px;background:var(--brand-l);border-radius:999px;overflow:hidden;margin:10px 0}
+  .prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  .status{color:var(--ink2);font-size:14px;margin:6px 0 0;min-height:1.4em}
+  pre{white-space:pre-wrap;word-wrap:break-word;background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font:inherit}
+  .lbl{font-size:13px;color:var(--ink2);margin:10px 0 0}
+  .warn{color:var(--warn);font-size:14px}
+  .bad{color:var(--bad);font-size:14px}
+  .time{font-size:14px;color:var(--ink2)}
+</style>
+<main>
+  <h1>قياس قراءة الصوت</h1>
+  <p class="sub">أداة قياس مؤقتة، مش جزء من التطبيق. بتحمّل موديل whisper-small على جهازك وتحوّل تسجيلك لنص، وبتقول الزمن اللي أخده. مفيش حاجة بتتبعت لأي مكان.</p>
+
+  <p class="warn" id="warn"></p>
+  <div class="card">
+    <button class="primary" id="load">١. نزّل الموديل (<span id="size">…</span>)</button>
+    <div class="prog" id="prog" hidden><i id="bar"></i></div>
+    <p class="status" id="status">لسه محمّلش حاجة.</p>
+  </div>
+
+  <div class="card" id="after" hidden>
+    <button class="rec" id="rec">٢. سجّل سؤالك</button>
+    <label class="file" for="file">أو اختار ملف صوتي من الجهاز</label>
+    <input id="file" type="file" accept="audio/*" hidden>
+    <p class="status" id="work"></p>
+    <div id="out" hidden>
+      <p class="lbl">النص اللي طلع:</p>
+      <pre id="text"></pre>
+      <p class="time" id="time"></p>
+    </div>
+  </div>
+
+</main>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var PLAIN = q.get("plain") === "1";                       /* local testing only: plain model files, no gzip */
+  var MODEL = q.get("m") === "base" ? "Xenova/whisper-base" : "Xenova/whisper-small";
+  var A = "./assets/";
+  var TOTAL = 59888688 + 104401998 + 6596836 + 2480466 + 282683 + 2232 + 339 + 3837;   /* encoder + decoder parts + the onnx runtime, the bytes the bar counts */
+  var MB = Math.round(TOTAL / 1048576);
+  var PIPE = null, loaded = 0, rec = null, chunks = [], stream = null, t0 = 0;
+
+  var el = function(id){ return document.getElementById(id); };
+  el("size").textContent = MB + " ميجا";
+  if (navigator.deviceMemory && navigator.deviceMemory < 4) {
+    el("warn").textContent = "الجهاز ده بيقول إن ذاكرته " + navigator.deviceMemory + " جيجا. الموديل محتاج حوالي نص جيجا فاضية، وممكن يفشل.";
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    el("rec").hidden = true;
+  }
+
+  function pct(){ return Math.min(99, Math.round(loaded / TOTAL * 100)); }
+  function setProg(p){ el("bar").style.width = p + "%"; }
+
+  /* the model files are stored gzipped; the decoder is split into parts so each stays under GitHub's 100 MB file limit */
+  function gzStream(parts){
+    var pi = 0, reader = null;
+    var src = new ReadableStream({
+      pull: function(controller){
+        return (async function(){
+          for(;;){
+            if (!reader){
+              if (pi >= parts.length){ controller.close(); return; }
+              var r = await fetch(parts[pi++], { cache: "force-cache" });
+              if (!r.ok){ controller.error(new Error("part " + r.status)); return; }
+              reader = r.body.getReader();
+            }
+            var g = await reader.read();
+            if (g.done){ reader = null; continue; }
+            loaded += g.value.byteLength;
+            setProg(pct());
+            el("status").textContent = "بننزّل الموديل… " + pct() + "%";
+            controller.enqueue(g.value);
+            return;
+          }
+        })();
+      }
+    });
+    return new Response(src.pipeThrough(new DecompressionStream("gzip")), { headers: { "content-type": "application/octet-stream" } });
+  }
+  if (!PLAIN){
+    var orig = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (/encoder_model_quantized\.onnx$/.test(url)) return gzStream([A + "enc.onnx.gz"]);
+      if (/decoder_model_merged_quantized\.onnx$/.test(url)) return gzStream([A + "dec.onnx.gz.p1", A + "dec.onnx.gz.p2", A + "dec.onnx.gz.p3"]);
+      return orig(input, init);
+    };
+  }
+
+  el("load").onclick = async function(){
+    el("load").disabled = true;
+    el("prog").hidden = false;
+    el("status").textContent = "بنبدأ…";
+    try{
+      var mod = await import("./transformers.min.js");
+      var env = mod.env;
+      env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = "./models/";
+      env.backends.onnx.wasm.numThreads = 1; env.backends.onnx.wasm.wasmPaths = "./";
+      if (!env.backends.onnx.wasm.wasmBinary){
+        var gz = await fetch("./ort-wasm-simd-threaded.asyncify.wasm.gz");
+        if (!gz.ok) throw new Error("wasm " + gz.status);
+        env.backends.onnx.wasm.wasmBinary = await new Response(gz.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        loaded += 6596836; setProg(pct());
+      }
+      PIPE = await mod.pipeline("automatic-speech-recognition", MODEL, { dtype: "q8" });
+      setProg(100);
+      el("status").textContent = "الموديل جاهز على الجهاز.";
+      el("load").textContent = "الموديل جاهز";
+      el("after").hidden = false;
+    }catch(e){
+      el("status").innerHTML = "";
+      el("status").className = "bad";
+      el("status").textContent = "الموديل ماقدرش يتحمّل على الجهاز ده (" + (e && e.message ? e.message : "خطأ") + "). غالبًا الذاكرة مش كفاية. جرّب على لاب توب، أو اقفل باقي التطبيقات وحدّث الصفحة.";
+      el("load").disabled = false;
+    }
+  };
+
+  async function toAudio(blob){
+    var ab = await blob.arrayBuffer();
+    var ctx = new OfflineAudioContext(1, 16000, 16000);
+    var dec = await ctx.decodeAudioData(ab);
+    return dec.getChannelData(0);
+  }
+  async function run(blob){
+    if (!PIPE){ el("work").textContent = "نزّل الموديل الأول."; return; }
+    el("out").hidden = true;
+    el("work").className = "status";
+    el("work").textContent = "بنحوّل الصوت لنص على الجهاز…";
+    try{
+      var audio = await toAudio(blob);
+      var secs = audio.length / 16000;
+      t0 = Date.now();
+      var out = await PIPE(audio, { language: "ar", task: "transcribe" });
+      var ms = Date.now() - t0;
+      var txt = String((out && out.text) || "").trim();
+      el("text").textContent = txt || "(مفيش نص واضح)";
+      el("time").textContent = "الصوت: " + secs.toFixed(1) + " ثانية · المعالجة: " + (ms/1000).toFixed(1) + " ثانية";
+      el("out").hidden = false;
+      el("work").textContent = "";
+    }catch(e){
+      el("work").className = "bad";
+      el("work").textContent = "حصلت مشكلة في قراءة الملف: " + (e && e.message ? e.message : "خطأ");
+    }
+  }
+
+  el("file").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) run(f);
+  });
+  el("rec").onclick = async function(){
+    if (rec && rec.state === "recording"){
+      rec.stop();
+      if (stream){ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); stream = null; }
+      el("rec").textContent = "٢. سجّل سؤالك";
+      return;
+    }
+    if (!PIPE){ el("work").textContent = "نزّل الموديل الأول."; return; }
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function(){ run(new Blob(chunks, { type: (chunks[0] && chunks[0].type) || "audio/webm" })); };
+      rec.start();
+      el("rec").textContent = "اقفل وسجّل";
+      el("work").textContent = "بنسجّل…";
+    }catch(e){
+      el("work").className = "bad";
+      el("work").textContent = "المايك مش متاح أو الإذن مرفوض: " + (e && e.message ? e.message : "خطأ");
+    }
+  };
+})();
+</script>
+</html>
