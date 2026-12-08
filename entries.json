@@ -1,0 +1,4 @@
+{
+  "_format": "Add a decision here without touching code. Required per entry: id (unique), ar.t, ar.a, en.t, en.a, keys (non-empty), src.law, src.art, src.from, src.status (live|ended), src.url, src.verified (YYYY-MM-DD). An entry missing any of these is rejected and listed in the source log instead of being answered.",
+  "entries": []
+}

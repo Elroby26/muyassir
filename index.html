@@ -308,6 +308,36 @@
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-07";
+/* Decisions can be added without touching this file: entries.json next to the app is fetched at
+   boot and every entry is validated before it is used. Source, article, in-force date and a
+   verification date are required; an entry that fails is listed in the source log, not answered. */
+const REJECTED = [];
+function validEntry(x){
+  const bad = m => { REJECTED.push({id:(x&&x.id)||"(no id)", why:m}); return false; };
+  if(!x || typeof x!=="object") return bad("not an object");
+  if(!x.id || typeof x.id!=="string") return bad("missing id");
+  if(KB.some(e=>e.id===x.id)) return bad("id already used");
+  for(const lang of ["ar","en"]){
+    if(!x[lang] || typeof x[lang]!=="object") return bad("missing "+lang);
+    if(!x[lang].t || !x[lang].a) return bad("missing "+lang+" title or answer");
+  }
+  if(!Array.isArray(x.keys) || !x.keys.length) return bad("missing keywords");
+  const s2 = x.src || {};
+  for(const f of ["law","art","from","url"]) if(!s2[f] || typeof s2[f]!=="string") return bad("missing source "+f);
+  if(["live","ended"].indexOf(s2.status)<0) return bad("source status must be live or ended");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s2.verified||"")) return bad("missing verification date (src.verified)");
+  return true;
+}
+async function loadEntries(){
+  let data = null;
+  try{
+    const r = await fetch("./entries.json", {cache:"no-store"});
+    if(!r.ok) return;
+    data = await r.json();
+  }catch(e){ return; }
+  const list = (data && Array.isArray(data.entries)) ? data.entries : [];
+  for(const x of list){ if(validEntry(x)) KB.push(x); }
+}
 const KB = [
 { id:"salary-brackets",
   ar:{t:"ضريبة المرتبات: الإعفاء الشخصي والشرائح",
@@ -1163,6 +1193,10 @@ function renderSources(){
       <td><a href="${e.src.url}" target="_blank" rel="noopener">${esc(e.src.urlLabel||"رابط")}</a></td></tr>`).join("");
   const ex=EXTRA.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.basis)}</td><td>${esc(x.from)}</td><td><span class="tag live">${t("live")}</span></td><td><a href="${x.url}" target="_blank" rel="noopener">${esc(x.label)}</a></td></tr>`).join("");
   document.querySelector("#srcTable tbody").innerHTML=rows+ex;
+  if(REJECTED.length){
+    const rej = REJECTED.map(x=>`<tr><td dir="auto">${esc(x.id)}</td><td colspan="4"><span class="tag dead">${LANG==="en"?"rejected: ":"مرفوض: "}</span>${esc(x.why)}</td></tr>`).join("");
+    document.querySelector("#srcTable tbody").insertAdjacentHTML("beforeend", rej);
+  }
   document.getElementById("srcFoot").textContent = LANG==="en"
     ? "Coverage limit: "+KB.length+" entries only. Questions about table-schedule goods, penalties, transfer pricing, double-tax treaties, customs and social insurance are outside this base and are handed off. Verification date for every entry: "+VERIFIED+"."
     : "حد التغطية: "+KB.length+" مدخل بس. أسئلة جدول السلع، والغرامات ومقابل التأخير، والتسعير التحويلي، واتفاقيات منع الازدواج، والجمارك، والتأمينات الاجتماعية خارج القاعدة وبتتحول لموظف. تاريخ التحقق لكل مدخل: "+VERIFIED+".";
@@ -1266,12 +1300,14 @@ document.querySelectorAll("nav.tabs button").forEach(b=>{
 document.querySelector(".side").addEventListener("click", e=>{ const b=e.target.closest("button[data-q]"); if(b) ask(b.dataset.q); });
 
 /* boot */
+loadEntries().then(function(){
 applyLang();
 aiBoot();
 const tab0=(location.hash.match(/tab=(chat|calc|src|hand)/)||[])[1];
 if(tab0){ const b=document.querySelector('nav.tabs button[data-tab="'+tab0+'"]'); if(b) b.click(); }
 const q0=(location.hash.match(/q=([^&]+)/)||[])[1];
 if(q0){ setTimeout(()=>ask(decodeURIComponent(q0.replace(/\+/g," "))), 60); }
+});
 </script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
