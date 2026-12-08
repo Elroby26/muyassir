@@ -149,6 +149,14 @@ A real recording settles it. A 6.87-second WhatsApp voice note from a phone in a
 
 The turnover figure did not survive: ٨٠٠ ألف came back as «تنمي». The matcher declined that text, with the simplified-regime entry offered among its suggestions; the same sentence typed correctly matches that entry.
 
+A larger model was tried next, on a real phone. A standalone test page loaded whisper-small (241 MB) in the phone's browser and ran the same kind of question on the device:
+
+| input | wall time | transcript |
+|---|---|---|
+| 9.9 s of speech, on the phone, whisper-small (q8) | 37.9 s | «أنا عندي مشروح صغية حاجم أعماله تمومي تألبيناي بندفع الضرب الزاق» |
+
+The turnover figure is gone again, and the sentence comes back as different words. The larger model failed the same way on a real phone, so voice is closed rather than pending: no local model small enough to run inside a page, on this hardware, keeps the numbers a tax answer depends on. The test page was removed after the measurement.
+
 Cross-origin isolation was measured too, with a service worker that injects the COOP/COEP headers GitHub Pages cannot send. It does make the page cross-origin isolated and makes SharedArrayBuffer available, but it changed nothing here: the runtime ran one thread on a one-core test machine, and the same model already ran in 4-6 seconds without it. It would also replace this app's own service worker, which owns offline mode and the model cache, so it is not used.
 
 ## Caveats
