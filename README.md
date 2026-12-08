@@ -122,6 +122,23 @@ When you change `index.html`, bump the `CACHE` name in `sw.js` (for example `muy
 
 Known gaps, which the app declines on: foreign tax, rental income in detail, capital gains in detail, penalties, customs, transfer pricing, social insurance.
 
+## Reading a question from a picture
+
+A photo or a screenshot of a document can be turned into text on the device: Tesseract, its SIMD core and the Arabic traineddata (15.4 MB in total, gzipped, under `ocr/`) are stored in the repository, so the image is never uploaded and no third party is contacted. The download is offered only on wifi or ethernet; on anything else the app states the size and waits for a press.
+
+Arabic letters read well, Arabic-Indic digits do not: on a clean rendered test line the reader returned "00/" for ٨٠٠ and "٠١" for ١٠. So when the extracted text contains Arabic digits the question cannot be sent until the user ticks a box confirming they checked the numbers, and the box says what went wrong in our own test. Text without Arabic digits needs no extra step.
+
+## Voice: tried, and left out on purpose
+
+Reading a question out loud was the last item on the list. It was built and measured on the device (transformers.js, quantized whisper, Arabic) and then left out:
+
+| model | size | 6 seconds of speech | result |
+|---|---|---|---|
+| whisper-tiny (q8) | 42 MB | 2-4 s | on a real Egyptian Arabic clip: «احنا عالقومية العربية مختلفة لن المخيط الأطلقية إلى الخليس» |
+| whisper-base (q8) | 77 MB | over 110 s, did not finish | - |
+
+GitHub Pages cannot send the COOP/COEP headers the ONNX runtime needs to use more than one thread, so the accurate model cannot be made fast enough on this host, and the fast one is not accurate enough to route a tax question. Typing stays the way in; a picture is the other option.
+
 ## Caveats
 
 - The 2.5% property-disposal entry carries a numbering caveat: the article was published as 43 and corrected by a Gazette supplement on 8 August 2026. The rate and the 60-day payment window are stable.
