@@ -215,6 +215,20 @@
           <button class="btn primary" id="sendBtn" type="button">اسأل</button>
         </div>
         <p class="note" id="privNote" style="margin:6px 2px 0"></p>
+        <div class="acts" style="margin-top:6px">
+          <button class="btn" id="ocrBtn" type="button">من صورة</button>
+          <span class="hint" id="ocrSub"></span>
+        </div>
+        <input id="ocrFile" type="file" accept="image/*" style="display:none">
+        <div id="ocrBox" hidden style="margin-top:8px">
+          <div class="prog" id="ocrProg" hidden><i id="ocrProgBar"></i></div>
+          <textarea id="ocrText" dir="auto" rows="4" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea>
+          <div class="acts" style="margin-top:6px">
+            <button class="btn primary" id="ocrUse" type="button">اسأل بالنص ده</button>
+            <button class="btn ghost" id="ocrCancel" type="button">إلغاء</button>
+          </div>
+          <p class="note" id="ocrNote"></p>
+        </div>
       </div>
     </div>
     <aside class="side card">
@@ -506,6 +520,13 @@ const T = {
     hoMail:"ابعت بالبريد", hoWa:"ابعت على واتساب", hoSubject:"سؤال من مُيَسِّر",
     hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. التطبيق نفسه مش بيبعت حاجة لأي سيرفر؛ الإرسال بيحصل من بريدك أو واتساب لما تضغط أنت.",
     tabRev:"مراجعة محلية", revTitle:"مراجعة محلية للتصدير",
+    ocrBtn:"من صورة", ocrConsentBtn:"نزّل أدوات القراءة (15 ميجا)", ocrCancelBtn:"من صورة",
+    ocrHint:"اقرأ سؤال من صورة أو سكرين شوت — القراءة بتحصل على جهازك، والصورة مش بتتبعت لأي مكان.",
+    ocrMetered:"قراءة الصور محتاجة تنزيل أدوات قرابة 15 ميجا مرة واحدة. اتصالك مش واي فاي، فمش هينزّلها غير لما توافق.",
+    ocrLoading:"بننزّل أدوات القراءة", ocrReading:"بنقرأ الصورة على جهازك",
+    ocrExp:"قراءة الصور تجريبية، وأدق حاجة فيها لسه النص المكتوب. راجع النص اللي طلع قبل ما تسأل.",
+    ocrDigits:"النص ده فيه أرقام عربية، وقراءة الأرقام من الصور مش دقيقة. راجع كل رقم وعدّله قبل ما تسأل.",
+    ocrUse:"اسأل بالنص ده", ocrCancel:"إلغاء", ocrNoText:"مفيش نص واضح في الصورة.", ocrErr:"حصلت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
     revIntro:"افتح ملف التصدير اللي نزّلته من التطبيق ومرّ عليه هنا: لكل سؤال تسجّل حالته وملاحظتك. كله على الجهاز — مفيش سيرفر ومفيش طابور موظفين، والمراجعة بتتنزّل كملف لما تخلص.",
     revPickLabel:"افتح ملف تصدير", revDl:"نزّل المراجعة", revClear:"امسح المراجعة",
     revPriv:"الملف بيتقرأ ويتحفظ في المتصفح على جهازك بس. التطبيق مش بيبعت حاجة لأي سيرفر، ولو الملف فيه رقم قومي أو رقم تسجيل ضريبي بيترفض ومش بيتحفظ.",
@@ -561,6 +582,13 @@ const T = {
     hoMail:"Send by email", hoWa:"Send on WhatsApp", hoSubject:"A question from Muyassir",
     hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. The app itself sends nothing to any server; the message goes out from your own mail app or WhatsApp when you press send.",
     tabRev:"Local review", revTitle:"Local review of an export",
+    ocrBtn:"From an image", ocrConsentBtn:"Download the reading tools (15 MB)", ocrCancelBtn:"From an image",
+    ocrHint:"Read a question from a photo or screenshot - the reading happens on your device and the image is never sent anywhere.",
+    ocrMetered:"Reading images needs a one-time download of about 15 MB. You are not on wifi, so it will not download unless you agree.",
+    ocrLoading:"Downloading the reading tools", ocrReading:"Reading the image on your device",
+    ocrExp:"Reading images is experimental, and typing is still the most accurate. Check the text it produced before you ask.",
+    ocrDigits:"This text contains Arabic digits, and digits are where reading images is least accurate. Check and fix every number before you ask.",
+    ocrUse:"Ask with this text", ocrCancel:"Cancel", ocrNoText:"No clear text was found in the image.", ocrErr:"Something went wrong reading the image. Try a clearer picture or type the question.",
     revIntro:"Open the export file you downloaded from the app and work through it here: give each question a status and a note. Everything stays on this device - no server, no staff queue - and the review downloads as a file when you are done.",
     revPickLabel:"Open an export file", revDl:"Download the review", revClear:"Clear the review",
     revPriv:"The file is read and kept in this browser on your device only. The app sends nothing to any server, and a file containing a national ID or tax registration number is refused rather than stored.",
@@ -1219,6 +1247,116 @@ document.getElementById("hoDl").onclick=()=>{
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
 document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
 
+/* ================= reading a question out of an image (optional, on device) ================= */
+const OCR = { st:"off", err:"", prog:0, loaded:0, need:15413400, lastMb:-1, worker:null, consent:false, pending:null };
+const OCR_FILES = [
+  {url:"./ocr/tesseract.min.js", bytes:66695},
+  {url:"./ocr/worker.min.js", bytes:123724},
+  {url:"./ocr/tesseract-core-simd-lstm.wasm.js", bytes:3938657},
+  {url:"./ocr/ara.traineddata.gz", bytes:11452795}
+];
+function ocrPct(){ return OCR.need ? Math.min(99, Math.round(OCR.loaded / OCR.need * 100)) : 0; }
+function ocrRender(){
+  const sub=document.getElementById("ocrSub"), btn=document.getElementById("ocrBtn");
+  const box=document.getElementById("ocrBox"), prog=document.getElementById("ocrProg"), fill=document.getElementById("ocrProgBar");
+  if(!sub || !btn) return;
+  btn.textContent = OCR.st==="consent" ? t("ocrConsentBtn") : t("ocrBtn");
+  if(OCR.st==="loading"){ sub.textContent=t("ocrLoading")+" — "+ocrPct()+"%"; if(prog){prog.hidden=false; if(fill) fill.style.width=ocrPct()+"%";} }
+  else if(OCR.st==="reading"){ sub.textContent=t("ocrReading"); if(prog){prog.hidden=false; if(fill) fill.style.width=Math.max(5,Math.round(OCR.prog*100))+"%";} }
+  else if(OCR.st==="consent"){ sub.textContent=t("ocrMetered"); if(prog) prog.hidden=true; }
+  else if(OCR.st==="error"){ sub.textContent=OCR.err||t("ocrErr"); if(prog) prog.hidden=true; }
+  else { sub.textContent=t("ocrHint"); if(prog) prog.hidden=true; }
+  if(box) box.hidden = !(OCR.st==="reading" || OCR.st==="done" || OCR.st==="error");
+}
+async function ocrAssets(){
+  for(const f of OCR_FILES){
+    const r=await fetch(f.url,{cache:"force-cache"});
+    if(!r.ok) throw new Error("ocr asset "+r.status);
+    if(!r.body){ OCR.loaded+=f.bytes; continue; }
+    const rd=r.body.getReader();
+    for(;;){
+      const g=await rd.read(); if(g.done) break;
+      OCR.loaded+=g.value.byteLength;
+      const mb=(OCR.loaded/1048576)|0;
+      if(mb!==OCR.lastMb){ OCR.lastMb=mb; ocrRender(); }
+    }
+  }
+}
+function ocrScript(){
+  return new Promise((res,rej)=>{
+    if(window.Tesseract) return res();
+    const el=document.createElement("script");
+    el.src="./ocr/tesseract.min.js";
+    el.onload=()=>res();
+    el.onerror=()=>rej(new Error("ocr script"));
+    document.head.appendChild(el);
+  });
+}
+async function ocrWorker(){
+  if(OCR.worker) return OCR.worker;
+  await ocrScript();
+  const w=await window.Tesseract.createWorker("ara", 1, {
+    workerPath:"./ocr/worker.min.js",
+    corePath:"./ocr/tesseract-core-simd-lstm.wasm.js",
+    langPath:"./ocr",
+    gzip:true,
+    logger:(m)=>{ if(m && m.status==="recognizing text" && typeof m.progress==="number"){ OCR.prog=m.progress; ocrRender(); } }
+  });
+  OCR.worker=w; return w;
+}
+async function ocrStart(file){
+  if(!file) return;
+  OCR.err="";
+  try{
+    if(!OCR.worker){
+      const c=aiConn();
+      const quiet = (c.type==="wifi" || c.type==="ethernet") && !c.metered;
+      if(!quiet && !OCR.consent){ OCR.st="consent"; OCR.pending=file; ocrRender(); return; }
+      OCR.st="loading"; OCR.loaded=0; OCR.lastMb=-1; ocrRender();
+      await ocrAssets();
+    }
+    OCR.st="reading"; OCR.prog=0; ocrRender();
+    const w=await ocrWorker();
+    const r=await w.recognize(file);
+    const txt=String((r && r.data && r.data.text)||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    OCR.st="done"; OCR.prog=1; ocrRender();
+    const box=document.getElementById("ocrText"), note=document.getElementById("ocrNote");
+    if(box) box.value=txt;
+    const hasArDigits = /[\u0660-\u0669\u06F0-\u06F9]/.test(txt);
+    if(note) note.textContent = txt ? (hasArDigits ? t("ocrDigits") : t("ocrExp")) : t("ocrNoText");
+    if(!txt) OCR.st="error", OCR.err=t("ocrNoText"), ocrRender();
+  }catch(e){
+    OCR.st="error"; OCR.err=t("ocrErr"); OCR.prog=0; ocrRender();
+  }
+}
+(function(){
+  const btn=document.getElementById("ocrBtn"), inp=document.getElementById("ocrFile");
+  if(!btn || !inp) return;
+  btn.onclick=()=>{
+    if(OCR.st==="consent"){ OCR.consent=true; const f=OCR.pending; OCR.st="off"; if(f) ocrStart(f); return; }
+    inp.click();
+  };
+  inp.addEventListener("change", e=>{
+    const f=e.target.files && e.target.files[0]; e.target.value="";
+    if(f) ocrStart(f);
+  });
+  document.getElementById("ocrUse").onclick=()=>{
+    const v=(document.getElementById("ocrText").value||"").trim();
+    if(!v) return;
+    document.getElementById("ocrBox").hidden=true;
+    OCR.st="off"; ocrRender();
+    const q=document.getElementById("q"); q.value="";
+    ask(v);
+  };
+  document.getElementById("ocrCancel").onclick=()=>{
+    document.getElementById("ocrBox").hidden=true;
+    document.getElementById("ocrText").value="";
+    document.getElementById("ocrNote").textContent="";
+    if(OCR.worker && OCR.st==="reading"){ try{ OCR.worker.terminate(); }catch(e){} OCR.worker=null; }
+    OCR.st="off"; OCR.err=""; OCR.pending=null; ocrRender();
+  };
+})();
+
 /* ================= local review workspace ================= */
 const REVIEW_KEY="muyassir.review.v1";
 let review=[];   /* {q, why, ctx, status, note} - this device only */
@@ -1410,6 +1548,7 @@ function applyLang(){
   set("hoMail",t("hoMail")); set("hoWa",t("hoWa"));
   set("tabRev",t("tabRev")); set("revTitle",t("revTitle")); set("revIntro",t("revIntro"));
   set("revPickLabel",t("revPickLabel")); set("revDl",t("revDl")); set("revClear",t("revClear")); set("revPriv",t("revPriv"));
+  set("ocrUse",t("ocrUse")); set("ocrCancel",t("ocrCancel")); ocrRender();
   set("srcTitle",t("srcTitle")); set("srcIntro",t("srcIntro"));
   set("th1",t("th1")); set("th2",t("th2")); set("th3",t("th3")); set("th4",t("th4")); set("th5",t("th5"));
   set("calcNoteTitle",t("calcNoteTitle")); set("calcNote",t("calcNote")); set("calcSideTitle",t("calcSideTitle")); set("calcSide",t("calcSide"));
@@ -1419,7 +1558,7 @@ function applyLang(){
   document.getElementById("langBtn").textContent = LANG==="en"?"العربية":"English";
   document.getElementById("k1v").textContent=KB.length;
   document.getElementById("k2v").textContent=new Set(KB.map(e=>e.src.law)).size;
-  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); aiRender();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); aiRender(); ocrRender();
 }
 document.getElementById("langBtn").onclick=()=>{
   LANG = LANG==="en"?"ar":"en";
