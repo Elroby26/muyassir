@@ -1,0 +1,237 @@
+/* Automated tests for مُيَسِّر.
+   They run the shipped files, not a copy: index.html is loaded into a DOM and app.js is executed in
+   it, so the matcher, the amount parser, the privacy guard and the answer cards are the real ones.
+   `node --test tests/` (needs the dev dependency jsdom; the app itself has no dependencies). */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { JSDOM } from 'jsdom';
+
+const root = path.resolve(import.meta.dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+  .replace(/<script src="app\.js"><\/script>/, '');
+const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+
+const dom = new JSDOM(html, { url: 'https://example.test/', runScripts: 'outside-only', pretendToBeVisual: true });
+const w = dom.window;
+w.eval(appSource);
+
+const api = w.__muyassir;
+const KB = api.KB;
+const T = api.T;
+const match = api.match;
+const parseAmount = api.parseAmount;
+const idHit = api.idHit;
+const esc = api.esc;
+const answerCard = api.answerCard;
+const ask = api.ask;
+const salaryTax = api.salaryTax;
+const smeTax = api.smeTax;
+const validEntry = api.validEntry;
+const lawIdOf = api.lawIdOf;
+const cover = api.cover;
+
+test('the knowledge base holds the 13 entries and they rest on 9 different laws', () => {
+  assert.equal(KB.length, 13);
+  const laws = new Set(KB.map(lawIdOf));
+  assert.equal(laws.size, 9, 'the single law count the interface shows must be 9, not 12 or 6');
+});
+
+test('every entry routes to itself from its own Arabic and English title', () => {
+  const wrong = [];
+  for (const e of KB) {
+    for (const lang of ['ar', 'en']) {
+      const q = e[lang].t;
+      const r = match(q);
+      if (r.kind !== 'answer' || r.e.id !== e.id) wrong.push(`${lang}: ${q} -> ${r.kind} ${r.e ? r.e.id : ''}`);
+    }
+  }
+  assert.deepEqual(wrong, [], 'each of the 26 titles must answer with its own entry');
+});
+
+test('the registration question is answered by the registration entry (audit 01)', () => {
+  for (const q of [
+    'امتى أكون ملزم بالتسجيل في ضريبة المبيعات؟',
+    'متى أكون ملزم بالتسجيل في ضريبة المبيعات',
+    'when must I register for VAT?',
+    'حد التسجيل في ضريبة المبيعات كام؟'
+  ]) {
+    const r = match(q);
+    assert.equal(r.kind, 'answer', `${q} should be answered`);
+    assert.equal(r.e.id, 'vat-registration', `${q} must not fall on the rate card`);
+  }
+});
+
+test('a question about the rate still reaches the rate card', () => {
+  for (const q of ['نسبة ضريبة القيمة المضافة كام؟', 'what is the VAT rate?', 'سعر ضريبة المبيعات']) {
+    const r = match(q);
+    assert.equal(r.kind, 'answer', q);
+    assert.equal(r.e.id, 'vat-rate', q);
+  }
+});
+
+test('the registration answer speaks to the question it answered', () => {
+  const q = 'امتى أكون ملزم بالتسجيل في ضريبة المبيعات؟';
+  const r = match(q);
+  assert.ok(r.cover >= 0.6, `cover was ${r.cover}`);
+});
+
+test('no question can produce a confidence outside 0..1 (audit 19)', () => {
+  for (const e of KB) {
+    for (const q of [e.ar.t, e.en.t, e.ar.a.slice(0, 40)]) {
+      const r = match(q);
+      if (r.kind === 'answer') assert.ok(r.conf >= 0 && r.conf <= 1, `${q} gave ${r.conf}`);
+    }
+  }
+});
+
+test('a card only claims a strong match when the entry covers the question', () => {
+  const e = KB.find((x) => x.id === 'vat-registration');
+  const weak = answerCard(e, 0.99, ['x'], 'سؤال', false, 0.2);
+  assert.ok(weak.includes(T.ar.confLow), 'a low-coverage match must not read as strong');
+  assert.ok(weak.includes(T.ar.weakCover), 'and it must say so');
+  const strong = answerCard(e, 0.9, ['x'], 'سؤال', false, 0.9);
+  assert.ok(strong.includes(T.ar.confHigh));
+});
+
+test('out-of-coverage questions are refused, including inheritance (audit 24)', () => {
+  const questions = [
+    'كام ضريبة على شركة في السعودية؟',
+    'ضريبة على الميراث',
+    'ضريبة الإيجار',
+    'غرامة التأخير',
+    'الجمارك على الاستيراد',
+    'التأمينات الاجتماعية',
+    'ضريبة على بيع الأسهم',
+    'ما هو سعر الفائدة',
+    'ضريبة الشركات الناشئة معفاة؟',
+    'how much tax on a company in Saudi Arabia?',
+    'inheritance tax',
+    'late payment penalty'
+  ];
+  for (const q of questions) {
+    const r = match(q);
+    assert.notEqual(r.kind, 'answer', `${q} must not be answered: ${r.kind}`);
+  }
+  const inh = match('ضريبة على الميراث');
+  assert.equal(inh.kind, 'decline');
+  assert.ok(/ميراث|التركات/.test(inh.gap || ''), 'and it must say inheritance is not covered');
+});
+
+test('the amount parser reads separators, scales and single groups (audit 07)', () => {
+  const cases = [
+    ['حجم أعمالي 800,000 جنيه', 800000],
+    ['حجم أعمالي 20,000,000', 20000000],
+    ['حجم أعمالي 800000', 800000],
+    ['حجم أعمالي ٨٠٠ ألف', 800000],
+    ['حجم أعمالي 800 ألف جنيه', 800000],
+    ['حجم أعمالي 2 مليون', 2000000],
+    ['حجم أعمالي 1.5 مليون', 1500000],
+    ['حجم أعمالي 1,500,000 جنيه', 1500000],
+    ['small business with turnover 800,000', 800000],
+    ['دخل 240000', 240000],
+    ['٨٠٠٠٠٠', 800000]
+  ];
+  for (const [q, want] of cases) assert.equal(parseAmount(q), want, q);
+  assert.equal(parseAmount('مفيش رقم هنا'), null);
+});
+
+test('the privacy guard covers IDs, phones, emails and tax numbers, and stops blocking invoices (audit 04, 20)', () => {
+  assert.equal(idHit('29901011234567'), 'nid');
+  assert.equal(idHit('٢٩٩٠١٠١١٢٣٤٥٦٧'), 'nid');
+  assert.equal(idHit('تليفوني 01012345678 وعايز أعرف ضريبة المشروع'), 'phone');
+  assert.equal(idHit('كلمني على +201012345678'), 'phone');
+  assert.equal(idHit('رقمي 00201012345678'), 'phone');
+  assert.equal(idHit('my number is 01012345678'), 'phone');
+  assert.equal(idHit('راسلني على ahmed@example.com'), 'email');
+  assert.equal(idHit('رقم تسجيلي الضريبي 123456789'), 'tax');
+  assert.equal(idHit('الرقم الضريبي: 123456789'), 'tax');
+  assert.equal(idHit('فاتورة رقم 123456789'), null, 'an invoice number is not personal data');
+  assert.equal(idHit('حجم أعمالي 800,000 جنيه'), null);
+  assert.equal(idHit('حجم أعمالي 1000000000'), null, 'a billion is a turnover, not a phone');
+  assert.equal(idHit('ضريبة المشروعات الصغيرة'), null);
+});
+
+test('the calculators apply the published numbers', () => {
+  assert.equal(salaryTax(240000).tax, 34250);
+  assert.equal(salaryTax(600000).tax, 119750);
+  assert.equal(salaryTax(800000).over600k, true);
+  assert.equal(smeTax(800000).tax, 4000);
+  assert.equal(smeTax(20000000).tax, 300000);
+  assert.equal(smeTax(25000000).overrun, true);
+  assert.equal(salaryTax(-1).invalid, true);
+});
+
+test('escaping closes both text and attribute contexts (audit 03)', () => {
+  assert.equal(esc('a & b < c > d " e \' f'), 'a &amp; b &lt; c &gt; d &quot; e &#39; f');
+});
+
+test('a question with quotes never lands in an attribute of the card', () => {
+  const payload = 'ضريبة " onmouseover="window.__xss=1" x="ضريبة القيمة المضافة';
+  const e = KB.find((x) => x.id === 'vat-rate');
+  const card = answerCard(e, 0.9, ['x'], payload, false, 0.9);
+  assert.ok(!card.includes('onmouseover'), 'no handler may appear in the markup');
+  assert.ok(!card.includes(payload), 'and the raw question may not be in the markup at all');
+});
+
+test('the chat refuses a question that contains a national ID and stores nothing', async () => {
+  const before = w.localStorage.getItem('muyassir.stats.v2');
+  await ask('رقمي القومي 29901011234567');
+  const stream = w.document.getElementById('stream');
+  assert.ok(/اتحجب|Blocked/.test(stream.textContent));
+  assert.equal(w.localStorage.getItem('muyassir.stats.v2'), before, 'nothing is counted or stored');
+});
+
+test('a hostile #q= style question renders as text, never as markup', async () => {
+  const payload = 'ضريبة " onmouseover="window.__xss=1" x="القيمة المضافة';
+  await ask(payload);
+  const stream = w.document.getElementById('stream');
+  const bubble = stream.querySelector('.msg.user');
+  assert.ok(bubble, 'the question is shown');
+  assert.equal(bubble.textContent, payload, 'as text, exactly as typed');
+  assert.equal(stream.querySelectorAll('[onmouseover]').length, 0);
+  assert.equal(stream.querySelectorAll('script, img, iframe').length, 0);
+  assert.equal(w.window.__xss, undefined);
+});
+
+test('the counter is anonymous: it never stores the question (audit 04)', async () => {
+  await ask('ضريبة مشروع صغير حجم أعماله 800,000');
+  const raw = w.localStorage.getItem('muyassir.stats.v2') || '';
+  assert.ok(raw.length > 0, 'something was counted');
+  assert.ok(!raw.includes('800,000'), 'the question text is not in the counter');
+  assert.ok(!raw.includes('مشروع'), 'no question words either');
+  assert.ok(/"(total|by)"/.test(raw));
+});
+
+test('a decision file cannot smuggle a javascript: source link (audit 22)', () => {
+  const ok = { id: 'x1', ar: { t: 't', a: 'a' }, en: { t: 't', a: 'a' }, keys: ['k'],
+    src: { law: 'l', art: 'a', from: 'f', status: 'live', verified: '2026-12-08', url: 'https://eta.gov.eg/x.pdf' } };
+  assert.equal(validEntry({ ...ok, id: 'x2' }), true);
+  assert.equal(validEntry({ ...ok, id: 'x3', src: { ...ok.src, url: 'javascript:alert(1)' } }), false);
+  assert.equal(validEntry({ ...ok, id: 'x4', src: { ...ok.src, url: 'http://eta.gov.eg/x.pdf' } }), false);
+});
+
+test('the service worker asks the network first for content and caches binaries first (audit 06)', () => {
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const content = sw.match(/const CONTENT = (\/.*\/);/)[1];
+  const binary = sw.match(/const BINARY = (\/.*\/);/)[1];
+  const CONTENT = new RegExp(content.slice(1, content.lastIndexOf('/')));
+  const BINARY = new RegExp(binary.slice(1, binary.lastIndexOf('/')));
+  for (const u of ['https://x.test/muyassir/entries.json', 'https://x.test/muyassir/app.js',
+                   'https://x.test/muyassir/index.html', 'https://x.test/muyassir/legal.html']) {
+    assert.ok(CONTENT.test(new URL(u).pathname), u + ' must be network-first');
+  }
+  for (const u of ['https://x.test/muyassir/models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz',
+                   'https://x.test/muyassir/ocr/ara.traineddata.gz']) {
+    assert.ok(BINARY.test(new URL(u).pathname), u + ' must stay cache-first');
+  }
+});
+
+test('coverage counts the question words an entry actually answers', () => {
+  const e = KB.find((x) => x.id === 'salary-brackets');
+  assert.ok(cover(e, api.toks(e.ar.t)) > 0.8);
+  assert.ok(cover(e, api.toks('ضريبة على الميراث في السعودية')) < 0.6);
+});
+
+test('cleanup', () => { dom.window.close(); });
