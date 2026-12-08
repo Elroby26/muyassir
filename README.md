@@ -12,7 +12,7 @@ Five tabs:
 | --- | --- |
 | المحادثة (Chat) | Ask a question in Arabic or English, typed or read from a picture. Every answer arrives with a source card. |
 | الحاسبة (Calculators) | Salary tax, the simplified turnover regime, and VAT. |
-| سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. One verification date covers the whole base and is printed under the table, not on each row. |
+| سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. Each row carries the date that entry was last checked against its own published text, because they were not all checked on the same day. |
 | تصدير الأسئلة (Export) | Every question the app refused, with its timestamp and the reason, kept on the device in a list the user controls. Nothing is sent: the user can copy it, download it, or open a `mailto:` / `wa.me` draft. |
 | مراجعة محلية (Local review) | Open that export back in the app, give each question a status and a note, and download the review. The export carries a machine-readable block, so the app reads its own file back and the round trip keeps every status and note. |
 
@@ -26,10 +26,10 @@ One entry (`sme-old-flat`) is deliberately kept to show a repealed rule: the old
 
 By default the app matches questions by deterministic keyword scoring over its 13 entries. The chat view carries one control, **المطابقة الذكية (semantic matching)**, which switches on a small language model that runs **inside the browser, on the device**, and whose only job is to decide which of the 13 entries a question is about.
 
-- **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights). The browser runs it with ONNX Runtime Web (WASM), inside the page.
+- **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights, stored in the repo gzipped at 81 MB). The browser runs it with ONNX Runtime Web (WASM), inside the page.
 - **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
 - **What it never does:** it never writes an answer. It produces a vector for the question, compares it with 12 pre-computed vectors (one per entry the model can answer; the repealed flat-amount entry is keyword-only), and returns an entry id. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
-- **What it costs:** about 92 MB, once. The first time it is switched on, the app downloads the model files from its own folder, decompresses them in the browser, and the service worker keeps them, so after that the model loads from the device and works with no connection. Without it the app is the same 100 KB page it always was, and everything except semantic matching works.
+- **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The tab «بياناتي على الجهاز» shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. The first time it is switched on, the app downloads the model files from its own folder, decompresses them in the browser, and the service worker keeps them, so after that the model loads from the device and works with no connection. Without it the app is the same 100 KB page it always was, and everything except semantic matching works.
 - **Turn it off:** the same control unloads it and returns to keyword matching.
 
 ### What it changes
@@ -48,12 +48,42 @@ bash tools/fetch-model.sh
 
 That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (81 MB) and `tokenizer.json.gz` (4 MB), both gzipped deterministically (`gzip -9 -n`) because the app decompresses them in the browser with `DecompressionStream`. Skip this step and the app still works; the semantic-matching control reports that the model is unavailable.
 
+## Tests
+
+```bash
+npm ci
+npm test
+```
+
+`tests/app.test.mjs` loads the real `index.html` and `app.js` in a DOM (jsdom) and checks, against the shipped code rather than a copy:
+
+- the knowledge base holds 13 entries resting on 9 different laws, and every entry routes to itself from its own Arabic and English title;
+- the questions the audit used to expose bad routing: a VAT-registration question must reach the registration entry and not the 14% rate card, a rate question must still reach the rate card, and an out-of-coverage question (foreign tax, rent, penalties, customs, social insurance, shares, inheritance, a startup exemption, a non-tax question) must be declined instead of answered;
+- no question can produce a confidence outside 0..1, and a card only claims a strong match when the entry covers the question's words;
+- the amount parser: thousands separators (`,` `٬` space, `1.200.000`), Arabic-Indic digits, «ألف» and «مليون» scaling, the app's own English example;
+- the privacy guard: national IDs, Egyptian mobile numbers, e-mails and tax numbers are refused before anything is stored, while an invoice number is not mistaken for a personal number;
+- the calculators against the published figures, including the point where the simplified regime stops;
+- escaping in text and in attributes, and that a question containing quotes never lands in an attribute of the card;
+- a hostile `#q=` link renders as text and never as markup;
+- the anonymous counter contains no question text;
+- a decision file cannot smuggle a `javascript:` source link;
+- the service worker asks the network first for content and caches binaries first.
+
+`node tools/check-links.mjs` re-checks every citation: status 200 is not enough, so it also requires a PDF to start with `%PDF`, end with `%%EOF` and yield text through `pdftotext` (the audit's truncated Law 7/2024 copy passed on status alone).
+
 ## What it is not
 
 - **Not a generative model.** Nothing in the app generates legal text. Either a small local embedding model picks one of the 13 fixed entries, or keyword scoring does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
+- **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
 - **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. Every file the page asks for, including the model weights, is served from its own folder on the same host.
+
+## Your data, and getting it back
+
+Everything the app keeps stays in this browser's local storage: the questions it could not answer, your notes in the review tab, and an anonymous counter of which entry answered. Nothing is uploaded and there is no account.
+
+The tab «بياناتي على الجهاز» (My data on this device) shows how much space the app is using, exports everything to one JSON file, restores that file on another device or after clearing the browser, and clears it. Without it, clearing site data lost every refused question. See `legal.html` for what is stored, for how long, and for the rights the Egyptian data protection law (151/2020) gives you.
 
 ## Sending a question to a person
 
