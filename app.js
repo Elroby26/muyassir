@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.2.3";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.2.4";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-08";
@@ -371,6 +371,14 @@ Object.assign(T.ar, {
   bVerifiedUnit:"مدخل مبني على نص منشور", bAsOfLabel:"آخر تحقق",
   textAsOf:"النص كما نُشر حتى قانون",
   ocrNumbers:"الأرقام اللي اتقرأت",
+  ocrTextLabel:"النص اللي اتقرأ من الصورة — عدّله قبل السؤال",
+  txtBtn:"من ملف نصي",
+  txtLabel:"النص اللي اتقرأ من الملف — عدّله قبل السؤال",
+  txtNote:"اتقرأ من ملف على جهازك، والملف نفسه مش بيتبعت لأي مكان.",
+  txtNoText:"الملف فاضي أو مش نص واضح.",
+  txtErr:"مش قادر أقرا الملف ده كنص. جرّب ملف .txt أو اكتب السؤال.",
+  txtCut:"الملف أطول من سؤال، فخدنا أول 600 حرف. عدّل النص قبل ما تسأل.",
+  indicative:"إجابة استرشادية: ملخص مبني على النص المنشور، مش رأي ملزم ولا قرار رسمي. الرأي الملزم في حالتك هو رأي مصلحة الضرائب المصرية.",
   srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية. كل مدخل متسجل بمدة سريانه وبتاريخ التحقق اللي اتراجع فيه بنفسه، لأن المداخل بتستند لنسخ مختلفة من النصوص. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
   intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: بيتسجل في قائمة تصدير محلية مع وقت السؤال، وتقدر تبعته بنفسك.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- نسخة تجريبية: مش منتج رسمي، ومش تابعة لمصلحة الضرائب المصرية ولا معتمدة منها، ومش بديل عنها ولا عن محاسبك."
 });
@@ -397,6 +405,14 @@ Object.assign(T.en, {
   bVerifiedUnit:"entries built on published texts", bAsOfLabel:"Last verified",
   textAsOf:"text as published up to Law",
   ocrNumbers:"numbers read",
+  ocrTextLabel:"Text read from the image — edit it before asking",
+  txtBtn:"From a text file",
+  txtLabel:"Text read from the file — edit it before asking",
+  txtNote:"Read from a file on your device; the file itself is never sent anywhere.",
+  txtNoText:"The file is empty or holds no readable text.",
+  txtErr:"That file could not be read as text. Try a .txt file, or type the question.",
+  txtCut:"The file is longer than a question, so the first 600 characters were taken. Edit the text before asking.",
+  indicative:"Indicative answer: a summary built on the published text, not a binding opinion or an official ruling. The binding position on your case is the Egyptian Tax Authority's.",
   srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries its own validity period and the date it was itself checked, because entries rest on different versions of the texts. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
   intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: it goes into a local export list with a timestamp, and you can send it yourself.\n- If a rule changed, I show the date it changed.\n- Prototype: not an official product, not affiliated with or endorsed by the Egyptian Tax Authority, and no substitute for it or for your accountant."
 });
@@ -1004,6 +1020,7 @@ function answerCard(e, conf, hits, q, ai, cover){
     <div class="msghead"><span class="pill verified" title="${esc(t("verifiedDef"))}">✓ ${t("verified")}</span><span class="pill">${label}</span>${ai?`<span class="pill ai">${t("aiTag")}</span>`:""}</div>
     <h3 style="margin:0 0 8px;font-size:16.5px">${esc(LANG==="en"?e.en.t:e.ar.t)}</h3>
     <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
+    <p class="indic">${t("indicative")}</p>
     ${srcBlock(e)}
     <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
     ${weak}
@@ -1041,6 +1058,7 @@ function salaryOverCard(value){
     <p class="ans" style="margin:0">${en
       ? "Above EGP 600,000 of annual net income, Article 8 (as replaced by Law 7 of 2024) switches to a different column per income band that withdraws the lower bands step by step, and above EGP 1,200,000 the excess is taxed at 27.5%. The published table does not settle how the EGP 20,000 personal exemption meets those columns, so this calculator does not print a figure for this range. Check it at your tax office or with your accountant; the official text is in the link."
       : "فوق 600,000 جنيه صافي دخل سنوي، المادة 8 (المستبدلة بالقانون 7 لسنة 2024) بتحوّل لجدول تاني: كل شريحة دخل ليها عمود بيشيل الشرائح الأدنى بالتدريج، وفوق 1,200,000 الزيادة عليها 27.5%. الجدول المنشور مش بيحدد إزاي الإعفاء الشخصي 20,000 بيتقاطع مع الأعمدة دي، فالحاسبة مش بتحسب الحالة دي ومش بتحط رقم. راجع مأموريتك أو محاسبك، والنص الرسمي في الرابط."}</p>
+    <p class="indic">${t("indicative")}</p>
     ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
     ${fuBlock(KB.find(e=>e.id==="salary-brackets"))}
     <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
@@ -1060,6 +1078,7 @@ function smeOverrunCard(value){
     <div class="msghead"><span class="pill warn">${en?"Clarify":"محتاج توضيح"}</span></div>
     <h3 style="margin:0 0 8px;font-size:16.5px">${en?"Turnover above EGP 20,000,000":"حجم الأعمال فوق 20 مليون جنيه"}</h3>
     <p class="ans" style="margin:0">${body}</p>
+    <p class="indic">${t("indicative")}</p>
     ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
     ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
     <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="sme-simplified").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="sme-simplified").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
@@ -1076,6 +1095,7 @@ function calcCard(kind, value){
       <h3 style="margin:0 0 8px;font-size:16.5px">${LANG==="en"?"Salary tax on ":"ضريبة على صافي دخل سنوي "}${fmt(value)}</h3>
       <div class="out"><div class="big">${fmt(r.tax)} ${LANG==="en"?"EGP":"جنيه"}</div>
         <div class="small">${LANG==="en"?"after the 20,000 personal exemption; taxable base ":"بعد الإعفاء الشخصي 20,000؛ الوعاء "}${fmt(r.base)}</div></div>
+      <p class="indic">${t("indicative")}</p>
       <table class="breakdown"><thead><tr><th>${LANG==="en"?"Band":"الشريحة"}</th><th>${LANG==="en"?"Amount":"المبلغ"}</th><th>${LANG==="en"?"Rate":"النسبة"}</th><th>${LANG==="en"?"Tax":"الضريبة"}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="acts"><a class="btn" href="${KB.find(e=>e.id==="salary-brackets").src.url}" target="_blank" rel="noopener">↗ ${openSrcLabel(KB.find(e=>e.id==="salary-brackets").src.url)}</a><button class="btn" data-hand="${keep(t("calcHand")+value)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button></div>
       ${srcBlock(KB.find(e=>e.id==="salary-brackets"))}
@@ -1090,6 +1110,7 @@ function calcCard(kind, value){
       <h3 style="margin:0 0 8px;font-size:16.5px">${LANG==="en"?"Simplified tax on turnover ":"الضريبة المبسطة على حجم أعمال "}${fmt(value)}</h3>
       <div class="out"><div class="big">${fmt(r.tax)} ${LANG==="en"?"EGP":"جنيه"}</div>
         <div class="small">${LANG==="en"?"rate ":"النسبة "}${(r.rate*100)}% ${LANG==="en"?"of turnover (Art. 10, Law 6 of 2025)":"من حجم الأعمال (م 10 من القانون 6 لسنة 2025)"}</div></div>
+      <p class="indic">${t("indicative")}</p>
       <p class="basis">${LANG==="en"?"Assumes the business opted in, files on time, joined the e-invoice system, and is not an excluded consultancy (Art. 4).":"بافتراض إن المشروع طلب الاستفادة، وبيقدم الإقرارات في مواعيدها، ومنضم لمنظومة الفاتورة الإلكترونية، ومش من الأنشطة المستثناة في المادة 4."}</p>
       ${srcBlock(KB.find(e=>e.id==="sme-simplified"))}
       ${fuBlock(KB.find(e=>e.id==="sme-simplified"))}
@@ -1332,7 +1353,7 @@ document.getElementById("dataFile").addEventListener("change", function(e){
 });
 
 /* ================= reading a question out of an image (optional, on device) ================= */
-const OCR = { st:"off", err:"", prog:0, loaded:0, need:15413400, lastMb:-1, worker:null, consent:false, pending:null, digits:false };
+const OCR = { st:"off", err:"", prog:0, loaded:0, need:15413400, lastMb:-1, worker:null, consent:false, pending:null, digits:false, src:"img" };
 const OCR_FILES = [
   {url:"./ocr/tesseract.min.js", bytes:66695},
   {url:"./ocr/worker.min.js", bytes:123724},
@@ -1345,6 +1366,8 @@ function ocrRender(){
   const box=document.getElementById("ocrBox"), prog=document.getElementById("ocrProg"), fill=document.getElementById("ocrProgBar");
   if(!sub || !btn) return;
   btn.textContent = OCR.st==="consent" ? t("ocrConsentBtn") : t("ocrBtn");
+  const txtBtn=document.getElementById("txtBtn"); if(txtBtn) txtBtn.textContent=t("txtBtn");
+  const lab=document.getElementById("ocrTextLabel"); if(lab) lab.textContent = OCR.src==="file" ? t("txtLabel") : t("ocrTextLabel");
   if(OCR.st==="loading"){ sub.textContent=t("ocrLoading")+" — "+ocrPct()+"%"; if(prog){prog.hidden=false; if(fill) fill.style.width=ocrPct()+"%";} }
   else if(OCR.st==="reading"){ sub.textContent=t("ocrReading"); if(prog){prog.hidden=false; if(fill) fill.style.width=Math.max(5,Math.round(OCR.prog*100))+"%";} }
   else if(OCR.st==="consent"){ sub.textContent=t("ocrMetered"); if(prog) prog.hidden=true; }
@@ -1390,7 +1413,7 @@ async function ocrWorker(){
 }
 async function ocrStart(file){
   if(!file) return;
-  OCR.err="";
+  OCR.src="img"; OCR.err="";
   try{
     if(!OCR.worker){
       const c=aiConn();
@@ -1463,6 +1486,42 @@ function ocrUseState(){
     if(OCR.worker && OCR.st==="reading"){ try{ OCR.worker.terminate(); }catch(e){} OCR.worker=null; }
     OCR.st="off"; OCR.err=""; OCR.pending=null; OCR.digits=false; ocrUseState(); ocrRender();
   };
+})();
+
+/* ================= reading a question out of a text file (on device) ================= */
+/* A plain text file is read in the browser with FileReader, so the file itself never leaves the
+   device: no upload, no server, no request. The text lands in the same review box the image path
+   uses, so what will be asked is visible and editable before it is asked. A text file carries no
+   reading error, so the digit confirmation the image path needs does not apply here. */
+function txtStart(file){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onerror=function(){ toast(t("txtErr")); };
+  rd.onload=function(){
+    let txt=String(rd.result||"").replace(/\r\n?/g,"\n").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    txt=toAsciiDigits(txt);
+    if(!txt){ toast(t("txtNoText")); return; }
+    let cut=false;
+    if(txt.length>MAX_Q){ txt=txt.slice(0,MAX_Q).replace(/\s+\S*$/,"").trim(); cut=true; }
+    OCR.src="file"; OCR.st="done"; OCR.prog=1; OCR.err=""; OCR.digits=false; OCR.pending=null;
+    const box=document.getElementById("ocrText"), note=document.getElementById("ocrNote");
+    const row=document.getElementById("ocrConfirmRow"), cb=document.getElementById("ocrConfirm");
+    if(box) box.value=txt;
+    if(row) row.hidden=true;
+    if(cb) cb.checked=false;
+    if(note) note.textContent = cut ? t("txtCut") : t("txtNote");
+    ocrRender(); ocrUseState();
+  };
+  rd.readAsText(file, "utf-8");
+}
+(function(){
+  const btn=document.getElementById("txtBtn"), inp=document.getElementById("txtFile");
+  if(!btn || !inp) return;
+  btn.onclick=function(){ inp.click(); };
+  inp.addEventListener("change", function(e){
+    const f=e.target.files && e.target.files[0]; e.target.value="";
+    if(f) txtStart(f);
+  });
 })();
 
 /* ================= local review workspace ================= */
@@ -1782,5 +1841,6 @@ window.__muyassir = {
   match: match, matchAI: matchAI, aiDecide: aiDecide, aiRank: aiRank, aiAutoStartAllowed: aiAutoStartAllowed, aiConn: aiConn,
   parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
   answerCard: answerCard, ask: ask, salaryTax: salaryTax, smeTax: smeTax, validEntry: validEntry,
-  lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData
+  lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData,
+  txtStart: txtStart
 };

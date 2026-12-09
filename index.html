@@ -146,6 +146,7 @@
   .kpi:last-child{border-bottom:0}
   .kpi b{font-weight:600}
   .note{font-size:12.5px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .indic{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f6f8f7;font-size:12.8px;line-height:1.6;color:var(--ink2)}
   /* tables */
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   th,td{text-align:start;padding:10px 12px;border-bottom:1px solid #eef1ef;vertical-align:top}
@@ -231,9 +232,11 @@
         <p class="note" style="margin:2px 2px 0"><a href="legal.html" id="legalLink">عن التطبيق والخصوصية والشروط</a></p>
         <div class="acts" style="margin-top:6px">
           <button class="btn" id="ocrBtn" type="button">من صورة</button>
+          <button class="btn" id="txtBtn" type="button">من ملف نصي</button>
           <span class="hint" id="ocrSub"></span>
         </div>
         <input id="ocrFile" type="file" accept="image/*" style="display:none">
+        <input id="txtFile" type="file" accept=".txt,.md,text/plain,text/markdown" style="display:none">
         <div id="ocrBox" hidden style="margin-top:8px">
           <div class="prog" id="ocrProg" hidden><i id="ocrProgBar"></i></div>
           <label class="hint" for="ocrText" id="ocrTextLabel">النص اللي اتقرأ من الصورة — عدّله قبل السؤال</label>

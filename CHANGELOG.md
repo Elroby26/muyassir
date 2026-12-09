@@ -1,4 +1,34 @@
 # Changelog
+## 1.2.4 — 9 December 2026
+
+Three changes for the TAX-02 submission, no change to matching or to any answer text.
+
+- **Every answer now says what it is.** TAX-02 asks the app to state that its output is
+  indicative and not a binding opinion. The nearest sentence was «مش بديل عن المصلحة ولا عن
+  محاسبك» / "not a substitute for the Authority or an accountant", which says what the app is
+  not, not what its output is. The answer card, and the four calculator results, now carry:
+  «إجابة استرشادية: ملخص مبني على النص المنشور، مش رأي ملزم ولا قرار رسمي. الرأي الملزم في
+  حالتك هو رأي مصلحة الضرائب المصرية.» / "Indicative answer: a summary built on the published
+  text, not a binding opinion or an official ruling. The binding position on your case is the
+  Egyptian Tax Authority's." It sits directly under the answer text, above the source card.
+- **A question can be read from a plain text file.** The chat had an image picker only. The new
+  control «من ملف نصي» / "From a text file" reads a `.txt` file with `FileReader`, in the page,
+  and puts the text in the same review box the image path uses, so the reader sees and can edit
+  exactly what will be asked. The file itself is never uploaded: no request, no server. The text
+  is capped at the same 600 characters a typed question gets, and the note says so when it is cut.
+  A text file carries no reading error, so the digit confirmation the image path needs does not
+  apply. A file that carries a national ID is refused by the same guard as a typed question.
+- **`INTEGRATION.md`** — the note the proposal lists as documented and which had no document: how
+  the app sits inside the Authority's site, the shape of `entries.json`, and how a decision is
+  added without a rebuild.
+
+The chat view's image label was Arabic in both languages; it is now translated, and says which
+of the two inputs the text came from.
+
+New tests: the indicative sentence is on the card in both languages and is read before the source
+card; the text-file path shows the text back, asks it, uses no network API, caps the length, and
+refuses a file carrying a national ID.
+
 ## 1.2.3 — 9 December 2026
 
 One wording fix, no behaviour change. The engine card's not-yet-loaded state still said

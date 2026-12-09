@@ -299,4 +299,60 @@ test('the answer badge says summary, never a copy (1.2.1, 1.2.2)', () => {
   assert.ok(card.includes(T.ar.verified), 'the card carries the corrected badge');
 });
 
+test('every answer states it is indicative and not a binding opinion (1.2.4)', () => {
+  for (const lang of ['ar', 'en']) {
+    const s = T[lang].indicative;
+    assert.ok(s && s.length > 40, lang + ' has no indicative statement');
+  }
+  assert.ok(/استرشاد/.test(T.ar.indicative), 'the Arabic sentence says the answer is indicative');
+  assert.ok(/مش رأي ملزم/.test(T.ar.indicative), 'and that it is not a binding opinion');
+  assert.ok(/indicative/i.test(T.en.indicative), 'the English sentence says indicative');
+  assert.ok(/not a binding opinion/i.test(T.en.indicative), 'and not a binding opinion');
+  const card = answerCard(KB[0], 0.9, ['x'], 'سؤال', false, 0.9);
+  assert.ok(card.includes(T.ar.indicative), 'the answer card carries the sentence');
+  assert.ok(card.indexOf(T.ar.indicative) < card.indexOf('class="src"'),
+    'it is read with the answer, before the source card');
+});
+
+test('the text-file path reads the file on the device and asks its text', async () => {
+  const input = w.document.getElementById('txtFile');
+  assert.ok(input, 'the text-file input exists');
+  assert.match(input.getAttribute('accept') || '', /\.txt|text\/plain/, 'it takes plain text');
+  api.txtStart(new w.File(['ضريبة مشروع صغير حجم أعماله 800,000'], 'question.txt', { type: 'text/plain' }));
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(w.document.getElementById('ocrText').value, 'ضريبة مشروع صغير حجم أعماله 800,000',
+    'the text is shown back for review before it is asked');
+  assert.equal(w.document.getElementById('ocrBox').hidden, false, 'the review box opens');
+  const stream = w.document.getElementById('stream');
+  const before = stream.querySelectorAll('.msg.bot').length;
+  w.document.getElementById('ocrUse').click();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(stream.querySelectorAll('.msg.bot').length, before + 1, 'the question was asked');
+  assert.ok(stream.textContent.includes(T.ar.indicative), 'and the answer carries the statement');
+});
+
+test('the text-file path uses no network API and caps the text at one question', async () => {
+  const src = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const i = src.indexOf('function txtStart(');
+  const body = src.slice(i, src.indexOf('/* ================= local review workspace'));
+  assert.ok(body.includes('FileReader'), 'the file is read by the browser, not uploaded');
+  assert.ok(!/fetch\(|XMLHttpRequest|FormData|navigator\.sendBeacon/.test(body), 'nothing leaves the device');
+  api.txtStart(new w.File(['ا'.repeat(900)], 'long.txt', { type: 'text/plain' }));
+  await new Promise((r) => setTimeout(r, 80));
+  assert.ok(w.document.getElementById('ocrText').value.length <= 600, 'the text is capped at one question');
+  assert.equal(w.document.getElementById('ocrNote').textContent, T.ar.txtCut, 'and it says it was cut');
+});
+
+test('a text file carrying a national ID is refused like a typed question', async () => {
+  api.txtStart(new w.File(['رقمي القومي 29901011234567'], 'id.txt', { type: 'text/plain' }));
+  await new Promise((r) => setTimeout(r, 80));
+  const stream = w.document.getElementById('stream');
+  const before = stream.querySelectorAll('.msg.bot').length;
+  w.document.getElementById('ocrUse').click();
+  await new Promise((r) => setTimeout(r, 80));
+  const bots = stream.querySelectorAll('.msg.bot');
+  assert.equal(bots.length, before + 1, 'the question produced one card');
+  assert.match(bots[bots.length - 1].textContent, /اتحجب|Blocked/, 'and it is the privacy card');
+});
+
 test('cleanup', () => { dom.window.close(); });

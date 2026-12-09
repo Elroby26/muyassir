@@ -58,7 +58,7 @@
     <ul>
       <li>عدّاد الأسئلة مبيحفظش نص السؤال: أرقام بس (كم سؤال، وأنهي مدخل جاوب).</li>
       <li>مفيش تحليلات ولا تتبّع ولا إعلانات ولا سكربتات طرف ثالث، ولا أي طلب شبكة لأي نطاق تاني.</li>
-      <li>الصورة اللي بتقراها أداة القراءة من الصور بتتعالج على جهازك ومش بتتبعت لأي مكان.</li>
+      <li>الصورة اللي بتقراها أداة القراءة من الصور بتتعالج على جهازك ومش بتتبعت لأي مكان. وملف النص اللي بتفتحه عشان تقرا منه سؤال بيتقرأ جوه المتصفح على جهازك، والملف نفسه مش بيتبعت ولا بيتحفظ.</li>
       <li>مفيش حسابات ولا تسجيل دخول، ومفيش خادم بيستقبل أي حاجة.</li>
     </ul>
     <h3>حارس الخصوصية</h3>
@@ -70,7 +70,7 @@
     <h2>٣. شروط الاستخدام</h2>
     <ul>
       <li><b>نموذج أولي:</b> التطبيق في مرحلة تجريبية. ممكن يتغير أو يتوقف في أي وقت، ومفيش أي ضمان لتوافره أو لخلوّه من الأخطاء.</li>
-      <li><b>مش استشارة ضريبية ولا قانونية:</b> الإجابات نصوص منقولة من نصوص منشورة، وبتتطبق على حالات بسيطة. الحالات المركبة محتاجة محاسب أو مستشار قانوني. الرقم النهائي المستحق بيتحدد على إقرارك وفي مأموريتك.</li>
+      <li><b>مش استشارة ضريبية ولا قانونية، والإجابة استرشادية:</b> الإجابة ملخص مبني على النص المنشور، ومش رأي ملزم ولا قرار رسمي؛ الرأي الملزم في حالتك هو رأي مصلحة الضرائب المصرية. الإجابات بتتطبق على حالات بسيطة، والحالات المركبة محتاجة محاسب أو مستشار قانوني. الرقم النهائي المستحق بيتحدد على إقرارك وفي مأموريتك.</li>
       <li><b>دقة المحتوى وحدوده:</b> كل مدخل معاه تاريخ التحقق من النص المنشور، وتاريخ سريانه، ورابط السند. النصوص بتتغير بقوانين واستدراكات، والمدخل ممكن يبقى قديم من غير ما التطبيق يعرف. راجع النص الرسمي دايمًا قبل أي قرار.</li>
       <li><b>حد المسؤولية:</b> التطبيق مقدَّم «زي ما هو» من غير ضمانات. المطوّر مش مسؤول عن أي خسارة أو غرامة أو قرار اتاخد على أساس إجابة من التطبيق، بالحد اللي بيسمح به القانون.</li>
       <li><b>الملكية الفكرية:</b> كود التطبيق مرخّص بترخيص MIT (ملف <code>LICENSE</code> في المستودع). نصوص القوانين نفسها وثائق رسمية منشورة. تراخيص المكوّنات المستخدمة (Tesseract، transformers.js، onnxruntime-web، الموديل، بيانات اللغة) مذكورة في <code>THIRD-PARTY-NOTICES.md</code>.</li>
@@ -85,10 +85,10 @@
   <div class="card en" dir="ltr">
     <h2 style="margin-top:0;border:0;padding:0">About, privacy and terms — short English version</h2>
     <p><b>Who runs this.</b> Muyassir is a prototype built by Ahmed Elroby as an individual, for the “tax facilitation assistant” track of an AI-in-public-finance hackathon. It is <b>not</b> a government product and is not affiliated with, endorsed by, or acting for the Egyptian Tax Authority or the Ministry of Finance.</p>
-    <p><b>What it stores.</b> Everything stays in your browser: the export list (<code>muyassir.handoff.v1</code>: the question text, its time, the reason it was handed off, and up to three previous exchanges as context), the local review (<code>muyassir.review.v1</code>), an anonymous counter (<code>muyassir.stats.v2</code>: counts and entry ids only, never the question), and two flags about the optional model. Nothing is encrypted at rest; browser origin isolation is the only protection. There is no server, no account, no analytics, no third-party script, and no request to any other domain. Delete it with “Delete all my data”, or export it first as JSON.</p>
+    <p><b>What it stores.</b> Everything stays in your browser: the export list (<code>muyassir.handoff.v1</code>: the question text, its time, the reason it was handed off, and up to three previous exchanges as context), the local review (<code>muyassir.review.v1</code>), an anonymous counter (<code>muyassir.stats.v2</code>: counts and entry ids only, never the question), and two flags about the optional model. Nothing is encrypted at rest; browser origin isolation is the only protection. There is no server, no account, no analytics, no third-party script, and no request to any other domain. A text file you open to read a question is read in the page on your device and is never uploaded or stored. Delete it with “Delete all my data”, or export it first as JSON.</p>
     <p><b>Privacy guard.</b> Questions containing a 14-digit national ID, a 9-digit tax registration number in a tax context, an Egyptian mobile number, or an email address are refused before matching, before storage and before any export. Names and addresses typed without digits are not detected, so do not type personal data.</p>
     <p><b>Legal frame.</b> Egyptian Personal Data Protection Law 151 of 2020 and its executive regulations (Ministerial Decree 816 of 2025). Processing happens on your device, for the purpose of answering your question, on the basis of your own use of the app. You can access, correct and erase your data with the buttons in the app. Complaints: <a href="https://pdpc.gov.eg" rel="noopener">pdpc.gov.eg</a>. Not directed at children under 18.</p>
-    <p><b>Terms.</b> Prototype, provided as is, with no warranty of availability or accuracy. Not tax advice and not a substitute for the Tax Authority or an accountant; the final liability is settled on your return. Each entry carries the date it was checked and the date its rule took effect, and texts can be amended after that. Code licensed MIT (<code>LICENSE</code>); component licences are in <code>THIRD-PARTY-NOTICES.md</code>. Governing law: Egypt. Report content errors through the repository issues page.</p>
+    <p><b>Terms.</b> Prototype, provided as is, with no warranty of availability or accuracy. Every answer and every figure is indicative: a summary built on the published text, not a binding opinion or an official ruling, and the binding position on a case is the Egyptian Tax Authority's. Not tax advice and not a substitute for the Tax Authority or an accountant; the final liability is settled on your return. Each entry carries the date it was checked and the date its rule took effect, and texts can be amended after that. Code licensed MIT (<code>LICENSE</code>); component licences are in <code>THIRD-PARTY-NOTICES.md</code>. Governing law: Egypt. Report content errors through the repository issues page.</p>
   </div>
 
   <a class="back" href="./index.html">رجوع للتطبيق</a>

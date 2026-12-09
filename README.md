@@ -10,7 +10,7 @@ Five tabs:
 
 | Tab | What it does |
 | --- | --- |
-| المحادثة (Chat) | Ask a question in Arabic or English, typed or read from a picture. Every answer arrives with a source card. |
+| المحادثة (Chat) | Ask a question in Arabic or English, typed, read from a picture, or read from a plain text file. Every answer arrives with a source card, and the card states that the answer is indicative and not a binding opinion. |
 | الحاسبة (Calculators) | Salary tax, the simplified turnover regime, and VAT. |
 | سجل المصادر (Source log) | All 13 entries with law, article, validity and a live/ended tag. Each row carries the date that entry was last checked against its own published text, because they were not all checked on the same day. |
 | تصدير الأسئلة (Export) | Every question the app refused, with its timestamp and the reason, kept on the device in a list the user controls. Nothing is sent: the user can copy it, download it, or open a `mailto:` / `wa.me` draft. |
@@ -76,7 +76,7 @@ npm test
 ## What it is not
 
 - **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 13 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
-- **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
+- **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office. Every answer card and calculator result also states, on the card itself, that it is indicative: a summary built on the published text, not a binding opinion or an official ruling, with the Authority's position on a case as the binding one.
 - **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
 - **Not connected.** No accounts, no analytics, no telemetry, no third-party scripts, no fonts or libraries from a CDN. Every file the page asks for, including the model weights, is served from its own folder on the same host.
@@ -136,6 +136,7 @@ index.html                        the whole app: HTML, CSS and JS in one file
 manifest.json                     web app manifest (name, icons, standalone display)
 sw.js                             service worker: caches the app shell, and the model once used
 ai-index.json                     the 12 entry vectors the model uses and 14 out-of-coverage probes (95 KB)
+entries.json                      decisions added without touching the code; shape and rules in INTEGRATION.md
 transformers.min.js               @huggingface/transformers, the model runtime (Apache-2.0)
 ort-wasm-simd-threaded.asyncify.mjs   ONNX Runtime Web loader (MIT)
 ort-wasm-simd-threaded.asyncify.wasm.gz   ONNX Runtime Web WASM binary, gzipped (6.6 MB)
@@ -146,9 +147,10 @@ icon-192.png                      PWA icon (192)
 icon-512.png                      PWA icon (512)
 icon-512-maskable.png             PWA icon, maskable safe zone (512)
 README.md                         this file
+INTEGRATION.md                    how the app sits inside the Authority's site, the entries.json shape, adding a decision without a rebuild
 ```
 
-When you change `index.html`, bump the `CACHE` name in `sw.js` (currently `muyassir-shell-v6`) so installed copies pick up the new version.
+When you change `index.html` or `app.js`, bump the `CACHE` name in `sw.js` (currently `muyassir-shell-v9`) so installed copies pick up the new version.
 
 ## Coverage
 
