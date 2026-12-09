@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.3.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.4.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -50,7 +50,7 @@ const LAW_IDS = {
   "vat-rate":"149/2026", "vat-registration":"67/2016", "dividends":"151/2026",
   "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023",
   "objection":"206/2020", "tax-refund":"206/2020", "assessment-limit":"206/2020",
-  "no-dues":"206/2020"
+  "no-dues":"206/2020", "settle-unregistered":"5/2025"
 };
 const KB = [
 { id:"salary-brackets",
@@ -206,7 +206,15 @@ const KB = [
       a:"You may ask the Authority for a certificate that you owe no tax or other amounts, and it must issue the certificate within 40 days of the request, after checking that nothing is outstanding (Art. 50).\n- Set-off applies by force of law between what the Authority owes you and what you owe under any tax law the Authority applies or any administrative body under the Ministry of Finance.\n- Government units, local administration units, public bodies, public-sector companies and public-business-sector companies may not pay you any money before checking that you owe no tax or other amounts.\n- So where something is outstanding, the certificate is not issued until it is paid or set off; it is proof that nothing is due, not a way around paying."},
   keys:["براءة ذمة","شهادة براءة الذمة","براءه ذمه","مستحقات ضريبية","مقاصة","شهادة عدم وجود مستحقات","مخالصة"],
   keysEn:["certificate of no dues","tax clearance","clearance certificate","set-off","outstanding tax"],
-  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} }
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} },
+{ id:"settle-unregistered",
+  ar:{t:"تسوية أوضاع غير المسجلين (قانون 5 لسنة 2025): انتهت مواعيدها",
+      a:"قانون 5 لسنة 2025 اتعمل عشان اللي بيزاول نشاط ومش مسجل في الضرايب، وسريانه بدأ 13 فبراير 2025، يعني اليوم اللي بعد نشره في الجريدة الرسمية عدد 6 مكرر (و) بتاريخ 12 فبراير 2025 (م 11).\n- م 2: مفيش محاسبة ضريبية لغير المسجلين عن الفترات اللي قبل 13 فبراير 2025 (ضريبة دخل، قيمة مضافة، دمغة، رسم تنمية موارد مالية)، والتاريخ ده بيتحسب بداية مزاولة النشاط حكمًا في تطبيق قانوني الدخل والقيمة المضافة. بشروط: تقديم طلب التسجيل خلال 3 شهور من تاريخ العمل بالقانون، وميكونش المصلحة بدأت إجراءات ضد طالب التسجيل قبل التاريخ ده، وتقديم كل مستندات التسجيل على المنظومات الإلكترونية.\n- م 3: اللي مقدمش إقرارات عن أي فترة من 2020 لحد ما قبل 13 فبراير 2025 يقدر يقدمها، واللي قدم يقدر يقدم إقرارات معدلة، من غير مقابل تأخير ولا ضريبة إضافية عن الفترة اللي بين الإقرار الأصلي والمعدل، بشرط التقديم خلال 6 شهور من تاريخ العمل بالقانون.\n- م 4–7: مواد لإنهاء المنازعات عن فترات قبل 1 يناير 2020، وللتصرفات العقارية والأوراق المالية، وليها شروطها ومواعيدها.\nالمواعيد: 3 شهور من 13 فبراير 2025، واتمدت مرة واحدة بقرار وزير المالية 167 لسنة 2025 ثلاثة شهور كمان، من 13 مايو 2025 لحد 12 أغسطس 2025، والقرار شمل ميعاد طلب التسجيل في م 2 وميعاد طلبات إنهاء المنازعة في م 6. القانون ما بيسمحش بمد تاني.\nيعني النهارده المواعيد قفلت: اللي سجل وسوّى في الميعاد استفاد وحقه ثابت، واللي مدخلش في الميعاد مبقى ليه استفادة من القانون ده. والمادة 8 بتنص إن إنهاء المنازعة مش بيرجّع فلوس اتدفعت قبل كده."},
+  en:{t:"Settling unregistered taxpayers (Law 5 of 2025): the deadlines have passed",
+      a:"Law 5 of 2025 was made for people carrying on an activity without being registered for tax. It took effect on 13 February 2025, the day after it was published in the Official Gazette, issue 6 bis (و) of 12 February 2025 (Art. 11).\n- Art. 2: no tax assessment against unregistered persons for periods before 13 February 2025 (income tax, VAT, stamp duty, the state resources development fee), and that date counts as the start of activity under the income tax and VAT laws. Conditions: apply to register within three months of the law taking effect, no action had been taken against the applicant before that date, and all registration documents filed on the Authority's electronic systems.\n- Art. 3: anyone who had not filed returns for any period from 2020 up to before 13 February 2025 may file them, and anyone who did file may file amended returns, with no delay compensation or additional tax for the gap between the original and the amended return, provided the filing is done within six months of the law taking effect.\n- Arts. 4-7: provisions for ending disputes over periods before 1 January 2020, and for property and securities disposals, each with its own conditions and deadlines.\nDeadlines: three months from 13 February 2025, extended once by the Minister of Finance's Decision 167 of 2025 for three more months, from 13 May 2025 to 12 August 2025, and that decision covered the registration application in Art. 2 and the dispute-closing requests in Art. 6. The law allows no second extension.\nSo the windows have closed: whoever registered and settled in time keeps the benefit, and whoever did not gets nothing from this law now. Art. 8 also says that closing a dispute gives no right to a refund of money already paid."},
+  keys:["تسوية","تسوية الأوضاع","تسوية الممولين","تسوية الملف الضريبي","غير المسجلين","غير مسجل","مش مسجل","مش مسجل في الضرايب","قانون 5 لسنة 2025","قانون 5","التسجيل المتأخر","تسجيل متأخر","بداية مزاولة النشاط","فترات سابقة","سنين فاتت","ضريبة عن سنين فاتت","إقرارات معدلة","قرار 167 لسنة 2025","مد المدة"],
+  keysEn:["settle unregistered","unregistered taxpayer","law 5 of 2025","late registration","start of activity","previous tax periods","amended returns","settlement of status","ministerial decision 167 of 2025"],
+  src:{law:"قانون 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين، ومعه قرار وزير المالية 167 لسنة 2025 بمد المدة", art:"المواد 2 و3 و6 و8 و11 (ومعاها المواد 4–7 لإنهاء المنازعات)", from:"من 13 فبراير 2025 (اليوم التالي للنشر)، والمواعيد انتهت في 12 أغسطس 2025", status:"ended", verified:"2026-12-09", url:"https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf", urlLabel:"نص القانون 5 لسنة 2025 (مصلحة الضرائب)", note:"القانون نفسه ساري، لكن المواعيد اللي كان بيمنحها انتهت. المدة اتمدت مرة واحدة بقرار وزير المالية 167 لسنة 2025 المنشور في الجريدة الرسمية 10 مايو 2025، وبيان المصلحة بتاريخ 10 مايو 2025 بيحدد المد من 13 مايو 2025 لحد 12 أغسطس 2025."} }
 ];
 
 /* ================= i18n ================= */
@@ -621,7 +629,9 @@ const MARGIN = 1.25;
 const INTENTS = [
   {id:"registration", label:"التسجيل", en:"registration",
    re:/(تسجيل|اسجل|بسجل|مسجل|ملزم|سجل في الضريبه|registration|register)/,
-   allow:["vat-registration","tax-card"]},
+   /* the settlement entry is also about registering, and that card has to be able to answer a
+      question about someone who was never registered at all */
+   allow:["vat-registration","tax-card","settle-unregistered"]},
   {id:"rate", label:"النسبة", en:"the rate",
    re:/(نسبه|سعر|كام في الميه|٪|%|rate|percent)/,
    allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets"]}
