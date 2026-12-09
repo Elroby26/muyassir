@@ -32,14 +32,32 @@ const validEntry = api.validEntry;
 const lawIdOf = api.lawIdOf;
 const cover = api.cover;
 
-test('the knowledge base holds the 18 entries and they rest on 10 different laws', () => {
+test('the knowledge base holds the 20 entries and they rest on 10 different laws', () => {
   /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
      no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
      entry count grew and the law count did not. 1.3.1 added the Law 5 of 2025 settlement entry,
-     which cites a law the base did not hold before, so both counts moved. */
-  assert.equal(KB.length, 18);
+     which cites a law the base did not hold before, so both counts moved. 1.5.0 added the two
+     Law 149 of 2026 entries (Art. 28 bis and Art. 30/1/3), and that law was already cited by the
+     VAT rate entry, so the entry count moved and the law count did not. */
+  assert.equal(KB.length, 20);
   const laws = new Set(KB.map(lawIdOf));
   assert.equal(laws.size, 10, 'the single law count the interface shows must be 10, not 12 or 6');
+});
+
+test('every entry has a vector in the semantic index, and every vector names an entry', () => {
+  /* the model can only choose an entry it holds a vector for; an entry added without a rebuild is
+     reachable by the keyword scorer only, which is the gap 1.5.0 closed. */
+  const ix = JSON.parse(fs.readFileSync(path.join(root, 'ai-index.json'), 'utf8'));
+  const ids = new Set(KB.map(e => e.id));
+  const missing = [...ids].filter(id => !ix.entries[id]);
+  const orphan = Object.keys(ix.entries).filter(id => !ids.has(id));
+  assert.deepEqual(missing, [], 'every entry must have a vector');
+  assert.deepEqual(orphan, [], 'the index must not carry vectors for entries that no longer exist');
+  for (const [id, v] of Object.entries(ix.entries)) {
+    assert.equal(v.length, ix.dim, id + ' vector length must match the declared dimension');
+  }
+  assert.ok(Array.isArray(ix.probes) && ix.probes.length > 0, 'the out-of-coverage probes are kept');
+  for (const p of ix.probes) assert.equal(p.v.length, ix.dim);
 });
 
 test('every entry routes to itself from its own Arabic and English title', () => {
