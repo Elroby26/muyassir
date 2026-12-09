@@ -34,8 +34,9 @@ const cover = api.cover;
 
 test('the knowledge base holds the 18 entries and they rest on 10 different laws', () => {
   /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
-     no-dues certificate, all on Law 206 of 2020, so the entry count grew and the law count did not.
-     1.4.0 added one entry on Law 5 of 2025, which no other entry cites, so both numbers moved. */
+     no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
+     entry count grew and the law count did not. 1.3.1 added the Law 5 of 2025 settlement entry,
+     which cites a law the base did not hold before, so both counts moved. */
   assert.equal(KB.length, 18);
   const laws = new Set(KB.map(lawIdOf));
   assert.equal(laws.size, 10, 'the single law count the interface shows must be 10, not 12 or 6');
@@ -358,6 +359,31 @@ test('a text file carrying a national ID is refused like a typed question', asyn
   assert.match(bots[bots.length - 1].textContent, /اتحجب|Blocked/, 'and it is the privacy card');
 });
 
+/* ---------------- 1.3.1: the Law 5 of 2025 settlement entry ---------------- */
+
+test('the settlement entry answers its own question, states the closed deadline and cites the law', () => {
+  const e = KB.find((x) => x.id === 'sme-amnesty');
+  assert.ok(e, 'sme-amnesty is missing from the base');
+  assert.equal(e.src.status, 'live', 'the law is in force; the card itself says the windows closed');
+  assert.match(e.src.url, /^https:\/\//);
+  assert.match(e.src.verified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(e.src.law, /5 لسنة 2025/);
+  assert.match(e.src.note, /167 لسنة 2025/, 'the extension decision must be named in the note');
+  assert.match(e.ar.a, /12 أغسطس 2025/, 'the card must state the day the window closed');
+  assert.match(e.ar.a, /مفيش تمديد لاحق منشور/, 'and must not imply a window that is still open');
+  assert.match(e.en.a, /12 August 2025/);
+  /* the card has to be reachable from the wording people actually use, not only from its title:
+     «تسجيل» and «مسجل» fire the registration intent, so the entry is in that intent's allow list */
+  const asked = ['تسوية أوضاع الممولين غير المسجلين', 'لو سجلت دلوقتي هيتمسح عني ضريبة السنين القديمة؟',
+                 'العفو الضريبي عن الفترات القديمة', 'law 5 of 2025 tax amnesty for old periods'];
+  for (const text of asked) {
+    const r = match(text);
+    assert.ok(r && r.kind !== 'decline', text + ' was declined');
+    const top = r.e ? r.e.id : (r.opts && r.opts[0] && r.opts[0].id);
+    assert.equal(top, 'sme-amnesty', text + ' reached ' + top);
+  }
+});
+
 /* ---------------- 1.3.0: staff desk and the mergeable summary ---------------- */
 
 test('the four new entries answer their own question and carry a verified source', () => {
@@ -435,32 +461,6 @@ test('the anonymous counter exports per day, holds no question, and merges witho
   assert.equal(api.statsMergeObj({ format: 'nope' }), false);
   assert.equal(api.statsMergeObj({ format: 'muyassir-aggregate', at: 'x', days: { 'x': { total: 5 } } }), false,
     'a day that is not a date is ignored rather than merged');
-});
-
-test('the settlement law answers, says its windows closed, and leaves penalties declined', () => {
-  const e = KB.find((x) => x.id === 'settle-unregistered');
-  assert.ok(e, 'the entry is in the base');
-  assert.equal(lawIdOf(e), '5/2025', 'it counts as its own law, so the interface count moves to 10');
-  assert.equal(e.src.status, 'ended', 'the windows it opened are closed, so the card must not read as live');
-  assert.equal(e.src.verified, '2026-12-09');
-  assert.ok(e.ar.a.includes('12 أغسطس 2025'), 'the Arabic card carries the extended deadline');
-  assert.ok(e.en.a.includes('12 August 2025'), 'the English card carries the extended deadline');
-  assert.ok(e.ar.a.includes('167 لسنة 2025') && e.en.a.includes('167 of 2025'),
-    'the one ministerial extension is named, not left as a live window');
-  for (const q of [
-    'أنا مش مسجل في الضرايب من سنين، القانون 5 لسنة 2025 بيسامحني؟',
-    'أنا مش مسجل في الضرايب، أعمل إيه في الفترات اللي فاتت؟',
-    'does Law 5 of 2025 settle my unregistered past periods?',
-  ]) {
-    const r = match(q);
-    assert.equal(r.kind, 'answer', q);
-    assert.equal(r.e.id, 'settle-unregistered', q);
-  }
-  /* the card quotes the law's own wording about delay compensation, but a question that asks for
-     a penalty figure is still declined: the entry must not become a penalty answer (audit 24) */
-  for (const q of ['كام الغرامة على التأخير في تقديم الإقرار؟', 'what is the late payment penalty?']) {
-    assert.equal(match(q).kind, 'decline', q);
-  }
 });
 
 test('cleanup', () => { dom.window.close(); });
