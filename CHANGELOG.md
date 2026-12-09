@@ -1,4 +1,27 @@
 # Changelog
+## 1.5.0 — 9 December 2026
+
+Two entries from the July 2026 VAT amendments, and the semantic index rebuilt over all of them.
+
+- **Deferring VAT on machinery and medical devices (Law 149 of 2026, Art. 28 bis, with Art. 3).**
+  Payment of the VAT on machinery, equipment and medical devices imported or bought in the local
+  market by factories and production units for industrial production is suspended for one year from
+  customs release or from the purchase, extendable for justified reasons to three years in total. If
+  the Authority establishes that they were used in industrial production in that period they are
+  exempt, and the producer may then not dispose of them for other purposes within the five years
+  after the exemption before notifying the Authority and paying the tax due. If the period passes
+  without industrial use, the tax and the additional tax fall due from the release or purchase date
+  until payment.
+- **VAT credit balance refund for small businesses (Law 149 of 2026, Art. 30 para 1 item 3).** The
+  general rule is a credit balance outstanding for more than four consecutive tax periods; for
+  taxpayers under Law 6 of 2025 the balance may be claimed once more than three months have passed.
+- **Semantic index rebuilt.** `ai-index.json` now carries a vector for every one of the 20 entries,
+  plus the 14 out-of-coverage probes, built with the same model files the browser loads
+  (`tools/build-index.mjs`). Before this, five entries had no vector and were keyword-only.
+- Both entries carry the law, the article, the in-force date (29 July 2026, the day after
+  publication in the Official Gazette of 28 July 2026) and the official PDF.
+
+Version 1.5.0, service worker cache v14.
 ## 1.4.2 — 9 December 2026
 
 Puts two things back on the settlement card that the restore left out.
