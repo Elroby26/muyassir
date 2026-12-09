@@ -32,13 +32,13 @@ const validEntry = api.validEntry;
 const lawIdOf = api.lawIdOf;
 const cover = api.cover;
 
-test('the knowledge base holds the 17 entries and they rest on 9 different laws', () => {
+test('the knowledge base holds the 18 entries and they rest on 10 different laws', () => {
   /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
-     no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
-     entry count grew and the law count did not. */
-  assert.equal(KB.length, 17);
+     no-dues certificate, all on Law 206 of 2020, so the entry count grew and the law count did not.
+     1.4.0 added one entry on Law 5 of 2025, which no other entry cites, so both numbers moved. */
+  assert.equal(KB.length, 18);
   const laws = new Set(KB.map(lawIdOf));
-  assert.equal(laws.size, 9, 'the single law count the interface shows must be 9, not 12 or 6');
+  assert.equal(laws.size, 10, 'the single law count the interface shows must be 10, not 12 or 6');
 });
 
 test('every entry routes to itself from its own Arabic and English title', () => {
@@ -435,6 +435,32 @@ test('the anonymous counter exports per day, holds no question, and merges witho
   assert.equal(api.statsMergeObj({ format: 'nope' }), false);
   assert.equal(api.statsMergeObj({ format: 'muyassir-aggregate', at: 'x', days: { 'x': { total: 5 } } }), false,
     'a day that is not a date is ignored rather than merged');
+});
+
+test('the settlement law answers, says its windows closed, and leaves penalties declined', () => {
+  const e = KB.find((x) => x.id === 'settle-unregistered');
+  assert.ok(e, 'the entry is in the base');
+  assert.equal(lawIdOf(e), '5/2025', 'it counts as its own law, so the interface count moves to 10');
+  assert.equal(e.src.status, 'ended', 'the windows it opened are closed, so the card must not read as live');
+  assert.equal(e.src.verified, '2026-12-09');
+  assert.ok(e.ar.a.includes('12 أغسطس 2025'), 'the Arabic card carries the extended deadline');
+  assert.ok(e.en.a.includes('12 August 2025'), 'the English card carries the extended deadline');
+  assert.ok(e.ar.a.includes('167 لسنة 2025') && e.en.a.includes('167 of 2025'),
+    'the one ministerial extension is named, not left as a live window');
+  for (const q of [
+    'أنا مش مسجل في الضرايب من سنين، القانون 5 لسنة 2025 بيسامحني؟',
+    'أنا مش مسجل في الضرايب، أعمل إيه في الفترات اللي فاتت؟',
+    'does Law 5 of 2025 settle my unregistered past periods?',
+  ]) {
+    const r = match(q);
+    assert.equal(r.kind, 'answer', q);
+    assert.equal(r.e.id, 'settle-unregistered', q);
+  }
+  /* the card quotes the law's own wording about delay compensation, but a question that asks for
+     a penalty figure is still declined: the entry must not become a penalty answer (audit 24) */
+  for (const q of ['كام الغرامة على التأخير في تقديم الإقرار؟', 'what is the late payment penalty?']) {
+    assert.equal(match(q).kind, 'decline', q);
+  }
 });
 
 test('cleanup', () => { dom.window.close(); });
