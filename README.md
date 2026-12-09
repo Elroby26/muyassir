@@ -12,25 +12,25 @@ Five tabs:
 | --- | --- |
 | المحادثة (Chat) | Ask a question in Arabic or English, typed, read from a picture, or read from a plain text file. Every answer arrives with a source card, and the card states that the answer is indicative and not a binding opinion. |
 | الحاسبة (Calculators) | Salary tax, the simplified turnover regime, and VAT. |
-| سجل المصادر (Source log) | All 18 entries with law, article, validity and a live/ended tag. Each row carries the date that entry was last checked against its own published text, because they were not all checked on the same day. |
+| سجل المصادر (Source log) | All 20 entries with law, article, validity and a live/ended tag. Each row carries the date that entry was last checked against its own published text, because they were not all checked on the same day. |
 | تصدير الأسئلة (Export) | Every question the app refused, with its timestamp and the reason, kept on the device in a list the user controls. Nothing is sent: the user can copy it, download it, or open a `mailto:` / `wa.me` draft. |
 | مكتب الموظف (Staff desk) | The staff side of the same file. Open a citizen's export, give each question a status and a note, attach a sourced answer from the knowledge base, and download a reply file. The citizen opens that file from the Export tab and reads the answer in the chat, with its law, article and link. |
 
 Every answer card carries the law, the article, the date the rule took effect, a `ساري` / `منتهي السريان` tag, the date it was last checked against the published text, and a link to that text.
 
-When the question falls outside the 18 entries, the app does not guess: it says it has no sourced answer and logs the question for a person.
+When the question falls outside the 20 entries, the app does not guess: it says it has no sourced answer and logs the question for a person.
 
 One entry (`sme-old-flat`) is deliberately kept to show a repealed rule: the old flat EGP 1,000 / 2,500 / 5,000 amounts for small businesses, which ended on 28 February 2025. Ask for it and the card comes back with the ended tag and the date the rule stopped.
 
 ## The local model (the default path)
 
-The app answers by semantic matching: a small language model runs **inside the browser, on the device**, and its only job is to decide which of the 18 entries a question is about. It is the default path, not a switch to be found: the app fetches it on the first visit, and every question goes through it once it is ready. A deterministic keyword scorer over the same 18 entries runs underneath as the verifier and as the fallback. It answers while the model is still downloading, and it answers for good if the model cannot run on that device. The chat view carries one control, **المحرك الدلالي**, which pauses the engine and returns to keyword matching.
+The app answers by semantic matching: a small language model runs **inside the browser, on the device**, and its only job is to decide which of the 20 entries a question is about. It is the default path, not a switch to be found: the app fetches it on the first visit, and every question goes through it once it is ready. A deterministic keyword scorer over the same 20 entries runs underneath as the verifier and as the fallback. It answers while the model is still downloading, and it answers for good if the model cannot run on that device. The chat view carries one control, **المحرك الدلالي**, which pauses the engine and returns to keyword matching.
 
 Two rules still hold from the 1.1 build: the engine never downloads on a connection the visitor pays for by the megabyte (cellular, save-data, 2G/3G, or a browser that reports no connection type), where the same control becomes a one-tap download; and the choice to turn it off is remembered.
 
 - **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights, stored in the repo gzipped at 81 MB). The browser runs it with ONNX Runtime Web (WASM), inside the page.
 - **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
-- **What it never does:** it never writes an answer. It produces a vector for the question, compares it with the pre-computed vectors it was built with (12 of them: one per entry the model can answer, with the repealed flat-amount entry keyword-only), and returns an entry id. The five entries added in 1.3.0 and 1.3.1 have no vector yet, so the model cannot choose them: they are reached by the keyword scorer under it until the index is rebuilt with the model present (`tools/fetch-model.sh`, then the embedding pass that wrote `ai-index.json`). The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
+- **What it never does:** it never writes an answer. It produces a vector for the question, compares it with the pre-computed vectors it was built with (20 of them, one for every entry), and returns an entry id. The index is rebuilt with `tools/build-index.mjs` after any entry is added or reworded; it loads the same quantised model the browser loads (`tools/fetch-model.sh` fetches the weights) and writes `ai-index.json`, including the out-of-coverage probes the app compares a question against before it answers. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
 - **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The tab «بياناتي على الجهاز» shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. On the first visit the app fetches the model from its own folder once the first paint is idle, so the page is usable and answerable immediately, decompresses it in the browser, and the service worker keeps it: after that the model loads from the device and works with no connection. A download that fails (offline, a proxy, a device that cannot run it) does not switch the engine off: the next visit and the next `online` event try again, and keyword matching answers in the meantime.
 - **Turn it off:** the same control unloads it, returns to keyword matching, and the choice is remembered. Nothing else in the app depends on the model.
 
@@ -59,7 +59,7 @@ npm test
 
 `tests/app.test.mjs` loads the real `index.html` and `app.js` in a DOM (jsdom) and checks, against the shipped code rather than a copy:
 
-- the knowledge base holds 18 entries resting on 10 different laws, and every entry routes to itself from its own Arabic and English title;
+- the knowledge base holds 20 entries resting on 10 different laws, and every entry routes to itself from its own Arabic and English title;
 - the questions the audit used to expose bad routing: a VAT-registration question must reach the registration entry and not the 14% rate card, a rate question must still reach the rate card, and an out-of-coverage question (foreign tax, rent, penalties, customs, social insurance, shares, inheritance, a startup exemption, a non-tax question) must be declined instead of answered;
 - no question can produce a confidence outside 0..1, and a card only claims a strong match when the entry covers the question's words;
 - the amount parser: thousands separators (`,` `٬` space, `1.200.000`), Arabic-Indic digits, «ألف» and «مليون» scaling, the app's own English example;
@@ -75,7 +75,7 @@ npm test
 
 ## What it is not
 
-- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 18 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
+- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 20 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office. Every answer card and calculator result also states, on the card itself, that it is indicative: a summary built on the published text, not a binding opinion or an official ruling, with the Authority's position on a case as the binding one.
 - **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
@@ -102,7 +102,7 @@ The same file is the staff member's side of the exchange. In the tab «مكتب 
 member of staff opens the citizen's export — the JSON from «بياناتي على الجهاز», or the text file
 from the Export tab, or a reply file from an earlier round — and works through the questions:
 a status (open, answered, needs a source), a sourced answer picked from the knowledge base itself,
-and a note. Nothing is typed from memory: the answer the staff member attaches is one of the 18
+and a note. Nothing is typed from memory: the answer the staff member attaches is one of the 20
 entries, with its law, article, validity date and link already on it.
 
 «نزّل ملف الرد» (Download the reply) writes one file with two layers: the readable part a person
@@ -170,7 +170,7 @@ Opening `index.html` by double-click still works for a quick look at everything 
 index.html                        the whole app: HTML, CSS and JS in one file
 manifest.json                     web app manifest (name, icons, standalone display)
 sw.js                             service worker: caches the app shell, and the model once used
-ai-index.json                     the 12 entry vectors the model uses and 14 out-of-coverage probes (95 KB)
+ai-index.json                     the 20 entry vectors the model uses and 14 out-of-coverage probes (111 KB)
 entries.json                      decisions added without touching the code; shape and rules in INTEGRATION.md
 transformers.min.js               @huggingface/transformers, the model runtime (Apache-2.0)
 ort-wasm-simd-threaded.asyncify.mjs   ONNX Runtime Web loader (MIT)
@@ -189,7 +189,7 @@ When you change `index.html` or `app.js`, bump the `CACHE` name in `sw.js` (curr
 
 ## Coverage
 
-18 entries resting on 10 different laws: income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, the 5% e-invoice incentive, and, added in 1.3.0 from the procedures law, the objection to an assessment (30 days, Arts. 55 and 56), the refund of tax paid in excess (45 days, Art. 53), the five-year limit on assessment (Art. 44), the certificate of no outstanding tax (40 days, Art. 50), and, added in 1.3.1, the Law 5 of 2025 settlement of unregistered taxpayers and old periods, whose registration and dispute-closing windows closed on 12 August 2025. The four entries added in 1.3.0 were read off the Authority's own PDF of Law 206 of 2020, page by page, because that PDF carries no text layer.
+20 entries resting on 10 different laws: income tax brackets and the personal exemption, the annual return deadline, the payroll declaration (form 4), the simplified regime up to EGP 20m (Law 6 of 2025), the repealed flat amounts, the corporate rate, the VAT rate, the VAT registration threshold, dividends, the 2.5% property disposal tax, investment incentives (Law 72 of 2017), the tax card, the 5% e-invoice incentive, and, added in 1.3.0 from the procedures law, the objection to an assessment (30 days, Arts. 55 and 56), the refund of tax paid in excess (45 days, Art. 53), the five-year limit on assessment (Art. 44), the certificate of no outstanding tax (40 days, Art. 50), and, added in 1.3.1, the Law 5 of 2025 settlement of unregistered taxpayers and old periods, whose registration and dispute-closing windows closed on 12 August 2025, and, added in 1.5.0 from Law 149 of 2026, the deferral of VAT on machinery, equipment and medical devices used in industrial production (Art. 28 bis, with Art. 3) and the VAT credit-balance refund threshold for taxpayers under Law 6 of 2025 (Art. 30 para 1 item 3). The four entries added in 1.3.0 were read off the Authority's own PDF of Law 206 of 2020, page by page, because that PDF carries no text layer.
 
 Known gaps, which the app declines on: foreign tax, rental income in detail, capital gains in detail, penalties and delay compensation, customs, transfer pricing, social insurance.
 
