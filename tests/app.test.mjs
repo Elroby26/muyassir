@@ -291,6 +291,7 @@ test('the answer badge says summary, never a copy (1.2.1, 1.2.2)', () => {
     assert.ok(!/منسوخ حرفي|word for word/i.test(T[lang].verifiedDef), lang + ' tooltip still claims a verbatim copy');
     assert.ok(!/منقول|copied/i.test(T[lang].aiMatchline), lang + ' match line still claims a copy');
     assert.ok(!/منقول|copied/i.test(T[lang].bVerifiedUnit), lang + ' header badge still claims a copy');
+    assert.ok(!/منقول|copied/i.test(T[lang].aiSub), lang + ' engine card still claims a copy');
   }
   assert.ok(/ملخص/.test(T.ar.verified), 'the Arabic badge names a summary');
   assert.ok(/summary/i.test(T.en.verified), 'the English badge names a summary');

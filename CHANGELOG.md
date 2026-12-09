@@ -1,4 +1,14 @@
 # Changelog
+## 1.2.3 — 9 December 2026
+
+One wording fix, no behaviour change. The engine card's not-yet-loaded state still said
+«ونص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور في الحالتين» / "the answer
+text, its source and its validity date are copied from the published text either way".
+That state is what a visitor sees before the model is ready, or for good on a metered
+connection, so it was the copy claim most likely to be read. Both languages now say
+«ونص الإجابة ملخص مبني على النص المنشور في الحالتين» / "the answer is a summary built on
+the published text either way". The badge test now covers this string too.
+
 ## 1.2.2 — 9 December 2026
 
 Four wording fixes, no behaviour change. 1.2.1 corrected the badge on the answer card;

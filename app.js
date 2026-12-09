@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.2.2";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.2.3";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-08";
@@ -302,7 +302,7 @@ const T = {
 };
 Object.assign(T.ar, {
   aiTitle:"المحرك الدلالي (المسار الأساسي)",
-  aiSub:"المطابقة الدلالية هي المسار الأساسي: موديل صغير بيشتغل جوه جهازك وبس، ووظيفته إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. لحد ما يجهز، أو لو مش متاح، التطبيق بيجاوب بالمطابقة بالكلمات المفتاحية، ونص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور في الحالتين.",
+  aiSub:"المطابقة الدلالية هي المسار الأساسي: موديل صغير بيشتغل جوه جهازك وبس، ووظيفته إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. لحد ما يجهز، أو لو مش متاح، التطبيق بيجاوب بالمطابقة بالكلمات المفتاحية، ونص الإجابة ملخص مبني على النص المنشور في الحالتين.",
   aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت. لحد ما يخلص، الإجابات بتيجي من المطابقة بالكلمات.",
   aiSubOn:"المحرك الدلالي شغال محليًا: بيحسب قرب سؤالك من كل مدخل، وبيقرر لو السؤال خارج التغطية. المطابقة بالكلمات شغالة معاه كمراجع بيكشف لما كلمات سؤالك مش موجودة في المدخل، وكبديل لما الموديل مش متأكد. والإجابة ملخص مبني على النص المنشور.",
   aiSubMetered:"الاتصال مقنّن (موبايل أو Save-Data أو شبكة بطيئة)، فمش هنزّل الـ٨٥ ميجا من غير موافقتك: لحد ما تدوس، الإجابات بتيجي من المطابقة بالكلمات. دوس الزرار لو عايز تشغّل المحرك الدلالي.",
@@ -325,7 +325,7 @@ Object.assign(T.ar, {
 });
 Object.assign(T.en, {
   aiTitle:"Semantic engine (the default path)",
-  aiSub:"Semantic matching is the default path: a small model runs inside your device only, and its job is choosing the entry that answers your question. It never writes an answer and never sends anything off the device. It downloads 85 MB once and then runs with no network. Until it is ready, or when it is not available, the app answers with keyword matching, and the answer text, its source and its validity date are copied from the published text either way.",
+  aiSub:"Semantic matching is the default path: a small model runs inside your device only, and its job is choosing the entry that answers your question. It never writes an answer and never sends anything off the device. It downloads 85 MB once and then runs with no network. Until it is ready, or when it is not available, the app answers with keyword matching, and the answer is a summary built on the published text either way.",
   aiSubLoading:"It downloads 85 MB once and keeps those files compressed on your device. While it runs it decompresses them in memory (about 135 MB), and after that it works with no network. Until it finishes, answers come from keyword matching.",
   aiSubOn:"The semantic engine runs locally: it scores how close your question is to each entry, and it decides whether the question is outside coverage. Keyword matching runs with it as the verifier that catches a question whose own words are missing from the entry, and as the fallback when the model is unsure. The answer text, its source and its validity date still come from the published text.",
   aiSubMetered:"This connection is metered, save-data or slow, so the 85 MB will not download without your say. Until you press the button, answers come from keyword matching.",
