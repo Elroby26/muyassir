@@ -32,8 +32,11 @@ const validEntry = api.validEntry;
 const lawIdOf = api.lawIdOf;
 const cover = api.cover;
 
-test('the knowledge base holds the 13 entries and they rest on 9 different laws', () => {
-  assert.equal(KB.length, 13);
+test('the knowledge base holds the 17 entries and they rest on 9 different laws', () => {
+  /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
+     no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
+     entry count grew and the law count did not. */
+  assert.equal(KB.length, 17);
   const laws = new Set(KB.map(lawIdOf));
   assert.equal(laws.size, 9, 'the single law count the interface shows must be 9, not 12 or 6');
 });
@@ -353,6 +356,85 @@ test('a text file carrying a national ID is refused like a typed question', asyn
   const bots = stream.querySelectorAll('.msg.bot');
   assert.equal(bots.length, before + 1, 'the question produced one card');
   assert.match(bots[bots.length - 1].textContent, /اتحجب|Blocked/, 'and it is the privacy card');
+});
+
+/* ---------------- 1.3.0: staff desk and the mergeable summary ---------------- */
+
+test('the four new entries answer their own question and carry a verified source', () => {
+  const ids = ['objection', 'tax-refund', 'assessment-limit', 'no-dues'];
+  for (const id of ids) {
+    const e = KB.find((x) => x.id === id);
+    assert.ok(e, id + ' is missing from the base');
+    assert.equal(e.src.status, 'live');
+    assert.match(e.src.url, /^https:\/\//, id + ' needs an https source link');
+    assert.match(e.src.verified, /^\d{4}-\d{2}-\d{2}$/, id + ' needs a verification date');
+    assert.ok(e.src.art && e.src.law, id + ' needs a law and an article');
+  }
+  const q = {
+    objection: 'الاعتراض على ربط الضريبة',
+    'tax-refund': 'رد الضريبة المسددة بالزيادة',
+    'assessment-limit': 'التقادم الضريبي',
+    'no-dues': 'شهادة براءة ذمة'
+  };
+  for (const [id, text] of Object.entries(q)) {
+    const r = match(text);
+    assert.equal(r.kind, 'answer', text + ' should be answered');
+    assert.equal(r.e.id, id, text + ' should reach ' + id);
+  }
+});
+
+test('a staff reply is a file the citizen can open back, with the source attached', () => {
+  api.setReview([
+    { q: 'قدمت طلب استرداد ضريبة ومردوش', status: 'answered', entryId: 'tax-refund', note: 'راجع المأمورية بالمستندات', why: '' },
+    { q: 'سؤال تاني لسه مفتوح', status: 'open', entryId: '', note: '', why: '' }
+  ]);
+  const text = api.revReplyText();
+  assert.ok(text.includes('--- muyassir-reply ---'), 'the reply carries its own marker');
+  assert.ok(text.includes('45'), 'the readable part carries the sourced answer');
+  const items = api.revParse(text);
+  assert.equal(items.length, 2, 'the reply reopens with both questions');
+  assert.equal(items[0].entryId, 'tax-refund', 'and keeps the attached entry');
+
+  const stream = w.document.getElementById('stream');
+  stream.innerHTML = '';
+  assert.equal(api.hoOpenReply(text), true, 'the citizen side accepts the reply');
+  assert.ok(stream.textContent.includes(T.ar.replyPill), 'it is marked as a staff reply');
+  assert.ok(stream.textContent.includes('راجع المأمورية بالمستندات'), 'the staff note is shown');
+  assert.ok(stream.textContent.includes('المادة 53'), 'the answer card carries its article');
+  assert.ok(stream.querySelector('a[href^="https://"]'), 'and its official link');
+  assert.ok(stream.textContent.includes(T.ar.replyStill), 'the unanswered question says so');
+});
+
+test('a reply file is refused when it is not one, or when a question carries personal data', () => {
+  assert.equal(api.hoOpenReply('hello'), false);
+  assert.equal(api.hoOpenReply('--- muyassir-reply ---\n{"format":"other","items":[]}'), false);
+  api.setReview([{ q: 'رقمي القومي 29901011234567', status: 'answered', entryId: 'no-dues', note: '', why: '' }]);
+  assert.equal(api.hoOpenReply(api.revReplyText()), false, 'a national ID never comes back through a reply');
+});
+
+test('the anonymous counter exports per day, holds no question, and merges without double counting', () => {
+  w.localStorage.setItem('muyassir.stats.v2', JSON.stringify({
+    total: 3, by: { 'tax-refund': 2, none: 1 }, last: '2026-12-09',
+    days: { '2026-12-09': { total: 3, by: { 'tax-refund': 2, none: 1 } } }
+  }));
+  const a = api.statsAggregate();
+  assert.equal(a.format, 'muyassir-aggregate');
+  assert.equal(a.days['2026-12-09'].total, 3);
+  assert.ok(!JSON.stringify(a).includes('ضريبة'), 'the summary carries no question text');
+  const other = {
+    format: 'muyassir-aggregate', v: 1, app: '1.3.0', at: '2026-12-09T20:00:00.000Z',
+    days: { '2026-12-09': { total: 2, by: { 'tax-refund': 1, 'no-dues': 1 } }, '2026-12-08': { total: 4, by: { none: 4 } } }
+  };
+  assert.equal(api.statsMergeObj(other), true);
+  const t = api.mergedTotals();
+  assert.equal(t.files, 1);
+  assert.equal(t.total, 6, 'the two devices add up');
+  assert.equal(t.by['tax-refund'], 1);
+  assert.equal(api.statsMergeObj(other), 'dup', 'the same file is not counted twice');
+  assert.equal(api.mergedTotals().total, 6);
+  assert.equal(api.statsMergeObj({ format: 'nope' }), false);
+  assert.equal(api.statsMergeObj({ format: 'muyassir-aggregate', at: 'x', days: { 'x': { total: 5 } } }), false,
+    'a day that is not a date is ignored rather than merged');
 });
 
 test('cleanup', () => { dom.window.close(); });
