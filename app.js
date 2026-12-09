@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.1.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.2.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-08";
@@ -301,19 +301,19 @@ const T = {
     gap3:"Is there a tax exemption for startups?", gap4:"Tax rate on listed share disposals"},
 };
 Object.assign(T.ar, {
-  aiTitle:"المطابقة الذكية",
-  aiSub:"المطابقة بالكلمات المفتاحية هي المسار الافتراضي، وشغّالة على جهازك من غير نت. لو حبيت، تقدر تشغّل كمان موديل لغوي صغير جوه التطبيق، ووظيفته بس إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز.",
-  aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت.",
-  aiSubOn:"الموديل شغال محليًا جوه التطبيق، وهو المسار اللي بيجاوب. البحث النصي بيفضل بديل لما الموديل مش موجود. نص الإجابة وسندها وتاريخ سريانها لسّه منقولين من النص المنشور.",
-  aiSubMetered:"الاتصال مش واي فاي (مقنّن أو مش معروف)، فمش هنزّل الموديل لوحده. دوس الزرار لو عايز تشغّله.",
-  aiLoad:"شغّل الموديل (~٨٥ ميجا تحميل)",
+  aiTitle:"المحرك الدلالي (المسار الأساسي)",
+  aiSub:"المطابقة الدلالية هي المسار الأساسي: موديل صغير بيشتغل جوه جهازك وبس، ووظيفته إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. لحد ما يجهز، أو لو مش متاح، التطبيق بيجاوب بالمطابقة بالكلمات المفتاحية، ونص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور في الحالتين.",
+  aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت. لحد ما يخلص، الإجابات بتيجي من المطابقة بالكلمات.",
+  aiSubOn:"المحرك الدلالي شغال محليًا: بيحسب قرب سؤالك من كل مدخل، وبيقرر لو السؤال خارج التغطية. المطابقة بالكلمات شغالة معاه كمراجع بيكشف لما كلمات سؤالك مش موجودة في المدخل، وكبديل لما الموديل مش متأكد. نص الإجابة وسندها وتاريخ سريانها لسه منقولين من النص المنشور زي ما هم.",
+  aiSubMetered:"الاتصال مقنّن (موبايل أو Save-Data أو شبكة بطيئة)، فمش هنزّل الـ٨٥ ميجا من غير موافقتك: لحد ما تدوس، الإجابات بتيجي من المطابقة بالكلمات. دوس الزرار لو عايز تشغّل المحرك الدلالي.",
+  aiLoad:"نزّل المحرك الدلالي (~٨٥ ميجا)",
   aiLoading:"بيتحمّل",
-  aiProgress:"بينزّل الموديل",
+  aiProgress:"بينزّل المحرك",
   aiCancel:"إلغاء التنزيل",
-  aiCancelled:"اتلغى التنزيل، ومش هينزل لوحده تاني.",
-  aiOff:"اقفل الموديل",
+  aiCancelled:"اتلغى التنزيل، ومش هينزل لوحده تاني. الإجابات دلوقتي بالمطابقة بالكلمات.",
+  aiOff:"وقّف المحرك (يرجع للمطابقة بالكلمات)",
   aiRetry:"حاول تاني",
-  aiErr:"الموديل مش متاح دلوقتي. البحث النصي شغال عادي وكل حاجة تانية زي ما هي.",
+  aiErr:"المحرك الدلالي مش متاح دلوقتي، فالتطبيق شغال على المطابقة بالكلمات. كل حاجة تانية زي ما هي.",
   followUp:"اسأل كمان:",
   statsTitle:"أكتر الأسئلة على الجهاز",
   statsEmpty:"لسّه مفيش أسئلة متسجلة.",
@@ -324,19 +324,19 @@ Object.assign(T.ar, {
   aiMatchline:"الموديل المحلي اختار المدخل ده من مداخل قاعدة المعرفة. الإجابة منقولة من النص المنشور زي ما هي."
 });
 Object.assign(T.en, {
-  aiTitle:"Semantic matching",
-  aiSub:"Keyword matching is the default path, and it runs on your device with no network. If you want, a small language model can also run inside the app; its only job is picking the right entry for your question. It never writes an answer and never sends anything off the device.",
-  aiSubLoading:"It downloads 85 MB once and keeps those files compressed on your device. While it runs it decompresses them in memory (about 135 MB), and after that it works with no network.",
-  aiSubOn:"The model runs locally and it is the path that answers. Keyword search stays as the fallback when the model is not there. The answer text, its source and its validity date still come from the published text.",
-  aiSubMetered:"This is not a wifi connection (metered or unknown), so the model will not download on its own. Press the button if you want it.",
-  aiLoad:"Load the model (~85 MB download)",
+  aiTitle:"Semantic engine (the default path)",
+  aiSub:"Semantic matching is the default path: a small model runs inside your device only, and its job is choosing the entry that answers your question. It never writes an answer and never sends anything off the device. It downloads 85 MB once and then runs with no network. Until it is ready, or when it is not available, the app answers with keyword matching, and the answer text, its source and its validity date are copied from the published text either way.",
+  aiSubLoading:"It downloads 85 MB once and keeps those files compressed on your device. While it runs it decompresses them in memory (about 135 MB), and after that it works with no network. Until it finishes, answers come from keyword matching.",
+  aiSubOn:"The semantic engine runs locally: it scores how close your question is to each entry, and it decides whether the question is outside coverage. Keyword matching runs with it as the verifier that catches a question whose own words are missing from the entry, and as the fallback when the model is unsure. The answer text, its source and its validity date still come from the published text.",
+  aiSubMetered:"This connection is metered, save-data or slow, so the 85 MB will not download without your say. Until you press the button, answers come from keyword matching.",
+  aiLoad:"Download the semantic engine (~85 MB)",
   aiLoading:"Loading",
-  aiProgress:"Downloading the model",
+  aiProgress:"Downloading the engine",
   aiCancel:"Cancel the download",
-  aiCancelled:"Download cancelled. It will not start on its own again.",
-  aiOff:"Unload the model",
+  aiCancelled:"Download cancelled. It will not start on its own again. Answers come from keyword matching now.",
+  aiOff:"Unload the engine (back to keyword matching)",
   aiRetry:"Try again",
-  aiErr:"The model is not available right now. Text search still works and nothing else changes.",
+  aiErr:"The semantic engine is not available right now, so the app is answering with keyword matching. Nothing else changes.",
   followUp:"Ask next:",
   statsTitle:"Most asked on this device",
   statsEmpty:"No questions counted yet.",
@@ -359,10 +359,6 @@ Object.assign(T.ar, {
   privBody:"مُيَسِّر مش بيعالج بيانات شخصية زي الرقم القومي أو رقم التسجيل الضريبي أو رقم الموبايل أو البريد، فالسؤال اتحجب قبل ما يوصل للموديل أو يتسجل أو يتصدّر. اكتب سؤالك من غير البيانات دي.",
   qTooLong:"السؤال طويل جدًا (الحد 600 حرف). اختصره.",
   badLink:"الرابط ده فيه سؤال مش مقبول (رموز أو طول زيادة)، فاتجاهل. اكتب سؤالك في الخانة.",
-  aiTitle:"المطابقة الدلالية (اختيارية)",
-  aiSub:"المطابقة بالكلمات هي المسار الافتراضي. الموديل ده اختياري: بينزّل مرة واحدة (~85 ميجا) وبعدها بيشتغل من غير نت، ووظيفته بس إنه يختار المدخل. نص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور.",
-  aiSubOn:"الموديل شغال محليًا وهو اللي بيختار المدخل. المطابقة بالكلمات بتفضل المسار البديل لما الموديل مش موجود. نص الإجابة وسندها لسه منقولين من النص المنشور.",
-  aiLoad:"شغّل الموديل (~٨٥ ميجا تحميل)",
   aiStorage:"المساحة المستخدمة على الجهاز فعليًا: ",
   footAffil:"مُيَسِّر منتج مستقل، غير تابع لمصلحة الضرائب المصرية ولا معتمد منها، ومش بيمثلها.",
   legalLink:"عن التطبيق والخصوصية والشروط",
@@ -389,10 +385,6 @@ Object.assign(T.en, {
   privBody:"Muyassir does not process personal data such as a national ID, a tax registration number, a mobile number or an email address, so the question was blocked before it reached the model, before it was stored and before any export. Ask again without it.",
   qTooLong:"That question is too long (600 characters max). Shorten it.",
   badLink:"That link carries a question this app will not use (markup or length), so it was ignored. Type your question in the box.",
-  aiTitle:"Semantic matching (optional)",
-  aiSub:"Keyword matching is the default path. This model is optional: it downloads once (~85 MB) and then runs with no network, and its only job is choosing the entry. The answer text and its source still come from the published text.",
-  aiSubOn:"The model runs locally and it is the one choosing the entry. Keyword matching stays as the fallback when the model is not loaded. The answer text and its source still come from the published text.",
-  aiLoad:"Load the model (~85 MB download)",
   aiStorage:"Actually used on this device: ",
   footAffil:"Muyassir is an independent product. It is not affiliated with, endorsed by, or acting for the Egyptian Tax Authority.",
   legalLink:"About, privacy and terms",
@@ -618,8 +610,9 @@ function aiRender(){
   else if(AI.st === "error"){ btn.textContent = t("aiRetry"); btn.disabled = false; sub.textContent = t("aiErr"); }
   else { btn.textContent = t("aiLoad"); btn.disabled = false; sub.textContent = aiConn().metered ? t("aiSubMetered") : t("aiSub"); }
 }
-/* auto-start rules: only on wifi or ethernet, only once the first paint is idle, and never again
-   after the user cancels. A metered or unknown connection never starts the download by itself. */
+/* auto-start rules: the semantic engine is the default path, so the app fetches it without being
+   asked, but never on a connection the visitor pays for by the megabyte. It starts once the first
+   paint is idle so the page is usable immediately, and a cancel is remembered. */
 const AI_AUTO_KEY = "muyassir.ai.auto";
 function aiAutoAllowed(){ try{ return localStorage.getItem(AI_AUTO_KEY) !== "0"; }catch(e){ return true; } }
 function aiAutoBlock(){ try{ localStorage.setItem(AI_AUTO_KEY, "0"); }catch(e){} }
@@ -627,16 +620,24 @@ function aiConn(){
   const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if(!c) return {type:"unknown", metered:true};
   const type = c.type || "unknown";
-  const slow = /(^|-)2g$/.test(c.effectiveType || "");
+  const slow = /(^|-)(2g|3g)$/.test(c.effectiveType || "");
   const metered = !!c.saveData || type === "cellular" || type === "wimax" || slow;
   return {type:type, metered:metered};
+}
+/* the whole rule in one place, so it can be tested without a browser: an explicit off is kept, an
+   offline device waits, and a metered, save-data, slow or unknown connection gets a button
+   instead of 85 MB of somebody's data */
+function aiAutoStartAllowed(pref, conn, online){
+  if(pref === "0") return false;
+  if(online === false) return false;
+  if(!conn || conn.metered) return false;
+  return true;
 }
 function aiMaybeAutoStart(){
   if(AI.st !== "off" || !aiAutoAllowed()) return;
   let pref = null; try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
-  if(pref === "0") return;
-  const c = aiConn();
-  if(c.metered || (c.type !== "wifi" && c.type !== "ethernet")) return;
+  const online = (typeof navigator.onLine === "boolean") ? navigator.onLine : true;
+  if(!aiAutoStartAllowed(pref, aiConn(), online)) return;
   aiLoad();
 }
 function aiScheduleAuto(){
@@ -700,8 +701,9 @@ async function aiLoad(){
       aiAutoBlock();
       try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
     } else {
+      /* a failed download is not a decision: the preference stays unset, so the next visit and the
+         next 'online' event try again. Only the visitor switches the engine off. */
       AI.st = "error"; AI.err = String((e && e.message) || e);
-      try{ localStorage.setItem(AI_KEY, "0"); }catch(_){}
     }
   }
   aiRender();
@@ -741,14 +743,28 @@ async function matchAI(q){
   let r = null;
   try{ r = await aiRank(q); }catch(e){ return base; }
   if(!r) return base;
+  return aiDecide(base, r);
+}
+/* What the semantic engine is allowed to decide, kept in one place so it can be tested without a
+   model. The embedding matcher is the selector and the keyword scorer is the verifier:
+   - a curated out-of-coverage decline stays absolute, and a question nearer the out-of-coverage
+     probes than any entry is declined whatever the keyword scorer made of it;
+   - a keyword answer that is itself weak (the card would carry «weak match — check it») may be
+     replaced by a confident model pick, because that is the answer the app already asks the reader
+     to double-check;
+   - a keyword answer is never downgraded to a question, however weak it is: asking the reader to
+     pick between two entries is worse than the weak answer the app would flag itself;
+   - a keyword answer that is strong is never swapped: it was the more accurate of the two on the
+     routing sets, and the engine must not be worse than the fallback under it;
+   - a model answer needs a high score of its own and a real gap over the runner-up. */
+function aiDecide(base, r){
   if(base.kind === "decline" && base.gap) return base;            /* curated out-of-coverage stays absolute */
-  /* the question sits nearer the out-of-coverage probes than any entry: decline, whatever the
-     keyword matcher made of it */
-  if(r.probe > r.s1 + 0.05) return { kind: "decline", ranked: base.ranked || [], q: q, aiDecline: true };
-  /* The model may only help where the keyword matcher did not already answer. A confident keyword
-     answer is never downgraded to a question, and never swapped for another entry: the model must
-     not be worse than the matcher it sits on top of. */
-  if(base.kind === "answer") return base;
+  if(r.probe > r.s1 + 0.05) return { kind: "decline", ranked: base.ranked || [], q: base.q, aiDecline: true };
+  const kwAnswer = base.kind === "answer";
+  const kwStrong = kwAnswer
+    && (typeof base.cover === "number" ? base.cover : 1) >= 0.6
+    && (base.conf || 0) >= 0.85;
+  if(kwStrong) return base;
   const margin = r.s1 - (r.s2 || 0);
   /* an answer the keyword matcher could not reach needs a high score of its own, plus a real gap
      over the runner-up (or a score high enough to stand on its own) */
@@ -758,7 +774,7 @@ async function matchAI(q){
   }
   /* Only a real tie is worth a question: the two candidates within 0.006 of each other, the
      runner-up itself a plausible match, and the top too low to answer on its own. */
-  if(r.s1 >= 0.80 && r.s1 < 0.93 && margin <= 0.006 && r.id2 && (r.s2 || 0) >= 0.85){
+  if(!kwAnswer && r.s1 >= 0.80 && r.s1 < 0.93 && margin <= 0.006 && r.id2 && (r.s2 || 0) >= 0.85){
     const e1 = KB.find(function(x){ return x.id === r.id; });
     const e2 = KB.find(function(x){ return x.id === r.id2; });
     if(e1 && e2) return { kind: "clarify", opts: [e1, e2], ranked: base.ranked || [] };
@@ -768,8 +784,15 @@ async function matchAI(q){
 function aiBoot(){
   let pref = null;
   try{ pref = localStorage.getItem(AI_KEY); }catch(e){}
-  if(pref === "1") aiLoad();        /* already loaded here before: it comes from the device cache */
-  else aiScheduleAuto();            /* otherwise start it in the background only on wifi or ethernet */
+  if(pref === "0") return;          /* the visitor turned it off or cancelled: that choice is kept */
+  if(pref === "1"){ aiLoad(); return; }  /* loaded here before: it comes from the device cache */
+  aiScheduleAuto();                 /* first visit: the engine is the default path, so fetch it */
+  /* a first attempt that failed because the device was offline must not cost the whole visit */
+  if(typeof window.addEventListener === "function"){
+    window.addEventListener("online", function(){
+      if((AI.st === "off" || AI.st === "error") && aiAutoAllowed() && !aiConn().metered) aiLoad();
+    });
+  }
 }
 window.__AI = AI;
 (function(){
@@ -1756,7 +1779,8 @@ window.__muyassir = {
   get KB(){ return KB; },
   get T(){ return T; },
   get t(){ return t; },
-  match: match, matchAI: matchAI, parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
+  match: match, matchAI: matchAI, aiDecide: aiDecide, aiRank: aiRank, aiAutoStartAllowed: aiAutoStartAllowed, aiConn: aiConn,
+  parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
   answerCard: answerCard, ask: ask, salaryTax: salaryTax, smeTax: smeTax, validEntry: validEntry,
   lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData
 };

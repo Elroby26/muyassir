@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.2.0 — 9 December 2026
+
+The semantic engine becomes the path the app uses by default, instead of a control a
+visitor has to find. The keyword scorer does not go away: it becomes the verifier under
+the engine and the fallback when the engine is not on the device yet or cannot run.
+
+### The engine is the default
+
+- On the first visit the app now fetches the model by itself, once the first paint is
+  idle, on any connection the visitor does not pay for by the megabyte. Until 1.1 it
+  started only when the browser reported `type` as `wifi` or `ethernet`, which is a value
+  desktop Chrome and Edge usually do not report at all, so on an ordinary laptop the
+  engine never started on its own.
+- Cellular, save-data, 2G/3G and a browser that reports no connection type still get a
+  one-tap download instead of 85 MB of somebody's data. The control in the chat view is
+  now the pause switch, not the on switch: «وقّف المحرك (يرجع للمطابقة بالكلمات)».
+- A failed download no longer switches the engine off for good. 1.1 wrote the "off"
+  preference on any error, so one offline first visit or one blocked request meant the
+  engine never came back; the preference now stays unset, the next visit and the next
+  `online` event try again, and keyword matching answers in the meantime.
+- The interface says what is true: «المحرك الدلالي (المسار الأساسي)» in Arabic and
+  «Semantic engine (the default path)» in English, and the copy names the keyword scorer
+  as the verifier and the fallback rather than the default.
+
+### Arbitration
+
+The decision the engine is allowed to make now lives in one function, `aiDecide`, so it
+can be tested without a model running:
+
+- the curated out-of-coverage list stays absolute, and a question nearer the
+  out-of-coverage probes than any entry is still declined;
+- a keyword answer the card would itself label «weak match — check it» may now be
+  replaced by a confident model pick. In 1.1 any keyword answer was final;
+- a keyword answer is never downgraded to a question, however weak: asking the reader to
+  choose between two entries is worse than the weak answer the app already flags;
+- a strong keyword answer (coverage ≥ 0.6, confidence ≥ 0.85) is never swapped, because
+  on the routing sets it was the more accurate of the two.
+
+Measured on the 8 December build, the model's scores for in-coverage questions sit
+between 0.80 and 0.87, and its ranking prefers the salary entry over the simplified-SME
+entry on small-business questions. That is why the engine still does not hold sole
+authority: it decides coverage, it answers what the keyword scorer cannot reach, it
+resolves genuine ties, and it can veto an answer as out of coverage, while the keyword
+scorer keeps the precision it measured.
+
+### Tests
+
+`npm test` runs 24 tests, four of them new: the auto-start rule (desktop unknown
+connection starts, cellular does not, an explicit off is kept, nothing starts offline),
+the arbitration cases above, the error path that must not disable the engine, and the
+wording that must not call the engine optional.
+
 ## 1.1.0 — 8 December 2026
 
 Everything here comes from the audit of the 1.0 build. The audit's 25 findings are

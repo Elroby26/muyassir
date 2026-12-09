@@ -234,4 +234,55 @@ test('coverage counts the question words an entry actually answers', () => {
   assert.ok(cover(e, api.toks('ضريبة على الميراث في السعودية')) < 0.6);
 });
 
+test('the semantic engine is the default path, not a wifi-only opt-in', () => {
+  const allowed = api.aiAutoStartAllowed;
+  assert.equal(allowed(null, { type: 'unknown', metered: false }, true), true,
+    'a desktop browser that reports no connection type still gets the engine');
+  assert.equal(allowed(null, { type: 'wifi', metered: false }, true), true);
+  assert.equal(allowed(null, { type: 'cellular', metered: true }, true), false,
+    'never 85 MB on a connection the visitor pays for');
+  assert.equal(allowed('0', { type: 'wifi', metered: false }, true), false,
+    'turning it off is remembered');
+  assert.equal(allowed('1', { type: 'wifi', metered: false }, false), false,
+    'nothing downloads while the device is offline');
+});
+
+test('the embedding matcher selects and the keyword scorer verifies', () => {
+  const decide = api.aiDecide;
+  const e0 = KB[0], e1 = KB[1];
+  const pick = { id: e1.id, s1: 0.97, s2: 0.5, probe: 0.1 };
+  const strong = { kind: 'answer', e: e0, conf: 0.9, cover: 0.9, hits: ['x'], ranked: [] };
+  assert.equal(decide(strong, pick).e.id, e0.id, 'a strong keyword answer is not swapped');
+  const weak = { kind: 'answer', e: e0, conf: 0.6, cover: 0.2, hits: [], ranked: [] };
+  const picked = decide(weak, pick);
+  assert.equal(picked.e.id, e1.id, 'a weak keyword answer gives way to a confident model pick');
+  assert.equal(picked.ai, true);
+  assert.equal(decide({ kind: 'decline', gap: 'الميراث', ranked: [] }, pick).kind, 'decline',
+    'the curated out-of-coverage list stays absolute');
+  assert.equal(decide(weak, { id: e1.id, s1: 0.55, s2: 0.4, probe: 0.9 }).kind, 'decline',
+    'a question nearer the out-of-coverage probes is declined');
+  assert.equal(decide(weak, { id: e1.id, s1: 0.5, s2: 0.4, probe: 0.1 }).e.id, e0.id,
+    'an unsure model leaves the keyword answer alone');
+  assert.equal(decide(weak, { id: e1.id, s1: 0.84, s2: 0.835, probe: 0.1 }).kind, 'answer',
+    'a keyword answer is never downgraded to a question');
+});
+
+test('a failed model download does not switch the engine off for good', () => {
+  const src = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const i = src.indexOf('AI.st = "error"');
+  assert.ok(i > 0, 'the error branch exists');
+  const branch = src.slice(i, src.indexOf('function aiCancel'));
+  assert.ok(!branch.includes('setItem(AI_KEY, "0")'),
+    'only the visitor may switch the engine off');
+});
+
+test('the interface calls the engine the default path, not an option', () => {
+  for (const lang of ['ar', 'en']) {
+    const text = T[lang].aiTitle + ' ' + T[lang].aiSub;
+    assert.ok(!/اختياري|optional/i.test(text), lang + ' still calls the engine optional');
+  }
+  assert.ok(/المسار الأساسي/.test(T.ar.aiTitle));
+  assert.ok(/fallback|verifier/.test(T.en.aiSubOn) || /بديل/.test(T.ar.aiSubOn));
+});
+
 test('cleanup', () => { dom.window.close(); });

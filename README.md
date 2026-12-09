@@ -22,15 +22,17 @@ When the question falls outside the 13 entries, the app does not guess: it says 
 
 One entry (`sme-old-flat`) is deliberately kept to show a repealed rule: the old flat EGP 1,000 / 2,500 / 5,000 amounts for small businesses, which ended on 28 February 2025. Ask for it and the card comes back with the ended tag and the date the rule stopped.
 
-## The optional local model
+## The local model (the default path)
 
-By default the app matches questions by deterministic keyword scoring over its 13 entries. The chat view carries one control, **المطابقة الذكية (semantic matching)**, which switches on a small language model that runs **inside the browser, on the device**, and whose only job is to decide which of the 13 entries a question is about.
+The app answers by semantic matching: a small language model runs **inside the browser, on the device**, and its only job is to decide which of the 13 entries a question is about. It is the default path, not a switch to be found: the app fetches it on the first visit, and every question goes through it once it is ready. A deterministic keyword scorer over the same 13 entries runs underneath as the verifier and as the fallback. It answers while the model is still downloading, and it answers for good if the model cannot run on that device. The chat view carries one control, **المحرك الدلالي**, which pauses the engine and returns to keyword matching.
+
+Two rules still hold from the 1.1 build: the engine never downloads on a connection the visitor pays for by the megabyte (cellular, save-data, 2G/3G, or a browser that reports no connection type), where the same control becomes a one-tap download; and the choice to turn it off is remembered.
 
 - **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights, stored in the repo gzipped at 81 MB). The browser runs it with ONNX Runtime Web (WASM), inside the page.
 - **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
 - **What it never does:** it never writes an answer. It produces a vector for the question, compares it with 12 pre-computed vectors (one per entry the model can answer; the repealed flat-amount entry is keyword-only), and returns an entry id. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
-- **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The tab «بياناتي على الجهاز» shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. The first time it is switched on, the app downloads the model files from its own folder, decompresses them in the browser, and the service worker keeps them, so after that the model loads from the device and works with no connection. Without it the app is the same 100 KB page it always was, and everything except semantic matching works.
-- **Turn it off:** the same control unloads it and returns to keyword matching.
+- **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The tab «بياناتي على الجهاز» shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. On the first visit the app fetches the model from its own folder once the first paint is idle, so the page is usable and answerable immediately, decompresses it in the browser, and the service worker keeps it: after that the model loads from the device and works with no connection. A download that fails (offline, a proxy, a device that cannot run it) does not switch the engine off: the next visit and the next `online` event try again, and keyword matching answers in the meantime.
+- **Turn it off:** the same control unloads it, returns to keyword matching, and the choice is remembered. Nothing else in the app depends on the model.
 
 ### What it changes
 
@@ -46,7 +48,7 @@ The weights are 118 MB, which is over GitHub's 100 MB per-file limit, so they ar
 bash tools/fetch-model.sh
 ```
 
-That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (81 MB) and `tokenizer.json.gz` (4 MB), both gzipped deterministically (`gzip -9 -n`) because the app decompresses them in the browser with `DecompressionStream`. Skip this step and the app still works; the semantic-matching control reports that the model is unavailable.
+That writes `models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx.gz` (81 MB) and `tokenizer.json.gz` (4 MB), both gzipped deterministically (`gzip -9 -n`) because the app decompresses them in the browser with `DecompressionStream`. Skip this step and the app still works: every answer comes from the keyword scorer, and the engine control reports that the model is unavailable.
 
 ## Tests
 
@@ -73,7 +75,7 @@ npm test
 
 ## What it is not
 
-- **Not a generative model.** Nothing in the app generates legal text. Either a small local embedding model picks one of the 13 fixed entries, or keyword scoring does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
+- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 13 fixed entries, and where it cannot run a keyword scorer does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
 - **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
@@ -111,7 +113,7 @@ Deploy the folder to any static host (GitHub Pages works, and the repository roo
 
 It then opens full screen from its own teal م icon, with no browser chrome.
 
-The service worker (`sw.js`) caches the app shell on first load and caches the model files the first time the model is switched on, so after that the app opens and runs with no connection: chat, calculators, source log and handoff queue all work offline, and so does semantic matching.
+The service worker (`sw.js`) caches the app shell on first load and caches the model files the first time the engine downloads them, so after that the app opens and runs with no connection: chat, calculators, source log and handoff queue all work offline, and so does semantic matching. Before the model is on the device, the same offline page still answers from the keyword scorer.
 
 > Install and offline caching need the page to be served over `http(s)` — localhost or a real host. Opening `index.html` straight from disk still works as a normal page, but browsers refuse to register a service worker on `file://`, and the model needs `http(s)` too.
 
