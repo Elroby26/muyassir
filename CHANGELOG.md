@@ -1,39 +1,37 @@
 # Changelog
-## 1.4.0 (9 December 2026)
+## 1.3.1 — 9 December 2026
 
-One sourced entry, on the law that settles unregistered taxpayers, and a survey of the 2026 tax
-laws against what the app already answers.
+One more sourced entry, on the settlement law, and the honest ending of its deadlines.
 
-- **New entry: تسوية أوضاع غير المسجلين (قانون 5 لسنة 2025), tagged as ended.** Read off the
-  Authority's own PDF of Law 5 of 2025 (which has a text layer, so the pages were read as text and
-  then checked against the page images). What it carries:
-  - Art. 2: no tax assessment for periods before the law took effect (income tax, VAT, stamp duty,
-    the resources development fee), with that date counting as the start of activity, on three
-    conditions, the first being a registration application inside the window.
-  - Art. 3: filing returns for 2020 onwards, and amended returns, without delay compensation or
-    additional tax for the gap, inside a six-month window.
-  - Arts. 4-7 named but not opened: the dispute-closing and disposal provisions, which the app
-    deliberately does not answer.
-  - The deadline, which is the part that matters today: three months from 13 February 2025, extended
-    once by the Minister of Finance's Decision 167 of 2025 to 12 August 2025. Both the law (Art. 2,
-    second paragraph, item 1, and Art. 6) and the Authority's own statement of 10 May 2025 say so.
-  The card is marked `ended` and says plainly that the windows have closed and that no second
-  extension is possible, because a card that reads like an open amnesty in December 2026 would be
-  worse than no card.
-- **Penalty questions stay declined.** The card quotes the law's own wording about delay
-  compensation, so the tests now assert that «كام الغرامة على التأخير» and its English twin are
-  still refused rather than answered from the new entry.
-- **What was checked and not added.** Laws 149 to 153 of 2026 were read against the entries they
-  touch: 149/2026 (VAT) is already the source of the 14% rate entry and does not change the
-  registration threshold; 150/2026 is already the source of the tax-card entry and its Art. 38(1)
-  keeps Law 6 of 2025 intact, which the simplified-regime entry already relies on; 151/2026 is
-  already the source of the dividend and property entries; 152/2026 renews the dispute-settlement
-  law to 31 December 2026 and 153/2026 taxes securities trades in stamp duty, and both sit in areas
-  the app declines on purpose. Nothing was added for them.
-- **What was checked and found sound.** Law 6 of 2025 was re-read article by article against the
-  entry shipped in 1.3.0: the five turnover rates in Art. 10, the once-only 20% overrun rule, the
-  Art. 7 exemptions, Art. 11, Art. 12, Art. 13, the Art. 3 conditions and the Art. 4 exclusions all
-  match the card, and Art. 16 puts it in force on 1 March 2025 as the card says.
+- **قانون 5 لسنة 2025: تسوية أوضاع غير المسجلين والفترات القديمة — المهل انتهت في 12 أغسطس 2025.**
+  Article 2 stopped tax accounting for periods before the law for an unregistered taxpayer who
+  registers within three months (extendable once by the Minister), on condition that no action was
+  already taken against them and the documents go in through the Authority's systems. Article 3
+  opened filing for any period from 2020, and amended returns for an error or omission, with no
+  delay compensation on the difference and no penalties where the returns went in within six months
+  of the law coming into force. Articles 4 and 5 allowed disputes over periods ending before
+  1 January 2020 to be closed against 30% of the tax on the filed return, or the last agreement plus
+  40%, or the principal with 100% of the delay compensation waived, on an application filed within
+  three months under Article 6.
+  MoF Decision 167 of 2025 extended the Article 2 and Article 6 periods by three months, from
+  13 May 2025 to 12 August 2025, and the Authority announced 12 August 2025 as the last day. No
+  later extension is published on the Authority's site (checked 9 December 2026), so the card says
+  in its first line that the windows have closed rather than reading as a live offer. What is still
+  open is joining the simplified regime under Law 6 of 2025, which has no deadline; the wipe of
+  periods before joining was conditional on registering by 12 August 2025.
+  The source block carries the law, the articles, the decision that moved the deadline, the
+  Authority's own announcement and the verification date. The entry is tagged live because the law
+  is in force; the closing date lives in the card text, where a reader cannot miss it.
+- **18 entries, 10 laws.** The settlement entry is the first in the base to rest on Law 5 of 2025.
+- **Reachability.** «تسجيل» and «مسجل» fire the app's registration intent, which only lets the VAT
+  registration and tax card entries through, so the new entry was added to that intent's allow
+  list. Without it the card was unreachable from the wording people actually use, and the test that
+  asks four real phrasings would have failed.
+- **Rejected, and why.** The delay-compensation cap in Article 45 bis of Law 7 of 2025 stays out:
+  the app deliberately declines every penalty and delay question and the tests assert that, so the
+  entry would contradict the app's own behaviour. Nothing was written from memory; the settlement
+  entry comes from the Authority's PDF of Law 5 of 2025, which has a text layer, read in full.
+
 ## 1.3.0 — 9 December 2026
 
 Four more sourced entries, and the two things TAX-02 asks for that the app could only describe:
