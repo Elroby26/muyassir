@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.4.2";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.5.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -50,7 +50,8 @@ const LAW_IDS = {
   "vat-rate":"149/2026", "vat-registration":"67/2016", "dividends":"151/2026",
   "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023",
   "objection":"206/2020", "tax-refund":"206/2020", "assessment-limit":"206/2020",
-  "no-dues":"206/2020", "settle-unregistered":"5/2025"
+  "no-dues":"206/2020", "settle-unregistered":"5/2025",
+  "vat-machinery-postponement":"149/2026", "vat-refund-balance":"149/2026"
 };
 const KB = [
 { id:"salary-brackets",
@@ -124,6 +125,23 @@ const KB = [
   keys:["ضريبة القيمة المضافة","القيمة المضافة","نسبة الضريبة على الخدمة","14%","ضريبة المبيعات","ضريبة الخدمات","سعر الضريبة","vat"],
   keysEn:["vat rate","value added tax","vat 14","vat on services"],
   src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 3 (الفقرة الأولى) كما استُبدلت بالقانون 149 لسنة 2026", art:"المادة 3 (الفقرة الأولى)", from:"14% من العام المالي 2017/2018", status:"live", url:"https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص الحالي للمادة 3/1 كما أعاد القانون 149 لسنة 2026 كتابته: 13% في 2016/2017 و14% من 2017/2018، و5% للآلات والمعدات والأجهزة الطبية. النسب لم تتغير."} },
+{ id:"vat-machinery-postponement",
+  ar:{t:"تأجيل ضريبة الماكينات والأجهزة الطبية للمصانع (م 28 مكررًا)",
+      a:"قانون 149 لسنة 2026 زوّد مادة 28 مكررًا على قانون القيمة المضافة 67 لسنة 2016: أداء الضريبة المستحقة على الآلات والمعدات والأجهزة الطبية الواردة من الخارج أو المشتراة من السوق المحلية للمصانع والوحدات الإنتاجية لاستخدامها في الإنتاج الصناعي بيتعلق لمدة سنة من تاريخ الإفراج عنها جمركيًا أو الشراء من السوق المحلية.\n- المصلحة تقدر تمد المدة لأسباب مبررة تقبلها، لمدة أو مدد أخرى بحد أقصى 3 سنوات في مجموعها.\n- لو ثبت للمصلحة إنها استُخدمت في الإنتاج الصناعي خلال المدة دي، بتُعفى من الضريبة.\n- وفي الحالة دي يحظر على المنتج الصناعي يتصرف فيها في غير الأغراض اللي اتعفت عشانها خلال الخمس سنوات التالية للإعفاء، قبل إخطار المصلحة وسداد الضريبة المستحقة على حالتها وقيمتها والفئة السارية في تاريخ السداد.\n- ولو المدة عدّت من غير استخدام في الإنتاج الصناعي، الضريبة والضريبة الإضافية تبقى واجبة الأداء من تاريخ الإفراج الجمركي أو الشراء لحد تاريخ السداد.\n- والأجهزة اللي تُستخدم في الأغراض الطبية في حكم الأجهزة الطبية في تطبيق المادة.\n- السعر اللي بيتحسب عليه في الأصل 5% على الآلات والمعدات والأجهزة الطبية المستخدمة في إنتاج سلعة أو أداء خدمة، ما عدا الأتوبيسات وسيارات الركوب (م 3/1).\nملحوظة: القواعد والإجراءات التفصيلية بتحددها اللائحة التنفيذية."},
+  en:{t:"Deferring VAT on machinery and medical devices for factories (Art. 28 bis)",
+      a:"Law 149 of 2026 added Article 28 bis to VAT Law 67 of 2016: payment of the VAT due on machinery, equipment and medical devices imported from abroad or bought in the local market by factories and production units, for use in industrial production, is suspended for one year from customs release or from the local purchase.\n- The Authority may extend the period, for justified reasons it accepts, by one or more further periods, up to three years in total.\n- If the Authority establishes that they were used in industrial production during that period, they are exempt from the tax.\n- The industrial producer may then not dispose of them for purposes other than those they were exempted for during the five years following the exemption, before notifying the Authority and paying the tax due on their condition, value and the rate in force on the date of payment.\n- If the period passes without use in industrial production, the tax and the additional tax are due from the customs release or purchase date until the payment date.\n- Devices used for medical purposes are treated as medical devices under this article.\n- The rate they carry is 5% for machinery, equipment and medical devices used in producing a good or performing a service, except buses and passenger cars (Art. 3(1)).\nNote: the executive regulations set the detailed rules and procedures."},
+  keys:["تأجيل ضريبة الماكينات","الأجهزة الطبية","الآلات والمعدات","الإنتاج الصناعي","المصانع","مادة 28 مكرر","ضريبة الماكينات","إعفاء الأجهزة الطبية","معدات المصنع","الوحدات الإنتاجية"],
+  keysEn:["vat on machinery","deferral of vat","medical devices vat","machinery for industrial production","article 28 bis"],
+  src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 28 مكررًا (أُضيفت بالقانون 149 لسنة 2026)، ومعها المادة 3 (الفقرة الأولى)", art:"المادة 28 مكررًا — والمادة 3/1", from:"ساري من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ بتاريخ 28 يوليو 2026)", status:"live", verified:"2026-12-09", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"المادة 28 مكررًا جديدة بالكامل، والنص منقول من الجريدة الرسمية: تعليق سنة قابلة للامتداد لثلاث سنوات، وإعفاء مشروط بإثبات الاستخدام في الإنتاج الصناعي، وحظر تصرف 5 سنوات قبل الإخطار والسداد."} },
+
+{ id:"vat-refund-balance",
+  ar:{t:"استرداد الرصيد الدائن في القيمة المضافة: 3 شهور للمشروعات الصغيرة",
+      a:"الرصيد الدائن (الضريبة اللي اتدفعت زيادة على اللي مستحق) بيتطلب استرداده بعد ما يمر عليه أكثر من أربع فترات ضريبية متتالية (م 30 — الفقرة الأولى — بند 3 من قانون القيمة المضافة 67 لسنة 2016، كما استُبدل بالقانون 149 لسنة 2026).\n- استثناء: الرصيد الدائن للمكلفين من المشروعات الخاضعة لقانون 6 لسنة 2025 (المشروعات اللي حجم أعمالها السنوي ما يتجاوزش 20 مليون جنيه) بيكفي إن يمر عليه أكثر من ثلاثة أشهر.\n- يعني المشروع الصغير اللي داخل القانون ده ميعاد استرداد رصيده أقصر من غيره.\nملحوظة: المستندات وإجراءات طلب الاسترداد التفصيلية في قرارات الوزير واللائحة."},
+  en:{t:"Refunding a VAT credit balance: three months for small businesses",
+      a:"A credit balance (VAT paid in excess of what is due) can be claimed for refund once more than four consecutive tax periods have passed over it (Art. 30, paragraph 1, item 3 of VAT Law 67 of 2016, as substituted by Law 149 of 2026).\n- Exception: for a credit balance held by taxpayers under Law 6 of 2025 (businesses whose annual turnover does not exceed EGP 20 million), it is enough that more than three months have passed.\n- So a small business under that law reaches its refund sooner than anyone else.\nNote: the detailed documents and steps for a refund request sit in ministerial decisions and the executive regulations."},
+  keys:["الرصيد الدائن","استرداد الرصيد","رصيد ضريبة المضافة","رد رصيد القيمة المضافة","استرداد رصيد ضريبة المبيعات","الرصيد الدائن في القيمة المضافة","أربع فترات ضريبية","ثلاثة أشهر"],
+  keysEn:["vat credit balance","refund credit balance","vat refund threshold","four tax periods","credit balance refund"],
+  src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 30 (الفقرة الأولى — بند 3) كما استُبدلت بالقانون 149 لسنة 2026", art:"المادة 30 — الفقرة الأولى — بند 3", from:"ساري من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ بتاريخ 28 يوليو 2026)", status:"live", verified:"2026-12-09", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص بيقول «أكثر من ثلاثة أشهر» للمكلفين الخاضعين للقانون 6 لسنة 2025، مش ثلاث فترات."} },
 
 { id:"vat-registration",
   ar:{t:"حد التسجيل في ضريبة القيمة المضافة",
