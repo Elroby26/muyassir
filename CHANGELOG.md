@@ -1,4 +1,22 @@
 # Changelog
+## 1.4.2 — 9 December 2026
+
+Puts two things back on the settlement card that the restore left out.
+
+- **What the closed window offered for pre-2020 disputes.** Article 4 let a taxpayer who had an
+  estimated assessment close the dispute against 30% of the tax due on the return filed, or the tax
+  due under the last previous agreement plus 40% where no return was filed, the return showed no tax
+  due, or it ended in tax losses. Article 5 let one who had been inspected close it against a waiver
+  of 100% of the delay compensation, additional tax and additional amounts, provided the principal
+  was paid in full within three months. Both are written on the card as what the window offered and
+  as no longer available, and both depend on the Article 6 application, which closed on 12 August
+  2025.
+- **What is still open.** Joining the simplified regime under Law 6 of 2025 has no deadline, and the
+  reduced rates run from the date of joining; the wipe of periods before joining was conditional on
+  registering by 12 August 2025, so it is not available now.
+
+Dates, the closing date and the ended tag are unchanged. Service worker cache moved to v13.
+
 ## 1.4.1 — 9 December 2026
 
 Restores the Law 5 of 2025 settlement card that 1.3.1 replaced.
