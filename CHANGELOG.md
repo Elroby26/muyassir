@@ -1,4 +1,23 @@
 # Changelog
+## 1.4.1 — 9 December 2026
+
+Restores the Law 5 of 2025 settlement card that 1.3.1 replaced.
+
+1.3.1 shipped its own version of that card, and that version put the law in force on 1 March 2025.
+The law says otherwise: Article 11 puts it in force the day after publication, and it was published
+in the Official Gazette, issue 6 مكرر (و), on 12 February 2025, so it took effect on 13 February
+2025. The three-month windows therefore started on 13 February 2025, not 1 March, and the single
+extension under MoF Decision 167 of 2025 ran from 13 May 2025 to 12 August 2025.
+
+This release puts back the 1.4.0 entry verbatim: id settle-unregistered, in force from 13 February
+2025, the closing date of 12 August 2025, the extension decision, the Authority's announcement of
+12 August 2025 as the last day, the 9 December 2026 check date, and the ended tag on the source
+block. No other entry changed, and the Laws 149, 150 and 151 of 2026 citations that 1.3.1 carried
+are kept.
+
+Service worker cache moved to v12 so a returning visitor gets the corrected card rather than the
+1.3.1 copy.
+
 ## 1.3.1 — 9 December 2026
 
 One more sourced entry, on the settlement law, and the honest ending of its deadlines.
