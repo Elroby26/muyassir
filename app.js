@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.2.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.2.1";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-08";
@@ -181,7 +181,7 @@ const T = {
     sideNote:"النظام بيجاوب من قاعدة معرفة مُنسوخة يدويًا من نصوص منشورة، ومش بيولّد نص قانوني من عنده. أي سؤال خارج التغطية بيتسجل في قائمة تصدير محلية بدل ما يخمّن.",
     sideTry:"جرّب دي", sideGap:"حالات مقصودة للعرض",
     gapNote:"اسأل سؤال خارج التغطية أو عن قانون اتلغى، وشوف الفرق بين الإجابة الموثّقة والتحويل.",
-    verified:"إجابة موثّقة", confHigh:"مطابقة عالية", confMid:"مطابقة متوسطة",
+    verified:"ملخص على نص منشور", confHigh:"مطابقة عالية", confMid:"مطابقة متوسطة",
     srcHead:"السند", law:"القانون", art:"المادة", from:"السريان", checked:"آخر تحقق", status:"الحالة",
     live:"ساري", ended:"منتهي السريان", openSrc:"افتح النص الرسمي", openSrcOther:"افتح المصدر", notMine:"دي مش إجابتي", copy:"انسخ الإجابة",
     copied:"تم النسخ", matched:"الكلمات اللي طابقت", 
@@ -349,8 +349,8 @@ Object.assign(T.en, {
 
 /* ---- 1.1.0 wording: the app describes itself accurately (audit 01, 15, 19, 21, 6.5) ---- */
 Object.assign(T.ar, {
-  verified:"منقول من نص منشور",
-  verifiedDef:"معناه إن كلام الإجابة منسوخ حرفيًا من النص القانوني المكتوب في السند، ومش معناه إن النظام متأكد إنه فهم سؤالك. قوة المطابقة بتتحسب من كلمات سؤالك اللي ظهرت في المدخل.",
+  verified:"ملخص على نص منشور",
+  verifiedDef:"الإجابة ملخص مبني على النص المنشور في السند، مش نسخة حرفية منه؛ القانون والمادة وتاريخ السريان والرابط تحت الإجابة.",
   confHigh:"مطابقة قوية للسؤال", confMid:"مطابقة متوسطة", confLow:"مطابقة ضعيفة — راجع",
   weakCover:"كلمات من سؤالك مش موجودة في المدخل اللي طابق، فالمطابقة مش قوية. راجع إن ده اللي بتقصده، أو اضغط زر «دي مش إجابتي» عشان يتسجل في قائمة التصدير.",
   calcPill:"حساب من نص المادة",
@@ -375,8 +375,8 @@ Object.assign(T.ar, {
   intro:"أهلاً. أنا مُيَسِّر — بجاوب على أسئلة الضرايب والتيسيرات من نصوص قانونية منشورة بس، وكل إجابة معاها قانونها ومادتها وتاريخ سريانها.\n- لو السؤال مش مغطّى، مش هخمّن: بيتسجل في قائمة تصدير محلية مع وقت السؤال، وتقدر تبعته بنفسك.\n- لو في قانون اتغيّر، ببيّن التاريخ اللي الحكم اتغيّر فيه.\n- نسخة تجريبية: مش منتج رسمي، ومش تابعة لمصلحة الضرائب المصرية ولا معتمدة منها، ومش بديل عنها ولا عن محاسبك."
 });
 Object.assign(T.en, {
-  verified:"Text copied from a published source",
-  verifiedDef:"It means the answer wording is copied word for word from the legal text in the source card. It does not mean the system is sure it understood your question: match strength is counted from how many of your question words appear in the entry.",
+  verified:"Summary of a published text",
+  verifiedDef:"The answer is a summary built on the published text in the source card, not a copy of it; the law, the article, the validity date and the link are under the answer.",
   confHigh:"strong match to your question", confMid:"moderate match", confLow:"weak match — check it",
   weakCover:"Words from your question are missing from the entry that matched, so the match is not strong. Check that this is what you meant, or press the Not-my-answer button to log it in the export list.",
   calcPill:"computed from the article",

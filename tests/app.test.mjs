@@ -285,4 +285,15 @@ test('the interface calls the engine the default path, not an option', () => {
   assert.ok(/fallback|verifier/.test(T.en.aiSubOn) || /بديل/.test(T.ar.aiSubOn));
 });
 
+test('the answer badge says summary, never a copy (1.2.1)', () => {
+  for (const lang of ['ar', 'en']) {
+    assert.ok(!/منقول|copied|copy of a published/i.test(T[lang].verified), lang + ' badge still claims a copy');
+    assert.ok(!/منسوخ حرفي|word for word/i.test(T[lang].verifiedDef), lang + ' tooltip still claims a verbatim copy');
+  }
+  assert.ok(/ملخص/.test(T.ar.verified), 'the Arabic badge names a summary');
+  assert.ok(/summary/i.test(T.en.verified), 'the English badge names a summary');
+  const card = answerCard(KB[0], 0.9, ['x'], 'سؤال', false, 0.9);
+  assert.ok(card.includes(T.ar.verified), 'the card carries the corrected badge');
+});
+
 test('cleanup', () => { dom.window.close(); });

@@ -1,4 +1,15 @@
 # Changelog
+## 1.2.1 — 9 December 2026
+
+One wording fix, no behaviour change. The badge on every answer read «منقول من نص منشور»
+("Text copied from a published source") and its tooltip said the wording was copied word
+for word from the legal text. The card actually renders the entry's own plain-language
+Arabic or English summary, with the law, the article, the validity date, the last-checked
+date and the source link. The badge now reads «ملخص على نص منشور» / "Summary of a
+published text", and the tooltip says the answer is a summary built on the published text
+in the source card, not a copy of it. A test now fails if either language claims a
+verbatim copy again.
+
 
 ## 1.2.0 — 9 December 2026
 
