@@ -3,10 +3,10 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.2.4";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.3.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
-const VERIFIED = "2026-12-08";
+const VERIFIED = "2026-12-09";
 /* Decisions can be added without touching this file: entries.json next to the app is fetched at
    boot and every entry is validated before it is used. Source, article, in-force date and a
    verification date are required; an entry that fails is listed in the source log, not answered. */
@@ -48,7 +48,9 @@ const LAW_IDS = {
   "salary-brackets":"91/2005", "annual-return":"206/2020", "payroll-declaration":"206/2020",
   "sme-simplified":"6/2025", "sme-old-flat":"6/2025", "corporate-rate":"91/2005",
   "vat-rate":"149/2026", "vat-registration":"67/2016", "dividends":"151/2026",
-  "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023"
+  "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023",
+  "objection":"206/2020", "tax-refund":"206/2020", "assessment-limit":"206/2020",
+  "no-dues":"206/2020"
 };
 const KB = [
 { id:"salary-brackets",
@@ -168,13 +170,49 @@ const KB = [
       a:"An individual taxpayer earns an incentive of up to 5% of the annual tax due when issuing e-invoices and e-receipts (Art. 149, in force from 16 June 2023 under Law 30 of 2023). The Minister of Finance sets the implementing rules, so the actual rate and payment method come from that decision. The same law requires costs and expenses to be supported by e-invoices from July 2023 and e-receipts from January 2025, each extendable by a year."},
   keys:["الفاتورة الالكترونية","الايصال الالكتروني","حافز 5%","منظومة الفاتورة","الفاتورة الإلكترونية","ايوصل الكتروني","خصم 5% من الضريبة","الفواتير الالكترونية","الزامية الفاتورة","الفاتورة بقت الزامية","الايصالات الالكترونية"],
   keysEn:["e-invoice","e-receipt","einvoice incentive 5","invoice","receipt"],
-  src:{law:"قانون 91 لسنة 2005 — المادة 149 كما استُبدلت بالقانون 30 لسنة 2023", art:"المادة 149", from:"من 16 يونيو 2023", status:"live", url:"https://eta.gov.eg/sites/default/files/2024-03/law_no.30-2023.pdf", urlLabel:"نص القانون 30 لسنة 2023 (مصلحة الضرائب)", note:""} }
+  src:{law:"قانون 91 لسنة 2005 — المادة 149 كما استُبدلت بالقانون 30 لسنة 2023", art:"المادة 149", from:"من 16 يونيو 2023", status:"live", url:"https://eta.gov.eg/sites/default/files/2024-03/law_no.30-2023.pdf", urlLabel:"نص القانون 30 لسنة 2023 (مصلحة الضرائب)", note:""} },
+
+{ id:"objection",
+  ar:{t:"الاعتراض على ربط الضريبة (الطعن) — 30 يومًا",
+      a:"لو المصلحة أخطرتك بنموذج ربط الضريبة بتقدير أو تعديل، ليك حق الطعن عليه خلال 30 يومًا من تاريخ علمك بيه (م 55).\n- الطعن بيتقدم بصحيفة طعن على النموذج المعد، أصل و3 صور، بتودعها المأمورية المختصة أو المنظومة الإلكترونية للمصلحة، ولازم تحدد فيها كل أوجه الخلاف والأسباب الجوهرية اللي الطعن بيقوم عليها؛ والطعن اللي مش بيحدد أوجه الخلاف مايتعدش طعنًا (م 56).\n- المأمورية بتحيل الطعن للجنة الداخلية المختصة، واللجنة بتحدد جلسة خلال 30 يومًا من إيداع الصحيفة، وبتخطرك بالكتاب الموصى عليه أو بوسيلة إلكترونية لها حجية في الإثبات.\n- المأمورية بترسل الملف والأوراق والمستندات مع مذكرة بالرد على أسباب الطعن خلال 15 يومًا، واللجنة بتبت في الطعن خلال 60 يومًا من استلام الملف والمذكرة، وليها تمدد لمدة مماثلة مرة واحدة لو الأسباب جدية.\n- لو تم حجز أموال، ليك أن تطعن في قرار المصلحة أو قرار لجنة الطعن خلال 60 يومًا من تاريخ توقيع الحجز.\n- الـ30 يوم ميعاد سقوط: لو الطعن ماتقدمش في الميعاد، الربط بيبقى نهائيًا.\nملحوظة: النماذج وقرارات وزير المالية المنظمة للطعن بتتغير، فلو عندك ميعاد محدد في ملفك راجعه مع مأموريتك أو محاسبك."},
+  en:{t:"Objection to a tax assessment: 30 days",
+      a:"If the Authority notified you of an assessment (rabet) by estimate or amendment, you may object within 30 days of the date you knew of it (Art. 55).\n- The objection is filed on the prescribed objection statement, one original and three copies, lodged with the competent tax office or through the Authority's electronic system. It must set out every point of disagreement and the substantive grounds; an objection that does not state the points of disagreement is not treated as an objection (Art. 56).\n- The office refers it to the competent internal committee, which sets a hearing within 30 days of filing and notifies you by registered letter or by an electronic means with evidential value.\n- The office sends the file, papers and documents with a reply memorandum within 15 days; the committee decides within 60 days of receiving the file and memorandum, extendable once for a similar period where the grounds are serious.\n- Where money has been attached, you may challenge the Authority's decision or the committee's decision within 60 days of the date the attachment was signed.\n- The 30 days is a time limit: an objection not filed in time leaves the assessment final.\nNote: the forms and ministerial decisions regulating objections change, so check any date in your own file with your tax office or accountant."},
+  keys:["الاعتراض على التقدير","الطعن على الربط","طعن","اعتراض","اعترض","اعترضت","صحيفة طعن","نموذج ربط الضريبة","ربط الضريبة","لجنة الطعن","اللجنة الداخلية","تقدير الضريبة","تعديل الضريبة","ميعاد الطعن","حجز اموال","ربط نهائي","التظلم من التقدير"],
+  keysEn:["objection to assessment","appeal against assessment","tax assessment objection","objection statement","appeal committee","assessment became final","object to the assessment"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادتان 55 و56 (مع المادتين 54 و57)", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"لم تُعدَّل المادتان 55 و56 بالقانون 7 لسنة 2025 ولا بالقانون 150 لسنة 2026 (تعديل 28 يوليو 2026 مس المادة 38 فقرة أولى وأضاف 27 مكررًا)."} },
+
+{ id:"tax-refund",
+  ar:{t:"رد الضريبة المسددة بالزيادة — 45 يومًا",
+      a:"لو سددت ضريبة زيادة، المصلحة ملزمة تردها في الحالات اللي القانون الضريبي حددها، والرد بيتم خلال 45 يومًا من تاريخ تقديم طلب الاسترداد مستوفيًا المستندات اللازمة قانونًا (م 53).\n- لو الرد اتأخر عن الـ45 يوم، بيستحق عليه مقابل تأخير محسوب على أساس سعر الائتمان والخصم المعلن من البنك المركزي في أول يناير السابق على تاريخ استحقاق رد الضريبة، مضافًا إليه 2%، مع استبعاد كسور الشهر والجنيه، وكله وفق الضوابط اللي بيصدر بها قرار من الوزير.\n- ولو الضرائب المخصومة أو المحصلة أكبر من الضريبة المستحقة على إقرارك، الزيادة بتتسوى على المستحقات الضريبية السابقة، ولو مفيش مستحقات المصلحة بترد الزيادة، إلا لو طلبت كتابةً إنها تتستخدم لسداد مستحقات مستقبلية (م 32).\nملحوظة: إجراءات ومستندات طلب الاسترداد التفصيلية في قرارات الوزير؛ لو الملف قديم أو كبير، حوّل السؤال لموظف."},
+  en:{t:"Refund of tax paid in excess: 45 days",
+      a:"Where you have paid more tax than is due, the Authority must refund it in the cases the tax law sets out, and the refund is made within 45 days of a refund request that carries the documents the law requires (Art. 53).\n- If the refund is later than 45 days, delay compensation is due, calculated on the credit and discount rate announced by the Central Bank on 1 January before the refund fell due, plus 2%, excluding fractions of a month and of a pound, all under rules issued by ministerial decision.\n- Where tax withheld or collected exceeds the tax due on your return, the excess is set against earlier tax liabilities; if there are none, the Authority refunds it unless you asked in writing for it to be kept against future liabilities (Art. 32).\nNote: the detailed steps and documents for a refund request sit in ministerial decisions; for an old or large file, hand the question to a person."},
+  keys:["رد الضريبة","استرداد الضريبة","الضريبة الزائدة","طلب استرداد","رد الزيادة","فلوس زيادة","الضريبة المسددة بالزيادة","بترجع الضريبة","استرداد","ترجيع الضريبة"],
+  keysEn:["tax refund","refund of excess tax","refund request","refund delay compensation","overpaid tax","how long does a tax refund take"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 53 (ومعها المادة 32)", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 53 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} },
+
+{ id:"assessment-limit",
+  ar:{t:"مدة حق المصلحة في التقدير أو التعديل — 5 سنوات",
+      a:"المصلحة ماينفعش تجري تقدير أو تعديل للضريبة بعد 5 سنوات من تاريخ انتهاء المدة المحددة قانونًا لتقديم الإقرار عن الفترة الضريبية، والمدة بتبقى 6 سنوات في حالات التهرب (م 44).\n- التقادم بينقطع بأي سبب من الأسباب المنصوص عليها في القانون المدني، أو بالإخطار بربط الضريبة، أو بالتنبيه على الممول أو المكلف بأدائها، أو بالإحالة إلى لجان الطعن.\n- يعني فترة ضريبية عدّت مدتها من غير تقدير ولا إخطار ولا تنبيه ولا إحالة، حق المصلحة في التقدير عنها بيتقادم.\nملحوظة: الميعاد بيتحسب من انتهاء مدة تقديم الإقرار عن الفترة نفسها، مش من تاريخ الفترة؛ ولو في الملف إخطارات سابقة، راجع التواريخ مع مأموريتك."},
+  en:{t:"Time limit on assessment or amendment: five years",
+      a:"The Authority may not assess or amend tax more than five years after the end of the period the law sets for filing the return for that tax period; the period is six years in cases of evasion (Art. 44).\n- The limitation is interrupted by any ground set out in the Civil Code, or by notification of an assessment, by a notice to the taxpayer to pay, or by referral to the appeal committees.\n- So a tax period whose period has run without an assessment, notification, notice or referral is one the Authority can no longer assess.\nNote: the clock runs from the end of the filing period for that tax period, not from the period itself; if the file holds earlier notifications, check the dates with your tax office."},
+  keys:["التقادم","تقادم","خمس سنوات","مدة التقدير","سقوط الحق في التقدير","مرور الزمن","التهرب الضريبي","بعد كام سنة","تقدير قديم"],
+  keysEn:["statute of limitations","time limit for assessment","five years","assessment period","six years evasion","old assessment","how many years can the tax authority assess"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 44", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 44 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} },
+
+{ id:"no-dues",
+  ar:{t:"شهادة براءة الذمة — 40 يومًا",
+      a:"ليك حق تطلب من المصلحة شهادة تفيد براءة ذمتك من الضريبة والمبالغ الأخرى، والمصلحة ملزمة تصدرها خلال 40 يومًا من تاريخ الطلب، بعد التحقق من عدم وجود مستحقات ضريبية عليك (م 50).\n- المقاصة بتقع بقوة القانون بين اللي مستحق ليك عند المصلحة واللي مستحق عليك بموجب أي قانون ضريبي تطبقه المصلحة أو أي مصلحة إدارية تابعة لوزارة المالية.\n- وحدات الجهاز الإداري للدولة ووحدات الإدارة المحلية والهيئات العامة وشركات القطاع العام وقطاع الأعمال العام ماينفعش تصرف لك مستحقات مالية إلا بعد التحقق من براءة ذمتك من الضريبة واجبة الأداء والمبالغ الأخرى.\n- يعني لو عليك مستحقات، الشهادة مش بتطلع إلا بعد سدادها أو بعد المقاصة؛ هي إثبات إن مفيش عليك، مش بديل عن السداد."},
+  en:{t:"Certificate of no outstanding tax: 40 days",
+      a:"You may ask the Authority for a certificate that you owe no tax or other amounts, and it must issue the certificate within 40 days of the request, after checking that nothing is outstanding (Art. 50).\n- Set-off applies by force of law between what the Authority owes you and what you owe under any tax law the Authority applies or any administrative body under the Ministry of Finance.\n- Government units, local administration units, public bodies, public-sector companies and public-business-sector companies may not pay you any money before checking that you owe no tax or other amounts.\n- So where something is outstanding, the certificate is not issued until it is paid or set off; it is proof that nothing is due, not a way around paying."},
+  keys:["براءة ذمة","شهادة براءة الذمة","براءه ذمه","مستحقات ضريبية","مقاصة","شهادة عدم وجود مستحقات","مخالصة"],
+  keysEn:["certificate of no dues","tax clearance","clearance certificate","set-off","outstanding tax"],
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} }
 ];
 
 /* ================= i18n ================= */
 const T = {
   ar:{ brand:"ميسر", sub:"مساعد التيسيرات الضريبية — كل إجابة مربوطة بنص قانوني منشور وتاريخ سريان",
-    bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 8 ديسمبر 2026",
+    bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 9 ديسمبر 2026",
     tabChat:"المحادثة", tabCalc:"الحاسبة", tabSrc:"سجل المصادر", tabHand:"تصدير الأسئلة",
     ph:"اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله 800 ألف", send:"اسأل",
     sideScope:"نطاق التغطية", k1:"مدخلات موثّقة", k2:"قوانين مصدرها", k3:"أسئلة للتصدير",
@@ -202,7 +240,7 @@ const T = {
     hoEmpty:"مفيش أسئلة محوّلة لحد الآن.", hoCopy:"انسخ القائمة", hoDl:"نزّل ملف نصي", hoClear:"امسح القائمة", hoCleared:"اتمسحت",
     hoMail:"ابعت بالبريد", hoWa:"ابعت على واتساب", hoSubject:"سؤال من مُيَسِّر",
     hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب اللي بتتعامل معاه. التطبيق نفسه مش بيبعت حاجة لأي سيرفر؛ الإرسال بيحصل من بريدك أو واتساب لما تضغط أنت.",
-    tabRev:"مراجعة محلية", revTitle:"مراجعة محلية للتصدير",
+    tabRev:"مكتب الموظف", revTitle:"مكتب الموظف — الأسئلة المحوّلة",
     ocrBtn:"من صورة", ocrConsentBtn:"نزّل أدوات القراءة (15 ميجا)", ocrCancelBtn:"من صورة",
     ocrHint:"قراءة الصور تجريبية: اقرأ سؤال من صورة أو سكرين شوت — القراءة بتحصل على جهازك، والصورة مش بتتبعت لأي مكان.",
     ocrMetered:"قراءة الصور محتاجة تنزيل أدوات قرابة 15 ميجا مرة واحدة. اتصالك مش واي فاي، فمش هينزّلها غير لما توافق.",
@@ -211,15 +249,25 @@ const T = {
     ocrDigits:"النص ده كان فيه أرقام عربية، فاتحولت لأرقام إنجليزية (0-9). قراءة الأرقام من الصور مش دقيقة، فراجع كل رقم وعدّله قبل ما تسأل.",
     ocrConfirm:"راجعت الأرقام اللي في النص وعدّلتها. (في اختبارنا، القارئ قرأ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام هي أضعف حاجة فيه.)",
     ocrUse:"اسأل بالنص ده", ocrCancel:"إلغاء", ocrNoText:"مفيش نص واضح في الصورة.", ocrErr:"حصلت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
-    revIntro:"افتح ملف التصدير اللي نزّلته من التطبيق ومرّ عليه هنا: لكل سؤال تسجّل حالته وملاحظتك. كله على الجهاز — مفيش سيرفر ومفيش طابور موظفين، والمراجعة بتتنزّل كملف لما تخلص.",
-    revPickLabel:"افتح ملف تصدير", revDl:"نزّل المراجعة", revClear:"امسح المراجعة",
+    revIntro:"الموظف بيفتح هنا ملف التصدير اللي الممول نزّله، يحدد حالة كل سؤال، يرفق إجابة موثّقة من قاعدة المعرفة، ويكتب ملاحظته، وبعدين ينزّل ملف الرد. الممول بيفتح نفس الملف من تبويب «تصدير الأسئلة» فيشوف الإجابة بسندها. كله على الجهاز — مفيش سيرفر.",
+    revPickLabel:"افتح ملف الأسئلة", revDl:"نزّل ملف الرد", revClear:"امسح المراجعة",
     revPriv:"الملف بيتقرأ ويتحفظ في المتصفح على جهازك بس. التطبيق مش بيبعت حاجة لأي سيرفر، ولو الملف فيه رقم قومي أو رقم تسجيل ضريبي بيترفض ومش بيتحفظ.",
     revEmpty:"مفيش ملف مفتوح. نزّل التصدير من تبويب «تصدير الأسئلة» وافتحه هنا.",
     revNotePh:"ملاحظتك على السؤال…", revStatus:"الحالة", revNoteLabel:"الملاحظة",
     revStOpen:"مفتوح", revStAnswered:"اتجاوب", revStNoSource:"محتاج مصدر",
     revImported:"اتفتح: ", revBlocked:"الملف فيه رقم قومي أو رقم تسجيل ضريبي. امسحه من الملف الأول وبعدين افتحه تاني.",
     revBadFile:"الملف مش مفهوم. افتح ملف التصدير زي ما نزّلته من التطبيق.",
-    revCleared:"اتمسحت المراجعة", revSaved:"المراجعة نزلت كملف", revEmptyFile:"الملف فاضي.",
+    revCleared:"اتمسحت المراجعة", revSaved:"الملف نزل", revEmptyFile:"الملف فاضي.",
+    revStaffLabel:"اسم الموظف أو المكتب (اختياري)", revEntryLabel:"أرفق إجابة موثّقة من القاعدة", revEntryNone:"بدون إجابة من القاعدة",
+    revTally:"مفتوح: {o} · اتجاوب: {a} · محتاج مصدر: {n}",
+    revNoServer:"اللي مش ممكن من غير سيرفر: طابور مشترك بين الموظفين، توزيع الأسئلة على ناس، تسجيل مين رد وامتى، وإشعار الممول إن الرد وصل. اللي بيشتغل هنا كله محلي: الموظف بيفتح ملف الممول، يرفق إجابة من القاعدة، ينزّل ملف رد، والممول بيفتحه في المحادثة.",
+    hoReplyLabel:"افتح رد الموظف",
+    replyPill:"رد موظف", replyT:"رد على الأسئلة اللي صدّرتها", replyIntro:"الملف ده جاله رد على {n} سؤال. كل إجابة مربوطة بنص منشور ومصدره، والملاحظة اللي تحتها من الموظف نفسه.",
+    replyNote:"ملاحظة الموظف", replyStill:"لسه من غير إجابة", replyStillBody:"السؤال ده اتفتح ولسه محتاج مصدر أو رد.",
+    replyDone:"الرد اتفتح في المحادثة", replyBad:"الملف مش ملف رد من مُيَسِّر.", replyAnswer:"الإجابة الموثّقة", replySource:"السند",
+    statsMergedTotal:"إجمالي مدموج", statsMergedFrom:"مدموج من {f} ملف — {a} سؤال. عدّاد الجهاز ده لوحده: {d}.",
+    statsLocalOnly:"العدّاد ده على الجهاز ده بس، مجهول ومفيهوش نص السؤال. تقدر تصدّره وتدمج ملفات أجهزة تانية هنا.",
+    statsExport:"صدّر الملخص", statsMergeLabel:"ادمج ملخص", statsExported:"الملخص نزل كملف", statsMerged:"اتدمج", statsBadFile:"الملف مش ملخص مُيَسِّر.", statsDup:"الملف ده مدموج قبل كده.",
     notMineWhy:"الإجابة الموثّقة اللي ظهرت مش مطابقة لسؤالي.",
     srcTitle:"سجل المصادر — كل رقم في النظام له نص ومصدر وتاريخ",
     srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية، وكل مدخل متسجل بمدة سريان، وتاريخ التحقق واحد للقاعدة كلها ومكتوب تحت الجدول. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
@@ -237,7 +285,7 @@ const T = {
     gap1:"كام ضريبة على شركة في السعودية؟", gap2:"المبالغ القطعية القديمة للمشروعات الصغيرة",
     gap3:"هل في إعفاء ضريبي للشركات الناشئة؟", gap4:"نسبة ضريبة التصرف في الأسهم المقيدة"},
   en:{ brand:"Muyassir", sub:"Tax-facilitation assistant — every answer tied to a published legal text and a validity date",
-    bVerified:KB.length+" verified entries", bAsOf:"Last verified: 8 Dec 2026",
+    bVerified:KB.length+" verified entries", bAsOf:"Last verified: 9 Dec 2026",
     tabChat:"Chat", tabCalc:"Calculator", tabSrc:"Source log", tabHand:"Export",
     ph:"Ask about a tax or incentive… e.g. small business with turnover 800,000", send:"Ask",
     sideScope:"Coverage", k1:"Verified entries", k2:"Source laws", k3:"Questions to export",
@@ -265,7 +313,7 @@ const T = {
     hoEmpty:"Nothing handed off yet.", hoCopy:"Copy list", hoDl:"Download .txt", hoClear:"Clear", hoCleared:"Cleared",
     hoMail:"Send by email", hoWa:"Send on WhatsApp", hoSubject:"A question from Muyassir",
     hoSendNote:"You choose the recipient: your accountant or the tax office you deal with. The app itself sends nothing to any server; the message goes out from your own mail app or WhatsApp when you press send.",
-    tabRev:"Local review", revTitle:"Local review of an export",
+    tabRev:"Staff desk", revTitle:"Staff desk - handed-off questions",
     ocrBtn:"From an image", ocrConsentBtn:"Download the reading tools (15 MB)", ocrCancelBtn:"From an image",
     ocrHint:"Reading images is experimental: read a question from a photo or screenshot - it happens on your device and the image is never sent anywhere.",
     ocrMetered:"Reading images needs a one-time download of about 15 MB. You are not on wifi, so it will not download unless you agree.",
@@ -274,15 +322,25 @@ const T = {
     ocrDigits:"This text contained Arabic digits, so they were converted to 0-9. Digits are where reading images is least accurate, so check and fix every number before you ask.",
     ocrConfirm:"I checked and corrected the numbers in this text. (In our own test the reader turned ٨٠٠ into \"00/\" and ١٠ into \"٠١\", so digits are its weakest part.)",
     ocrUse:"Ask with this text", ocrCancel:"Cancel", ocrNoText:"No clear text was found in the image.", ocrErr:"Something went wrong reading the image. Try a clearer picture or type the question.",
-    revIntro:"Open the export file you downloaded from the app and work through it here: give each question a status and a note. Everything stays on this device - no server, no staff queue - and the review downloads as a file when you are done.",
-    revPickLabel:"Open an export file", revDl:"Download the review", revClear:"Clear the review",
+    revIntro:"A staff member opens the export file the citizen downloaded, sets each question's status, attaches a sourced answer from the knowledge base, writes a note, and downloads the reply file. The citizen opens the same file from the Export tab and sees the answer with its source. All on the device - no server.",
+    revPickLabel:"Open the questions file", revDl:"Download the reply", revClear:"Clear",
     revPriv:"The file is read and kept in this browser on your device only. The app sends nothing to any server, and a file containing a national ID or tax registration number is refused rather than stored.",
     revEmpty:"No file open. Download the export from the export tab and open it here.",
     revNotePh:"Your note on this question...", revStatus:"Status", revNoteLabel:"Note",
     revStOpen:"Open", revStAnswered:"Answered", revStNoSource:"Needs a source",
     revImported:"Opened: ", revBlocked:"This file contains a national ID or tax registration number. Remove it from the file, then open it again.",
     revBadFile:"That file was not recognised. Open the export file exactly as the app downloaded it.",
-    revCleared:"Review cleared", revSaved:"Review downloaded", revEmptyFile:"The file is empty.",
+    revCleared:"Review cleared", revSaved:"File downloaded", revEmptyFile:"The file is empty.",
+    revStaffLabel:"Staff member or office (optional)", revEntryLabel:"Attach a sourced answer from the base", revEntryNone:"No answer from the base",
+    revTally:"Open: {o} · Answered: {a} · Needs a source: {n}",
+    revNoServer:"What cannot work without a server: a queue shared between staff, assigning questions to people, recording who answered and when, and telling the citizen a reply arrived. What works here is local: the staff member opens the citizen's file, attaches an answer from the base, downloads a reply file, and the citizen opens it in the chat.",
+    hoReplyLabel:"Open a staff reply",
+    replyPill:"Staff reply", replyT:"Reply to the questions you exported", replyIntro:"This file carries a reply on {n} question(s). Each answer is tied to a published text and its source, and the note under it is the staff member's own.",
+    replyNote:"Staff note", replyStill:"Still unanswered", replyStillBody:"This question was opened and still needs a source or a reply.",
+    replyDone:"The reply is open in the chat", replyBad:"That file is not a Muyassir reply.", replyAnswer:"Sourced answer", replySource:"Source",
+    statsMergedTotal:"Merged total", statsMergedFrom:"Merged from {f} file(s) - {a} questions. This device alone: {d}.",
+    statsLocalOnly:"This counter is on this device only, anonymous, and holds no question text. You can export it and merge other devices' files here.",
+    statsExport:"Export summary", statsMergeLabel:"Merge a summary", statsExported:"Summary downloaded", statsMerged:"Merged", statsBadFile:"That file is not a Muyassir summary.", statsDup:"That file is already merged.",
     notMineWhy:"The sourced answer shown did not match my question.",
     srcTitle:"Source log — every number traces to a text, a source and a date",
     srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries a validity period, and one verification date for the whole base is printed under the table. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",
@@ -884,26 +942,102 @@ function statsRead(){
 /* The counter is anonymous: how many questions were asked, and which entry answered them. It
    never holds the question. The old key held the question text itself, phone numbers included,
    which contradicted the promise printed under the box (audit 04). */
+/* Two counters, one rule: neither holds the question, only which entry answered it and how many
+   times. The day buckets are what makes an export mergeable: two devices' files add up per day
+   without either side learning anything about the other's questions. */
+function statsDay(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function statsBump(entryId){
   const st = statsRead();
-  st.total = (st.total||0)+1;
   const id = String(entryId||"none").slice(0,40);
+  st.total = (st.total||0)+1;
   st.by[id] = (st.by[id]||0)+1;
-  st.last = new Date().toISOString().slice(0,10);
+  st.last = statsDay();
+  if(!st.days || typeof st.days!=="object") st.days = {};
+  const day = st.days[st.last] || (st.days[st.last] = {total:0, by:{}});
+  day.total = (day.total||0)+1;
+  day.by[id] = (day.by[id]||0)+1;
   const keys = Object.keys(st.by).sort((a,b)=>st.by[b]-st.by[a]).slice(0,40);
   const by = {}; keys.forEach(k=>by[k]=st.by[k]); st.by = by;
   try{ localStorage.setItem(STATS_KEY, JSON.stringify(st)); }catch(e){}
   renderStats();
 }
+/* ---------- merging several devices' anonymous summaries ---------- */
+const AGG_FORMAT = "muyassir-aggregate";
+const MKEY = "muyassir.stats.merged.v1";
+function mergedRead(){
+  try{ const j=JSON.parse(localStorage.getItem(MKEY)||"{}");
+    if(!j || typeof j!=="object") return {files:0, days:{}};
+    if(!j.days || typeof j.days!=="object") j.days={};
+    return {files:j.files||0, days:j.days, at:j.at||"", seen:Array.isArray(j.seen)?j.seen:[]};
+  }catch(e){ return {files:0, days:{}, seen:[]}; }
+}
+function mergedSave(m){ try{ localStorage.setItem(MKEY, JSON.stringify(m)); }catch(e){} }
+/* the summary a device hands to a staff member: counts per day per entry, no question text */
+function statsAggregate(){
+  const st = statsRead();
+  const days = (st.days && typeof st.days==="object") ? JSON.parse(JSON.stringify(st.days)) : {};
+  /* a counter written by an older build has no day buckets: it goes out under its last day and is
+     marked, instead of being spread over days it cannot be attributed to */
+  if(!Object.keys(days).length && (st.total||0)>0){
+    days[st.last||statsDay()] = {total:st.total||0, by:st.by||{}, legacy:true};
+  }
+  return {format:AGG_FORMAT, v:1, app:APP_VERSION, at:new Date().toISOString(), days:days};
+}
+function statsMergeObj(j){
+  if(!j || j.format!==AGG_FORMAT || !j.days || typeof j.days!=="object") return false;
+  const m = mergedRead();
+  /* the same file merged twice must not count twice: its own export stamp is the identity */
+  const stamp=String(j.at||"");
+  if(stamp){ m.seen = Array.isArray(m.seen)? m.seen : []; if(m.seen.indexOf(stamp)>=0) return "dup"; }
+  let added = 0;
+  for(const day in j.days){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const src = j.days[day] || {}, tgt = m.days[day] || (m.days[day] = {total:0, by:{}});
+    const n = Number(src.total)||0;
+    if(n>0){ tgt.total = (tgt.total||0)+n; added += n; }
+    for(const id in (src.by||{})){
+      const k = String(id).slice(0,40), c = Number(src.by[id])||0;
+      if(c>0) tgt.by[k] = (tgt.by[k]||0)+c;
+    }
+  }
+  if(!added) return false;
+  if(stamp) m.seen.push(stamp);
+  m.files = (m.files||0)+1; m.at = new Date().toISOString();
+  mergedSave(m); renderStats();
+  return true;
+}
+function mergedTotals(){
+  const m = mergedRead(), by = {};
+  let total = 0, first = "", last = "";
+  for(const day of Object.keys(m.days).sort()){
+    const d = m.days[day] || {};
+    total += Number(d.total)||0;
+    for(const id in (d.by||{})) by[id] = (by[id]||0) + (Number(d.by[id])||0);
+    if(!first) first = day; last = day;
+  }
+  return {files:m.files||0, total:total, by:by, first:first, last:last};
+}
 function renderStats(){
   const box = document.getElementById("statsList"); if(!box) return;
-  const st = statsRead(), by = st.by||{};
+  const st = statsRead();
+  const mg = mergedTotals();
+  /* a merged summary, once one is loaded, is the number worth showing: it is what a staff member
+     can actually read something from. The device's own count stays under it, labelled. */
+  const useMerged = mg.files>0 && mg.total>0;
+  const by = useMerged ? mg.by : (st.by||{});
+  const total = useMerged ? mg.total : (st.total||0);
   const rows = Object.keys(by).map(k=>({id:k, n:by[k]})).sort((a,b)=>b.n-a.n).slice(0,5);
   const titleOf = id => { const e=KB.find(x=>x.id===id); return e ? (LANG==="en"?e.en.t:e.ar.t) : t("statsNoEntry"); };
   box.innerHTML = rows.length
-    ? `<div class="kpi"><span>${esc(t("statsTotal"))}</span><b>${st.total||0}</b></div>` +
-      rows.map(r=>`<div class="kpi"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titleOf(r.id))}</span><b>${r.n}</b></div>`).join("")
+    ? `<div class="kpi"><span>${esc(useMerged ? t("statsMergedTotal") : t("statsTotal"))}</span><b>${fmtNum(total)}</b></div>` +
+      rows.map(r=>`<div class="kpi"><span dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titleOf(r.id))}</span><b>${fmtNum(r.n)}</b></div>`).join("")
     : `<p class="note">${t("statsEmpty")}</p>`;
+  const note = document.getElementById("statsMergedNote");
+  if(note){
+    note.textContent = useMerged
+      ? t("statsMergedFrom").replace("{f}", fmtNum(mg.files)).replace("{a}", fmtNum(mg.total)).replace("{d}", fmtNum(st.total||0))
+      : t("statsLocalOnly");
+  }
 }
 let turns = [];   /* this session's exchanges, in memory only, so an export can carry them */
 /* an older build could store a question holding a national ID or a tax number (Arabic-Indic
@@ -1343,6 +1477,25 @@ document.getElementById("hoDl").onclick=()=>{
 };
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
 document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
+document.getElementById("statsExport").onclick=()=>{
+  const agg=statsAggregate();
+  const n=Object.keys(agg.days).reduce((a,d)=>a+(Number(agg.days[d].total)||0),0);
+  if(!n){ toast(t("statsEmpty")); return; }
+  downloadText("muyassir-aggregate.json", JSON.stringify(agg,null,2), "application/json");
+  toast(t("statsExported"));
+};
+document.getElementById("statsFile").addEventListener("change", function(e){
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    let j=null;
+    try{ j=JSON.parse(String(rd.result||"")); }catch(err){ j=null; }
+    const r=statsMergeObj(j);
+    toast(r===true ? t("statsMerged") : r==="dup" ? t("statsDup") : t("statsBadFile"));
+    e.target.value="";
+  };
+  rd.readAsText(f);
+});
 document.getElementById("dataExport").onclick=exportAllData;
 document.getElementById("dataClear").onclick=clearAllData;
 document.getElementById("dataFile").addEventListener("change", function(e){
@@ -1538,11 +1691,13 @@ function revSave(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)
 function revParse(text){
   const raw=String(text||"").replace(/\r/g,"");
   if(!raw.trim()) return [];
-  const mapItems = items => items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||"")})).filter(x=>x.q);
+  const mapItems = items => items.map(x=>({q:String(x.q||""),why:String(x.why||""),ctx:Array.isArray(x.ctx)?x.ctx.map(String):[],status:(x.status==="answered"||x.status==="nosource")?x.status:"open",note:String(x.note||""),entryId:(x.entryId&&KB.some(e=>e.id===x.entryId))?x.entryId:""})).filter(x=>x.q);
   const asJson = txt => { try{ const j=JSON.parse(txt); if(j && Array.isArray(j.items)) return mapItems(j.items); }catch(e){} return null; };
   /* our own export first: the marker block carries the review exactly as it was saved */
-  const mi=raw.indexOf(REV_MARK);
-  if(mi>=0){ const got=asJson(raw.slice(mi+REV_MARK.length).trim()); if(got && got.length) return got; }
+  for(const mark of [REV_MARK, REPLY_MARK]){
+    const mi=raw.indexOf(mark);
+    if(mi>=0){ const got=asJson(raw.slice(mi+mark.length).trim()); if(got && got.length) return got; }
+  }
   const whole=asJson(raw.trim());
   if(whole && whole.length) return whole;
   const out=[];
@@ -1571,29 +1726,102 @@ function revParse(text){
 function renderReview(){
   document.getElementById("revCount").textContent=review.length;
   const box=document.getElementById("revList");
+  const tally=document.getElementById("revTally");
+  if(tally){
+    const c={open:0,answered:0,nosource:0};
+    review.forEach(x=>{ const k=(x.status==="answered"||x.status==="nosource")?x.status:"open"; c[k]++; });
+    tally.textContent=t("revTally").replace("{o}",fmtNum(c.open)).replace("{a}",fmtNum(c.answered)).replace("{n}",fmtNum(c.nosource));
+  }
   if(!review.length){ box.innerHTML='<div class="empty">'+esc(t("revEmpty"))+'</div>'; return; }
+  const entryOpts=it=>'<option value="">'+esc(t("revEntryNone"))+'</option>'+KB.map(e=>'<option value="'+esc(e.id)+'"'+(it.entryId===e.id?' selected':'')+'>'+esc(LANG==="en"?e.en.t:e.ar.t)+'</option>').join("");
   box.innerHTML=review.map((it,i)=>{
     const opts=REV_ST.map(s=>'<option value="'+s.k+'"'+(it.status===s.k?' selected':'')+'>'+esc(revStLabel(s.k))+'</option>').join("");
     return '<div class="ho" style="display:block">'
-      +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">'
+      +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
       +'<span class="t">'+(i+1)+'</span>'
       +'<span style="display:flex;gap:6px;align-items:center"><span class="hint">'+esc(t("revStatus"))+'</span><select data-ri="'+i+'" class="revst">'+opts+'</select></span></div>'
       +'<div style="margin:6px 0" dir="auto">'+esc(it.q)+'</div>'
       +(it.why?'<div class="why">'+esc(it.why)+'</div>':"")
       +((it.ctx&&it.ctx.length)?'<div class="hint">'+esc(it.ctx.join(" | "))+'</div>':"")
+      +'<label class="hint" for="revent'+i+'" style="display:block;margin-top:8px">'+esc(t("revEntryLabel"))+'</label>'
+      +'<select id="revent'+i+'" data-ri="'+i+'" class="revent" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">'+entryOpts(it)+'</select>'
       +'<textarea data-ri="'+i+'" class="revnote" rows="2" placeholder="'+esc(t("revNotePh"))+'" style="width:100%;margin-top:6px">'+esc(it.note||"")+'</textarea>'
       +'</div>';
   }).join("");
 }
 const REV_MARK="--- muyassir-review ---";
-function revReviewText(){
-  const head=(LANG==="en"?"Muyassir export - local review":"مراجعة محلية لتصدير مُيَسِّر");
+const REPLY_MARK="--- muyassir-reply ---";
+/* the citizen's side of the staff round trip: open the reply file and read the answers in the
+   chat, each with the law and article behind it. No server was involved at either end. */
+function replyCard(e, note){
+  return `<div class="msg bot">
+    <div class="msghead"><span class="pill verified">✓ ${esc(t("replyPill"))}</span></div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${esc(LANG==="en"?e.en.t:e.ar.t)}</h3>
+    <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
+    <p class="indic">${t("indicative")}</p>
+    ${srcBlock(e)}
+    ${note?`<p class="ans" style="margin:10px 0 0" dir="auto"><b>${esc(t("replyNote"))}:</b> ${esc(note)}</p>`:""}
+    <div class="acts"><a class="btn" href="${esc(e.src.url)}" target="_blank" rel="noopener">↗ ${openSrcLabel(e.src.url)}</a></div>
+  </div>`;
+}
+function hoOpenReply(text){
+  const raw=String(text||"").replace(/\r/g,"");
+  const mi=raw.indexOf(REPLY_MARK);
+  if(mi<0) return false;
+  let j=null;
+  try{ j=JSON.parse(raw.slice(mi+REPLY_MARK.length).trim()); }catch(e){ j=null; }
+  if(!j || j.format!=="muyassir-reply" || !Array.isArray(j.items) || !j.items.length) return false;
+  const items=j.items.filter(x=>x && typeof x.q==="string" && x.q && !idHit(x.q));
+  if(!items.length) return false;
+  const staff=String(j.staff||"").slice(0,80);
+  selectTab("chat");
+  push(`<div class="msg bot"><div class="msghead"><span class="pill verified">${esc(t("replyPill"))}</span>${staff?`<span class="pill">${esc(staff)}</span>`:""}</div>
+    <h3 style="margin:0 0 8px;font-size:16.5px">${esc(t("replyT"))}</h3>
+    <p class="ans" style="margin:0">${esc(t("replyIntro").replace("{n}",fmtNum(items.length)))}</p></div>`);
+  for(const it of items){
+    const e=it.entryId ? KB.find(x=>x.id===it.entryId) : null;
+    const note=String(it.note||"").slice(0,1200);
+    pushUser(it.q);
+    if(e) push(replyCard(e, note));
+    else if(note) push(`<div class="msg bot"><div class="msghead"><span class="pill">${esc(t("replyNote"))}</span></div><p class="ans" style="margin:0" dir="auto">${esc(note)}</p></div>`);
+    else push(`<div class="msg bot"><div class="msghead"><span class="pill warn">${esc(t("replyStill"))}</span></div><p class="ans" style="margin:0">${esc(t("replyStillBody"))}</p></div>`);
+  }
+  return true;
+}
+(function(){
+  const inp=document.getElementById("hoReplyFile");
+  if(!inp) return;
+  inp.addEventListener("change", function(e){
+    const f=e.target.files && e.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=function(){
+      const ok=hoOpenReply(rd.result);
+      toast(ok ? t("replyDone") : t("replyBad"));
+      e.target.value="";
+    };
+    rd.readAsText(f, "utf-8");
+  });
+})();
+/* The staff member's reply. The readable part is what a person reads: question, status, the
+   sourced answer with its law and article, and the note. The block under the marker is what the
+   app reads back, so the citizen opens the same file in the chat and sees the answer card. */
+function revReplyText(){
+  const staffEl=document.getElementById("revStaff");
+  const staff=staffEl ? String(staffEl.value||"").trim().slice(0,80) : "";
+  const head=(LANG==="en"?"Muyassir - reply to your exported questions":"مُيَسِّر — رد على الأسئلة اللي صدّرتها")+(staff?" — "+staff:"");
   const d=new Date();
-  const lines=review.map((it,i)=>(i+1)+") "+it.q+"\n   "+t("revStatus")+": "+revStLabel(it.status||"open")+(it.note?("\n   "+t("revNoteLabel")+": "+it.note):""));
-  /* the readable part is for the person; the block under the marker is what the app reads back,
-     so its own export reopens with the same questions, statuses and notes */
-  const items=review.map(it=>({q:String(it.q||""),why:String(it.why||""),ctx:Array.isArray(it.ctx)?it.ctx.map(String):[],status:(it.status==="answered"||it.status==="nosource")?it.status:"open",note:String(it.note||"")}));
-  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n")+"\n\n"+REV_MARK+"\n"+JSON.stringify({format:"muyassir-review",v:1,items:items});
+  const lines=review.map((it,i)=>{
+    const e=it.entryId ? KB.find(x=>x.id===it.entryId) : null;
+    let block=(i+1)+") "+it.q+"\n   "+t("revStatus")+": "+revStLabel(it.status||"open");
+    if(e){
+      block+="\n   "+t("replyAnswer")+": "+(LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," ");
+      block+="\n   "+t("replySource")+": "+e.src.law+" — "+e.src.art+" — "+e.src.url;
+    }
+    if(it.note) block+="\n   "+t("revNoteLabel")+": "+it.note;
+    return block;
+  });
+  const items=review.map(it=>({q:String(it.q||""),why:String(it.why||""),ctx:Array.isArray(it.ctx)?it.ctx.map(String):[],status:(it.status==="answered"||it.status==="nosource")?it.status:"open",note:String(it.note||""),entryId:(it.entryId&&KB.some(e=>e.id===it.entryId))?it.entryId:""}));
+  return head+"\n"+d.toISOString()+"\n\n"+lines.join("\n\n")+"\n\n"+REPLY_MARK+"\n"+JSON.stringify({format:"muyassir-reply",v:1,at:d.toISOString(),staff:staff,items:items});
 }
 document.getElementById("revFile").addEventListener("change", e=>{
   const f=e.target.files && e.target.files[0];
@@ -1618,12 +1846,13 @@ document.getElementById("revList").addEventListener("input", e=>{
 document.getElementById("revList").addEventListener("change", e=>{
   const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
   if(el.classList.contains("revst")){ review[i].status=el.value; revSave(); }
+  else if(el.classList.contains("revent")){ review[i].entryId=el.value||""; revSave(); renderReview(); }
 });
 document.getElementById("revDl").onclick=()=>{
   if(!review.length){ toast(t("revEmpty")); return; }
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([revReviewText()],{type:"text/plain;charset=utf-8"}));
-  a.download="muyassir-review.txt"; a.click(); URL.revokeObjectURL(a.href); toast(t("revSaved"));
+  a.href=URL.createObjectURL(new Blob([revReplyText()],{type:"text/plain;charset=utf-8"}));
+  a.download="muyassir-reply.txt"; a.click(); URL.revokeObjectURL(a.href); toast(t("revSaved"));
 };
 document.getElementById("revClear").onclick=()=>{ review=[]; try{localStorage.removeItem(REVIEW_KEY);}catch(e){} renderReview(); toast(t("revCleared")); };
 
@@ -1759,6 +1988,9 @@ function applyLang(){
   set("footAffil", t("footAffil"));
   set("legalLink", t("legalLink"));
   set("legalLink2", t("legalLink"));
+  set("statsExport", t("statsExport")); set("statsMergeLabel", t("statsMergeLabel"));
+  set("revStaffLabel", t("revStaffLabel")); set("revNoServer", t("revNoServer"));
+  set("hoReplyLabel", t("hoReplyLabel"));
   set("dataTitle", t("dataTitle")); set("dataNote", t("dataNote"));
   set("dataExport", t("dataExport")); set("dataRestoreLabel", t("dataRestore")); set("dataClear", t("dataClear"));
   showStorage();
@@ -1842,5 +2074,9 @@ window.__muyassir = {
   parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
   answerCard: answerCard, ask: ask, salaryTax: salaryTax, smeTax: smeTax, validEntry: validEntry,
   lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData,
-  txtStart: txtStart
+  txtStart: txtStart,
+  statsAggregate: statsAggregate, statsMergeObj: statsMergeObj, mergedTotals: mergedTotals,
+  revReplyText: revReplyText, hoOpenReply: hoOpenReply, revParse: revParse,
+  setReview: function(items){ review = Array.isArray(items)? items : []; revSave(); renderReview(); },
+  get review(){ return review; }, statsBump: statsBump
 };
