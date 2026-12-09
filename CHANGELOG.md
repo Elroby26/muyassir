@@ -1,4 +1,53 @@
 # Changelog
+## 1.3.0 — 9 December 2026
+
+Four more sourced entries, and the two things TAX-02 asks for that the app could only describe:
+a staff side, and a question counter that can be added up.
+
+- **The knowledge base grew from 13 entries to 17.** Four new entries, all on Law 206 of 2020, and
+  each read off the Authority's own PDF of that law page by page, because the PDF carries no text
+  layer and `pdftotext` returns nothing usable from it:
+  - **الاعتراض على ربط الضريبة — 30 يومًا** (Arts. 55 and 56): the objection is filed on an
+    objection statement, one original and three copies, at the office or through the electronic
+    system; it must state every point of disagreement; the committee hears it within 30 days of
+    filing, the office answers within 15 days, the committee decides within 60 days; 60 days from
+    an attachment to challenge the decision; and an objection not filed in time leaves the
+    assessment final.
+  - **رد الضريبة المسددة بالزيادة — 45 يومًا** (Art. 53): refund within 45 days of a complete
+    request, then delay compensation at the Central Bank's 1 January rate plus 2%; and Art. 32 on
+    excess withholding being set against earlier liabilities first.
+  - **مدة حق المصلحة في التقدير أو التعديل — 5 سنوات** (Art. 44): five years from the end of the
+    filing period, six in evasion cases, with the grounds that interrupt it.
+  - **شهادة براءة الذمة — 40 يومًا** (Art. 50): the certificate within 40 days of the request, the
+    set-off by force of law, and the rule that public bodies may not pay out before checking it.
+  Each entry carries its article, the date the rule took effect, the date it was checked
+  (9 December 2026) and the Authority's PDF. The 28 July 2026 amendment (Law 150 of 2026) touched
+  Art. 38(1) and added Art. 27 bis; none of the four articles above, and each entry says so.
+- **The local review tab is now a staff desk.** A member of staff opens a citizen's export, sets a
+  status, attaches a sourced answer picked from the knowledge base, writes a note and their office,
+  and downloads a reply file. The citizen opens that file from the Export tab and reads each answer
+  in the chat with its law, article and link, plus the note. The reply carries a readable part and a
+  machine-readable block, so it reopens with the same statuses and attachments. The tab states what
+  cannot work without a server: a shared queue, assignment, who-answered-when, and notifying the
+  citizen.
+- **The anonymous counter is now mergeable.** It is kept per day as well as in total, «صدّر الملخص»
+  writes counts per day per entry with no question text, and «ادمج ملخص» adds another device's file
+  and shows the merged total with the device's own count under it. A file merged twice is refused by
+  its export stamp; a key that is not a date is ignored. The trade-off is written where the buttons
+  are: a merged figure is only as wide as the files someone collected.
+- **Voice input was not added.** The repository already holds the measurements that closed it
+  (whisper-tiny and whisper-base, then whisper-small on a phone): every model lost the numbers a tax
+  answer depends on — ٨٠٠ ألف came back as «تنمي», then «تمومي». A local model that cannot carry the
+  figure is worse than typing, and a cloud one breaks the promise that nothing leaves the device, so
+  the gap stays open and documented rather than papered over.
+
+Tests: 33, up from 29. New: the four entries carry a law, an article, an https source and a
+verification date and answer their own question; a staff reply reopens with its attachments, renders
+as a card with its article and link in the chat, and is refused when it is not a reply or when a
+question carries a national ID; the summary carries no question text, merges two devices' counts,
+refuses the same file twice, and ignores a key that is not a date. The knowledge-base count test now
+reads 17 entries on 9 laws.
+
 ## 1.2.4 — 9 December 2026
 
 Three changes for the TAX-02 submission, no change to matching or to any answer text.
