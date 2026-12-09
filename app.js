@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION = "1.2.1";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION = "1.2.2";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-08";
@@ -304,7 +304,7 @@ Object.assign(T.ar, {
   aiTitle:"المحرك الدلالي (المسار الأساسي)",
   aiSub:"المطابقة الدلالية هي المسار الأساسي: موديل صغير بيشتغل جوه جهازك وبس، ووظيفته إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. لحد ما يجهز، أو لو مش متاح، التطبيق بيجاوب بالمطابقة بالكلمات المفتاحية، ونص الإجابة وسندها وتاريخ سريانها منقولين من النص المنشور في الحالتين.",
   aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت. لحد ما يخلص، الإجابات بتيجي من المطابقة بالكلمات.",
-  aiSubOn:"المحرك الدلالي شغال محليًا: بيحسب قرب سؤالك من كل مدخل، وبيقرر لو السؤال خارج التغطية. المطابقة بالكلمات شغالة معاه كمراجع بيكشف لما كلمات سؤالك مش موجودة في المدخل، وكبديل لما الموديل مش متأكد. نص الإجابة وسندها وتاريخ سريانها لسه منقولين من النص المنشور زي ما هم.",
+  aiSubOn:"المحرك الدلالي شغال محليًا: بيحسب قرب سؤالك من كل مدخل، وبيقرر لو السؤال خارج التغطية. المطابقة بالكلمات شغالة معاه كمراجع بيكشف لما كلمات سؤالك مش موجودة في المدخل، وكبديل لما الموديل مش متأكد. والإجابة ملخص مبني على النص المنشور.",
   aiSubMetered:"الاتصال مقنّن (موبايل أو Save-Data أو شبكة بطيئة)، فمش هنزّل الـ٨٥ ميجا من غير موافقتك: لحد ما تدوس، الإجابات بتيجي من المطابقة بالكلمات. دوس الزرار لو عايز تشغّل المحرك الدلالي.",
   aiLoad:"نزّل المحرك الدلالي (~٨٥ ميجا)",
   aiLoading:"بيتحمّل",
@@ -321,7 +321,7 @@ Object.assign(T.ar, {
   statsCleared:"اتمسح العدّاد",
   ctxLabel:"السياق اللي قبله:",
   aiTag:"مطابقة دلالية",
-  aiMatchline:"الموديل المحلي اختار المدخل ده من مداخل قاعدة المعرفة. الإجابة منقولة من النص المنشور زي ما هي."
+  aiMatchline:"الإجابة ملخص مبني على النص المنشور، والموديل اختار المدخل."
 });
 Object.assign(T.en, {
   aiTitle:"Semantic engine (the default path)",
@@ -344,7 +344,7 @@ Object.assign(T.en, {
   statsCleared:"Counter cleared",
   ctxLabel:"Context before it:",
   aiTag:"semantic match",
-  aiMatchline:"The local model picked this entry. The answer text itself is copied from the published text."
+  aiMatchline:"The answer is a summary built on the published text; the model chose the entry."
 });
 
 /* ---- 1.1.0 wording: the app describes itself accurately (audit 01, 15, 19, 21, 6.5) ---- */
@@ -368,7 +368,7 @@ Object.assign(T.ar, {
   dataExport:"صدّر كل بياناتي (JSON)", dataRestore:"استعد من ملف", dataClear:"امسح كل بياناتي",
   dataClearConfirm:"متأكد؟ هتمسح قائمة التصدير والمراجعة والعدّاد من الجهاز.",
   dataDone:"تم", dataEmpty:"مفيش بيانات محفوظة.", dataBad:"الملف ده مش ملف بيانات مُيَسِّر.",
-  bVerifiedUnit:"مدخل منقول من نص منشور", bAsOfLabel:"آخر تحقق",
+  bVerifiedUnit:"مدخل مبني على نص منشور", bAsOfLabel:"آخر تحقق",
   textAsOf:"النص كما نُشر حتى قانون",
   ocrNumbers:"الأرقام اللي اتقرأت",
   srcIntro:"القاعدة اتنسخت من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية. كل مدخل متسجل بمدة سريانه وبتاريخ التحقق اللي اتراجع فيه بنفسه، لأن المداخل بتستند لنسخ مختلفة من النصوص. المدخل اللي اتلغى بيظهر بلون مختلف مع تاريخ انتهاء سريانه بدل ما يتشال، عشان أي حد يشوف إجابة قديمة يعرف إنها بقت قديمة.",
@@ -394,7 +394,7 @@ Object.assign(T.en, {
   dataExport:"Export all my data (JSON)", dataRestore:"Restore from a file", dataClear:"Delete all my data",
   dataClearConfirm:"Sure? This deletes the export list, the review and the counter from this device.",
   dataDone:"Done", dataEmpty:"Nothing stored yet.", dataBad:"That file is not a Muyassir data file.",
-  bVerifiedUnit:"entries copied from a published text", bAsOfLabel:"Last verified",
+  bVerifiedUnit:"entries built on published texts", bAsOfLabel:"Last verified",
   textAsOf:"text as published up to Law",
   ocrNumbers:"numbers read",
   srcIntro:"The base was copied from texts published in the Official Gazette and on the Egyptian Tax Authority site. Each entry carries its own validity period and the date it was itself checked, because entries rest on different versions of the texts. Repealed entries stay visible with their end date instead of disappearing, so an outdated answer is recognisable as outdated.",

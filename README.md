@@ -75,7 +75,7 @@ npm test
 
 ## What it is not
 
-- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 13 fixed entries, and where it cannot run a keyword scorer does; the words on the card are copied from the published text in every case. No API, no cloud model, no prompt ever leaves the device.
+- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 13 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office.
 - **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.

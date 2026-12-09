@@ -1,4 +1,22 @@
 # Changelog
+## 1.2.2 — 9 December 2026
+
+Four wording fixes, no behaviour change. 1.2.1 corrected the badge on the answer card;
+three other places still described the answer text as a copy of the published text, two
+of them on the same screen as the corrected badge.
+
+- The match line under an answer the model picked said «الإجابة منقولة من النص المنشور زي
+  ما هي» ("The answer text itself is copied from the published text"). It now says
+  «الإجابة ملخص مبني على النص المنشور، والموديل اختار المدخل» / "The answer is a summary
+  built on the published text; the model chose the entry."
+- The engine card's ready state ended with «نص الإجابة وسندها وتاريخ سريانها لسه منقولين
+  من النص المنشور زي ما هم». It now ends with «والإجابة ملخص مبني على النص المنشور».
+- The header badge counted «مدخل منقول من نص منشور» / "entries copied from a published
+  text"; it now reads «مدخل مبني على نص منشور» / "entries built on published texts".
+- The README sentence saying the words on the card are copied is corrected to match.
+
+The 1.2.1 test now covers the match line and the header badge as well, in both languages.
+
 ## 1.2.1 — 9 December 2026
 
 One wording fix, no behaviour change. The badge on every answer read «منقول من نص منشور»
