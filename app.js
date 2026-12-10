@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.5.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.6.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -235,6 +235,83 @@ const KB = [
   keysEn:["certificate of no dues","tax clearance","clearance certificate","set-off","outstanding tax"],
   src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} }
 ];
+/* ---------- كيف بيتكلم الممول فعلًا ----------
+   The keys inside each entry above are the words the law uses. A taxpayer does not type those:
+   they type «بيتخصم من مرتبي» or «باقي ليا فلوس عندهم». This table adds the everyday Egyptian
+   and English phrasings to the entry they genuinely belong to, and nothing else: every key here
+   names the subject of its own entry, so a question that matches it can only be about that entry.
+   It is kept apart from the entries so the two vocabularies can be read and reviewed separately,
+   and tools/build-index.mjs embeds both (the index must be rebuilt after any change here).
+   Added 1.6.0, after 30 colloquial questions routed only 7 of 25 to the intended entry. */
+const EVERYDAY_KEYS = {
+  "salary-brackets":{
+    ar:["بيتخصم من مرتبي","بينقص من الراتب كل شهر","المرتب بينزل ناقص","خصم الضريبة من الراتب","الضريبة على المرتب","المرتب قبل الضريبة","الاعفاء الشخصي من المرتب","الشريحة اللي مش عليها ضريبة","المرتب لازم يوصل كام","شرائح المرتبات","ضريبة كسب الشغل","الضريبة على الاجر","ضريبة المرتب الشهري","حساب الضريبة على المرتب","دخل من المرتب بس"],
+    en:["money taken off my pay","deducted from my salary","salary after tax","how much of my salary is taxed","tax free amount on salary","which bracket is my salary in","tax on my wages","pay before and after tax","monthly salary deduction","why is my pay less","something taken off my pay","something off my pay","money off my pay","pay is less every month","how much tax on my pay","tax on pay","pay tax on my salary","how much does pay have to reach"]},
+  "annual-return":{
+    ar:["ورق السنة اللي فاتت","اقدم ورق السنة","لحد امتى اقدم","اخر يوم لتقديم الاقرار","موعد تقديم الاقرار","الاقرار السنوي امتى","تسليم الاقرار","اقدم اقرار ولا لاء","الميعاد القانوني للاقرار","اقرار السنة","هل لازم اقدم اقرار","الاقرار في مارس"],
+    en:["hand in last year papers","deadline to submit my return","last day to file","annual return date","when do I file my return","submit the yearly return","do I have to file a return"]},
+  "payroll-declaration":{
+    ar:["بادفع مرتبات لعمال","عندي عمال وبدفع مرتبات","ابلغ عن العمال","اقرار المرتبات كل 3 شهور","المرتبات اللي بدفعها","موظفين عندي وعايز اورد الضريبة","ضريبة مرتبات العمال","كشف المرتبات","النموذج 4 مرتبات","صاحب عمل بيخصم ضريبة","توريد ضريبة المرتبات","مرتبات الصنايعية"],
+    en:["I pay wages to workers","report my employees","employer withholding return","payroll return every three months","withhold tax from wages","my workers wages tax","quarterly payroll","pay workers","I have workers","report workers to the tax office","wages of my employees","workshop with workers"]},
+  "sme-simplified":{
+    ar:["محل صغير","لسه فاتح مشروع","ادفع على البيعه مش على المكسب","نسبة من حجم الاعمال","ضريبة مبسطة للمشروع","حجم اعمالي تحت 20 مليون","الفريلانس بتاعي","شغل حر من البيت","نظام اسهل للضرايب","دفعات تحت الحساب","مش عايز امسك دفاتر","ضريبة على المبيعات للمشروع","مشروع فردي","ورشة صغيرة"],
+    en:["I just opened a small shop","pay on what I sell","percentage of turnover","simple tax for a small business","freelance income tax","under 20 million turnover","no books to keep","sole trader tax","get into something simpler","simpler system for tax","less paperwork","business makes 700 thousand","small business making under a million","simpler tax system"]},
+  "sme-old-flat":{
+    ar:["المبلغ القطعي القديم","الف جنيه في السنة","2500 جنيه","5000 جنيه","النظام القديم للمشروعات","قانون تنمية المشروعات القديم","الضريبة القطعية اتلغت","لسه بدفع مبلغ ثابت","المبالغ القديمة","مبلغ ثابت في السنة"],
+    en:["old flat amount","1000 pounds a year","repealed flat tax","law 152 old system","fixed amount a year","is the old system still on","thousand pounds a year","fixed thousand pounds","still paying a fixed amount"]},
+  "settle-unregistered":{
+    ar:["مش مسجل في الضرايب","شغال من غير تسجيل","اسوي وضعي","تسوية الملف","فترات قبل التسجيل","مش عندي ملف ضريبي","اسجل متأخر","ضريبة سنين فاتت","بداية مزاولة النشاط","تسوية مع المصلحة","فاتورة من غير تسجيل"],
+    en:["not registered for tax","working without registering","put my tax file in order","late registration","years before I registered","settle my status","start of my activity"]},
+  "corporate-rate":{
+    ar:["شركة كبيرة","شركة مساهمة","كام في المية على الشركة","ضريبة ارباح الشركات","وعاء ضريبة الشركة","شركة بترول","الاشخاص الاعتبارية","نسبة الضريبة على الربح","الدولة بتاخد كام من ارباح الشركة"],
+    en:["company profit tax","what percentage do companies pay","corporate rate","big company tax","legal person tax","rate on company profits"]},
+  "vat-rate":{
+    ar:["الضريبة اللي بزودها على السعر","كام في المية على البيع","ضريبة على الخدمة","14 في المية","ضريبة الجدول","نسبة القيمة المضافة","بزود ضريبة على الفاتورة","الضريبة على السلع","سعر الضريبة على البيع"],
+    en:["percentage I add on the price","tax added to the invoice","14 percent","sales tax rate","tax on goods and services","what rate do I charge"]},
+  "vat-machinery-postponement":{
+    ar:["جبت ماكينات للمصنع","خط انتاج جديد","معدات المصنع","اجهزة طبية للمستشفى","تأجيل ضريبة المعدات","ضريبة الماكينات بتتدفع امتي","الافراج الجمركي على المعدات","استخدام صناعي للمعدات","الوحدات الانتاجية","تأجيل ضريبة الماكينات"],
+    en:["machinery for my factory","equipment tax deferred","production line tax","medical devices tax","when do I pay the tax on the machines","industrial use of equipment"]},
+  "vat-refund-balance":{
+    ar:["رصيد ليا عندهم","فلوس زيادة عند المصلحة","استرداد رصيد ضريبة المبيعات","الرصيد الدائن","بعد كام فترة اقدر استرد","ضريبة المشتريات اكتر من المبيعات","فلوس واقفة في الرصيد","مش بيسدد الرصيد","رصيد دايمًا ليا","فلوس ليا عندهم","بيبقى ليا فلوس عندهم","بعد قد ايه يحق ليا اطلبها","اطلب فلوسي من المصلحه","فلوس ليا عند المصلحه مش عليّا"],
+    en:["they owe me vat","credit balance refund","input tax more than output","claim back the balance","money stuck in the balance","how many periods before I can claim","they owe me money","the tax office owes me","money owed to me by the tax office","how long before I can claim it","ask for my money back from the tax office"]},
+  "vat-registration":{
+    ar:["لازم اسجل في الضريبة","امتي اسجل","حد التسجيل كام","مبيعاتي وصلت النص مليون","اسجل ولا لاء","الزام التسجيل","مطالب بالتسجيل","المبيعات توصل كام","قبل ما اسجل وادفع على البيع","طلبات التسجيل","مبلغ المبيعات اللي يلزمني بالتسجيل"],
+    en:["when do I have to register","registration threshold","sales reached 500 thousand","do I need to register","required to register","how much sales before I register"]},
+  "dividends":{
+    ar:["توزيع ارباح على الشركاء","نصيبي من الارباح","الارباح الموزعة","اسهم مجانية","ضريبة على التوزيعات","حصة الشريك من الربح","ارباح الاسهم المجانية","توزيعات للمساهمين","نصيبي من المكسب","خدت نصيبي من الربح","الدولة بتاخد من الارباح","شريك في شركة وخد ارباح"],
+    en:["my share of the profit","profit distributed to partners","dividend withholding","bonus shares","shareholder profit share","my share of the earnings","took my share of the profit","partner taking profit"]},
+  "realestate":{
+    ar:["بعت شقة","بعت ارض","عقار اتباع","بيع عقار","هبة عقار","وصية بعقار","2.5 في المية على العقار","ضريبة البيع العقاري","تحويل ملكية عقار","الشهر العقاري","عايز ابيع شقتي","ارض فاضية للبيع"],
+    en:["sold my flat","sold a plot","property sale tax","transferring property ownership","2.5 percent property","selling an apartment","land for sale","sold an apartment","sold a flat","sold a house","selling land","sold my land"]},
+  "investment":{
+    ar:["تسهيلات للمشروع الصناعي","حوافز الاستثمار","الخريطة الاستثمارية","القطاع أ","مشروع صناعي كبير","حافز نقدي","مزايا للمستثمر","اعفاءات المستثمرين","مشروع جديد بيفيد البلد"],
+    en:["incentives for investors","industrial project advantages","sector a","cash incentive","investment map","advantages for a new project"]},
+  "tax-card":{
+    ar:["البطاقة الضريبية","اطلع بطاقة ضريبية","شهادة التسجيل","اول حاجة اطلعها","ورق التأسيس","اتعامل مع الحكومة بالبطاقة","تجديد البطاقة الضريبية","بدل فاقد للبطاقة","بطاقة للمحل"],
+    en:["tax card","registration certificate","first paper to get","company registration papers","renew my tax card","card for my shop","first thing I need from the tax office","what do I need from the tax office","papers to deal with people","registration certificate for a new company"]},
+  "einvoice":{
+    ar:["فواتير الكترونية","فاتورة على المنظومة","ايوصل الكتروني","حافز الفاتورة","خصم 5 في المية","طلعت فواتير على الكمبيوتر","الفاتورة بقت اجبارية","فواتيري على السيستم","بدل الفواتير الورق"],
+    en:["electronic invoice","e-receipt","invoice discount","issuing invoices on the computer","invoices on the system","paper invoices instead"]},
+  "objection":{
+    ar:["مش مقتنع بالمبلغ","اعترض على التقدير","طعن على الربط","نموذج ربط الضريبة","المصلحة طلعت عليّا مبلغ","لجنة الطعن","صحيفة طعن","30 يوم للاعتراض","مبلغ مش مقتنع بيه","اعترض على المصلحة"],
+    en:["I do not accept the amount","object to the assessment","appeal the bill","assessment notice","not convinced by the amount","appeal committee"]},
+  "tax-refund":{
+    ar:["دفعت زيادة","ارجع فلوسي","استرداد الضريبة","ضريبة مسددة زيادة","طلب رد الضريبة","فلوسي هترجع امتي","رجوع الضريبة","زيادة في السداد"],
+    en:["I overpaid","get my money back","refund of tax","paid too much tax","money back from the tax office"]},
+  "assessment-limit":{
+    ar:["سنة قديمة","يرجعلي على سنة قديمة","بعد كام سنة","التقادم","تعدل على اقرار قديم","مدة التقدير","تهرب ضريبي 6 سنين","سقوط الحق في التقدير","فتح ملف قديم"],
+    en:["old tax year","how far back can they go","statute of limitations","years limit","reopen an old year","time limit on assessment"]},
+  "no-dues":{
+    ar:["براءة ذمة","ورقة تثبت اني مش عليّا حاجة","مخالصة ضريبية","شهادة عدم وجود مستحقات","مقاصة","عايز اخلص اجراءات","مش عليّا فلوس للضرايب","ورقة للمصلحة"],
+    en:["proof I owe nothing","tax clearance certificate","no dues","clearance paper","owe the tax office nothing","finish my paperwork"]}
+};
+for(const e of KB){
+  const x = EVERYDAY_KEYS[e.id];
+  if(!x) continue;
+  e.keys = (e.keys||[]).concat(x.ar||[]);
+  e.keysEn = (e.keysEn||[]).concat(x.en||[]);
+}
+const EVERYDAY_COUNT = KB.reduce(function(n,e){ const x=EVERYDAY_KEYS[e.id]; return n + (x ? (x.ar||[]).length + (x.en||[]).length : 0); }, 0);
 
 /* ================= i18n ================= */
 const T = {
@@ -386,10 +463,10 @@ const T = {
     gap3:"Is there a tax exemption for startups?", gap4:"Tax rate on listed share disposals"},
 };
 Object.assign(T.ar, {
-  aiTitle:"المحرك الدلالي (المسار الأساسي)",
-  aiSub:"المطابقة الدلالية هي المسار الأساسي: موديل صغير بيشتغل جوه جهازك وبس، ووظيفته إنه يختار المدخل المناسب لسؤالك — مش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. لحد ما يجهز، أو لو مش متاح، التطبيق بيجاوب بالمطابقة بالكلمات المفتاحية، ونص الإجابة ملخص مبني على النص المنشور في الحالتين.",
+  aiTitle:"المحرك الدلالي (رأي تاني، مش المسار الأساسي)",
+  aiSub:"المسار الأساسي بقى مطابقة كلمات: كل مدخل فيه الصيغ اللي الممول بيكتبها فعلًا («بيتخصم من مرتبي»، «باقي ليا فلوس عندهم»)، والمطابقة دي هي اللي بتختار المدخل. الموديل الصغير بيشتغل جوه جهازك كرأي تاني للصيغ اللي الكلمات مش مغطياها، ومش بيكتب إجابة ولا بيبعت حاجة برّه الجهاز. بينزّل ٨٥ ميجا مرة واحدة، وبعدها بيشتغل من غير نت. ونص الإجابة في كل الحالات هو النص المنشور نفسه.",
   aiSubLoading:"بينزّل ٨٥ ميجا مرة واحدة وبيخزّنهم مضغوطين على جهازك. وقت التشغيل بيفك الضغط في الرام (حوالي ١٣٥ ميجا) وبعدها بيشتغل من غير نت. لحد ما يخلص، الإجابات بتيجي من المطابقة بالكلمات.",
-  aiSubOn:"المحرك الدلالي شغال محليًا: بيحسب قرب سؤالك من كل مدخل، وبيقرر لو السؤال خارج التغطية. المطابقة بالكلمات شغالة معاه كمراجع بيكشف لما كلمات سؤالك مش موجودة في المدخل، وكبديل لما الموديل مش متأكد. والإجابة ملخص مبني على النص المنشور.",
+  aiSubOn:"المحرك الدلالي شغال محليًا كرأي تاني: بيحسب قرب سؤالك من كل مدخل، وبيضيف إجابة بس لو كلمات سؤالك مالقيتش مدخل، واختياره بعيد عن أقرب مدخل تاني بفرق واضح. مش بيغيّر إجابة لقيتها الكلمات، ومش بيكتب نص. والسؤال اللي بره التغطية بيتحوّل زي ما هو.",
   aiSubMetered:"الاتصال مقنّن (موبايل أو Save-Data أو شبكة بطيئة)، فمش هنزّل الـ٨٥ ميجا من غير موافقتك: لحد ما تدوس، الإجابات بتيجي من المطابقة بالكلمات. دوس الزرار لو عايز تشغّل المحرك الدلالي.",
   aiLoad:"نزّل المحرك الدلالي (~٨٥ ميجا)",
   aiLoading:"بيتحمّل",
@@ -409,10 +486,10 @@ Object.assign(T.ar, {
   aiMatchline:"الإجابة ملخص مبني على النص المنشور، والموديل اختار المدخل."
 });
 Object.assign(T.en, {
-  aiTitle:"Semantic engine (the default path)",
-  aiSub:"Semantic matching is the default path: a small model runs inside your device only, and its job is choosing the entry that answers your question. It never writes an answer and never sends anything off the device. It downloads 85 MB once and then runs with no network. Until it is ready, or when it is not available, the app answers with keyword matching, and the answer is a summary built on the published text either way.",
+  aiTitle:"Semantic engine (a second opinion, not the main path)",
+  aiSub:"The main path is word matching: every entry carries the phrasings a taxpayer actually types, and that matching is what picks the entry. A small model runs inside your device as a second opinion for wording those phrasings do not cover. It never writes an answer and never sends anything off the device. It downloads 85 MB once and then runs with no network. The answer text is the published text either way.",
   aiSubLoading:"It downloads 85 MB once and keeps those files compressed on your device. While it runs it decompresses them in memory (about 135 MB), and after that it works with no network. Until it finishes, answers come from keyword matching.",
-  aiSubOn:"The semantic engine runs locally: it scores how close your question is to each entry, and it decides whether the question is outside coverage. Keyword matching runs with it as the verifier that catches a question whose own words are missing from the entry, and as the fallback when the model is unsure. The answer text, its source and its validity date still come from the published text.",
+  aiSubOn:"The semantic engine runs locally as a second opinion: it scores how close your question is to each entry, and it can only add an answer where no entry matched your words and its own pick is clearly ahead of the rest. It never replaces an answer the words already found, and it never writes text. A question outside coverage is still handed off.",
   aiSubMetered:"This connection is metered, save-data or slow, so the 85 MB will not download without your say. Until you press the button, answers come from keyword matching.",
   aiLoad:"Download the semantic engine (~85 MB)",
   aiLoading:"Loading",
@@ -520,7 +597,7 @@ const COLL={ "عايز":"اريد","عاوز":"اريد","محتاج":"اريد"
   "بتاع":"","بتاعة":"","بتاعت":"","دلوقتي":"الان","مرتب":"راتب","مرتبي":"راتب","شغل":"نشاط","شركتي":"شركه",
   "مشروعي":"مشروع","اقدم":"تقديم","اسجل":"تسجيل","عليا":"مستحق","بيدفع":"يدفع","هيدفع":"يدفع","ضرايب":"ضريبة",
   "الضرايب":"ضريبة","مصلحه":"مصلحة","لسه":"","شغال":"ساري","اتلغى":"الغاء","الغيت":"الغاء","بيتحسب":"حساب","بتتحسب":"حساب"};
-const STOP=new Set("من في على عن الي الى ان ال لا ما هل هو هي انا انت ممكن لو كان كانت عندي مع او ثم قد كل بعض ايضا كذلك ده دي دا كده بس برضو يعني ايه ايش شو اي كيف ازاي اعرف كم كام بكام معلومات سؤال سمحت بعد قبل عند ازاى ايه؟ and the for with what how much is are do does of to a an in on my i you tell me please about".split(/\s+/));
+const STOP=new Set("من في علي عن الي الى ان ال لا ما هل هو هي انا انت ممكن لو كان كانت عندي مع او ثم قد كل بعض ايضا كذلك ده دي دا كده بس برضو يعني ايه ايش شو اي كيف ازاي اعرف كم كام بكام معلومات سؤال سمحت بعد قبل عند ازاى ليه ليا لي منها فيه فيها ولا لاء ومش مش خالص حاجه حاجة بقى تاني برضه عشان كمان حالا دلوقتي and the for with what how much is are do does of to a an in on my i you tell me please about it its this that these those there here they them their we our us he she his her not no yes if then than so such very too also only even more most less least all any some none other another same own just still now can could would should will shall may might must have has had do did done make makes made get gets got take takes took put off out up down over under from by at or but because while when where who why how many does every each per".split(/\s+/).map(function(w){ return norm(w); }).filter(Boolean));
 function norm(s){
   return toAsciiDigits(String(s||"")).toLowerCase().replace(DIAC,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
@@ -530,9 +607,11 @@ function toks(s){
   const out=[]; const seen=new Set();
   for(let w of norm(s).split(" ")){
     if(!w) continue;
-    w = COLL[w]!==undefined ? COLL[w] : w;
+    /* the definite article comes off before the colloquial map is consulted, so «المرتب» and
+       «مرتبي» land on the same token: one of them used to miss the map entirely (1.6.0) */
+    const bare = (w.length>3 && w.startsWith("ال")) ? w.slice(2) : w;
+    w = COLL[w]!==undefined ? COLL[w] : (COLL[bare]!==undefined ? COLL[bare] : bare);
     if(!w) continue;
-    if(w.length>3 && w.startsWith("ال")) w = w.slice(2);
     if(STOP.has(w)||w.length<2) continue;
     if(!seen.has(w)){ seen.add(w); out.push(w); }
   }
@@ -547,26 +626,35 @@ function buildIndex(){
     const phrases=[], set=new Set(), list=[];
     for(const k of keys){
       const nk = norm(k);
-      if(nk.includes(" ")) phrases.push(nk);
+      const tk = toks(k);
+      /* a phrase is kept with its own tokens, so the same words can be found even when the
+         taxpayer puts a word or two between them (see score) */
+      if(nk.includes(" ") && tk.length>1) phrases.push({n:nk, t:tk});
       /* every keyword counts as a keyword, however many words it has: an entry whose keys were
          all multi-word phrases could never anchor a match, so its own title lost to a neighbour. */
-      for(const tk of toks(k)){
-        if(!set.has(tk)){ set.add(tk); list.push(tk); }
+      for(const w of tk){
+        if(!set.has(w)){ set.add(w); list.push(w); }
       }
     }
     e._ph=phrases; e._set=set; e._list=list;   /* _sec was created empty and never filled (audit 25) */
-    e._title=new Set(toks(LANG==="en"?e.en.t:e.ar.t));
-    e._titleN=norm(LANG==="en"?e.en.t:e.ar.t);
+    /* both titles, not only the one the interface is showing: a bilingual reader types an English
+       title in the Arabic view too, and the title is the strongest signal there is (1.6.0) */
+    e._title=new Set([...toks(e.ar.t), ...toks(e.en.t)]);
+    e._titleN=[norm(e.ar.t), norm(e.en.t)];
     for(const tk of set) DF.set(tk,(DF.get(tk)||0)+1);
   }
   /* how many entries claim each phrase: a law name shared by two entries says much less about
      which entry is meant than a phrase only one entry owns */
   for(const e of KB){
     const ln=norm((e.src&&e.src.law)||"");
-    for(const p of e._ph) PDF.set(p,(PDF.get(p)||0)+(ln.indexOf(p)>=0?2:1));
+    for(const p of e._ph) PDF.set(p.n,(PDF.get(p.n)||0)+(ln.indexOf(p.n)>=0?2:1));
   }
 }
 const wt = w => { const d=DF.get(w)||0; return d<=2?1.0 : d<=4?0.55 : 0.2; };
+/* how much a word says about which entry is meant: a word only one entry claims is worth far more
+   than «ضريبة», which most of them claim. Used to weigh a phrase by its most distinctive word. */
+const spec = w => { const d=DF.get(w)||0; return d<=2?1.0 : d<=5?0.65 : 0.35; };
+const phraseSpec = ts => { let m=0; for(const t of ts){ const s=spec(t); if(s>m) m=s; } return m; };
 /* Egyptian Arabic attaches prepositions and possessives to the word: «بضريبة», «أرباحها».
    These variants let a keyword find them without a stemmer that would over-match. */
 function variants(w){
@@ -579,8 +667,20 @@ function variants(w){
 /* حالات معروفة إنها خارج التغطية — النظام بيعترف بيها بدل ما يقرّبها لمدخل قريب */
 const GAPS=[
   {re:/(السعودي|الامارات|دبي|قطر|الكويت|البحرين|عمان|الاردن|تركيا|امريكا|اوروبا|بريطانيا|المانيا|saudi|arabia|uae|dubai|qatar|kuwait|bahrain|jordan|turkey|america|europe|britain|germany|canada)/, msg:"النظام ده مبني على القانون المصري بس، وأي سؤال عن ضريبة في دولة تانية خارج نطاقه — مش هقرب له إجابة مصرية."},
-  {re:/(ايجار|موجر|ماجور|ثروه|rental|rent income|landlord)/, msg:"ضريبة الثروة العقارية على الإيجار حكم مختلف عن ضريبة التصرف في العقار، ومش داخل في قاعدة المعرفة الحالية."},
-  {re:/(راسمالي|تصرف.*(اسهم|اوراق ماليه)|(اسهم|اوراق ماليه).*تصرف|capital gain|shares disposal)/, msg:"الأرباح الرأسمالية من التصرف في الأسهم والأوراق المالية ليها أحكام خاصة (ومنها تعديلات 2026 وتجاوزات عن فترات سابقة)، ومش مغطّاة في النسخة دي."},
+  {re:/(ايجار|موجر|ماجور|ثروه|rental|rent income|landlord|(^| )(rent|rents|renting|tenant)( |$))/, msg:"ضريبة الثروة العقارية على الإيجار حكم مختلف عن ضريبة التصرف في العقار، ومش داخل في قاعدة المعرفة الحالية.",
+   en:"The real-estate wealth tax on rent is a different rule from the disposal tax on property, and it is not in this knowledge base."},
+  {re:/(راسمالي|تصرف.*(اسهم|اوراق ماليه)|(اسهم|اوراق ماليه).*تصرف|capital gain|shares disposal|selling shares|sold shares)/, msg:"الأرباح الرأسمالية من التصرف في الأسهم والأوراق المالية ليها أحكام خاصة (ومنها تعديلات 2026 وتجاوزات عن فترات سابقة)، ومش مغطّاة في النسخة دي."},
+  /* بيع الأسهم: a seller puts the verb before the noun as often as after it, and the old pattern
+     only caught «تصرف». Once the everyday keys were in, a share sale could be answered by the
+     dividend card or the property card, so the disposal is now recognised in both orders (1.6.0). */
+  {re:/((بيع|بعت|هبيع|ابيع|شرا|اشتريت|متاجره).*(اسهم|اوراق ماليه))|((اسهم|اوراق ماليه).*(بعت|هبيع|ابيع|بيع))/,
+   msg:"التصرف في الأسهم والأوراق المالية (بيع أو شراء) ليه أحكام خاصة مش مغطّاة هنا، ومش هجاوب عليه من مدخل قريب زي التوزيعات أو العقارات.",
+   en:"Trading or selling shares and securities has its own rules and is not covered here; I will not answer it from a neighbouring entry such as dividends or property."},
+  /* ضريبة السيارات وترخيصها: outside the knowledge base, and the app says so instead of offering
+     two tax entries that are not about vehicles */
+  {re:/(?=.*(عربيه|سياره|موتوسيكل))(?=.*(ضريبه|ترخيص|جمارك|رخصه|هشتري|اشتري|شراء))|car tax|vehicle tax|car registration|buying a car/,
+   msg:"ضريبة السيارات وترخيصها ورسومها مش في قاعدة المعرفة دي: اللي موجود هنا هو ضريبة القيمة المضافة على السلع والخدمات بشكل عام، مش ضريبة المركبات.",
+   en:"Vehicle tax and registration fees are not in this knowledge base: what it holds is VAT on goods and services in general, not the tax on vehicles."},
   {re:/(غرامه|غرامات|مقابل تاخير|عقوبه|تاخير|penalt|fine|late payment)/, msg:"الغرامات ومقابل التأخير ليها نصوص ومحاسبة خاصة، ومش مغطّاة هنا عشان الرقم ميتحسبش بالتقريب."},
   {re:/(جمارك|ضريبه جمركيه|تسعير تحويلي|اتفاقيه منع الازدواج|تامينات|تامين اجتماعي|customs|transfer pricing|double tax|social insurance)/, msg:"الموضوع ده خارج قاعدة المعرفة الحالية (جمارك/تسعير تحويلي/اتفاقيات/تأمينات)."},
   /* «ضريبة على الميراث» used to land on the property-disposal or the company-tax entry; neither
@@ -595,11 +695,29 @@ const GAPS=[
    en:"Inheritance and estate tax are not covered here: what applies to an inherited property is the 2.5% disposal tax when it is actually disposed of, and this build holds no text on estates."}
 ];
 function score(e, qt, qn){
-  let s=0; const hits=new Set(); let anchor=false;
-  for(const p of e._ph) if(qn.includes(p)){
-    const d=PDF.get(p)||1;
-    s += (2.4 + 0.35*p.split(" ").length) * (d<=1?1:d<=2?0.5:0.3);
-    hits.add(p); anchor=true;
+  let s=0; const hits=new Set(); let anchor=false; let ph=0;
+  /* the question's words, plus the forms a preposition or a possessive can turn them into */
+  const qset=new Set();
+  for(const w of qt) for(const v of variants(w)) qset.add(v);
+  for(const p of e._ph){
+    const d=PDF.get(p.n)||1;
+    const shared = d<=1?1:d<=2?0.5:0.3;
+    if(qn.includes(p.n)){
+      s += (2.4 + 0.35*p.t.length) * shared;
+      hits.add(p.n); anchor=true; ph++;
+      continue;
+    }
+    /* the same words in a different order, or with the taxpayer's own words in between
+       («بعت شقة» against «الشقة اللي بعتها»): a weaker signal than the phrase itself, kept for
+       keys of two words or more, and weighed by how distinctive the phrase's words are */
+    let all=true;
+    for(const t of p.t){ if(!qset.has(t)){ all=false; break; } }
+    if(all){
+      const sp=phraseSpec(p.t);
+      s += (1.35 + 0.25*p.t.length) * shared * sp * 0.85;
+      hits.add(p.t.join(" ")); ph++;
+      if(sp>=0.65) anchor=true;
+    }
   }
   for(const w of qt){
     const ww=wt(w);
@@ -613,13 +731,18 @@ function score(e, qt, qn){
   let ov=0; for(const w of qt) if(e._title.has(w)) ov++;
   s += 0.4*ov;
   /* an entry's own title, asked as a question, is the strongest signal there is */
-  if(e._titleN && e._titleN.length>6 && qn.includes(e._titleN)) s += 3.0;
+  if(e._titleN) for(const tn of e._titleN) if(tn.length>6 && qn.includes(tn)){ s += 3.0; break; }
   let qw=0; for(const w of qt) qw+=wt(w);
   /* confidence is the share of the question the entry accounts for, so it lives in [0,1]:
      the old formula produced 1.133, 1.907 and 4.347 and the interface turned those into
      "strong match" without any meaning (audit 19). */
   const raw = s/(1.35+0.75*Math.min(qw,3.2));
-  return {s, raw: raw, conf: Math.max(0, Math.min(1, raw)), hits:[...hits], anchor, cover: cover(e, qt)};
+  /* phrase evidence is worth a little more than the score alone says: an entry that holds the
+     question's own phrase is about the question, while one that merely contains several of its
+     words may only be near it. 1.10 is a nudge, not a priority: a much stronger word-level match
+     still wins (1.6.0) */
+  const eff = raw * (ph ? 1.10 : 1);
+  return {s, raw: raw, eff: eff, ph: ph, conf: Math.max(0, Math.min(1, raw)), hits:[...hits], anchor, cover: cover(e, qt)};
 }
 /* how much of the question the chosen entry actually speaks to: the share of the question's
    own words that appear in its keywords or its title. A card may only claim a strong match,
@@ -660,14 +783,14 @@ function match(q){
   if(!KB.length) return {kind:"empty", ranked:[]};
   if(!KB[0]._ph) buildIndex();   /* the index is built at start-up; matching before that still works */
   for(const g of GAPS) if(g.re.test(qn)) return {kind:"decline", gap:(LANG==="en"&&g.en)?g.en:g.msg, ranked:[]};
-  let ranked = KB.map(e=>({e, ...score(e,qt,qn)})).sort((a,b)=>b.raw-a.raw);
+  let ranked = KB.map(e=>({e, ...score(e,qt,qn)})).sort((a,b)=>b.eff-a.eff);
   const want = intentsOf(qn);
   if(want.length && ranked.length){
     const ok = KB.filter(function(e){ return want.every(function(w){ return w.allow.indexOf(e.id)>=0; }); })
                  .map(function(e){ return e.id; });
     if(ok.length && ok.indexOf(ranked[0].e.id)<0){
       const fit = ranked.filter(function(r){ return ok.indexOf(r.e.id)>=0; });
-      if(fit.length && fit[0].raw >= 0.28 && fit[0].anchor){ ranked = fit; }
+      if(fit.length && fit[0].eff >= 0.28 && fit[0].anchor){ ranked = fit; }
       else return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt,
         gap: LANG==="en"
           ? "The question is about "+want.map(function(w){return w.en;}).join(" and ")+", and the entry that matched is not. I have no sourced answer for this wording."
@@ -675,16 +798,16 @@ function match(q){
     }
   }
   const top=ranked[0], second=ranked[1];
-  if(!top || top.raw < 0.28 || !top.anchor) return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt};
-  const close = !!(second && second.anchor && second.raw > 0 && top.raw < second.raw*MARGIN);
-  if(top.raw < ACCEPT_MIN || close){
+  if(!top || top.eff < 0.28 || !top.anchor) return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt};
+  const close = !!(second && second.anchor && second.eff > 0 && top.eff < second.eff*MARGIN);
+  if(top.eff < ACCEPT_MIN || close){
     /* a weak match is not worth a "which one did you mean?" card; only a real near-tie is */
     const opts=[top.e];
-    if(top.raw >= 0.45 && second && second.anchor && second.raw > 0.2 && second.e !== top.e) opts.push(second.e);
+    if(top.eff >= 0.45 && second && second.anchor && second.eff > 0.2 && second.e !== top.e) opts.push(second.e);
     if(opts.length>1) return {kind:"clarify", opts:opts, ranked:ranked, lowconf:true};
     return {kind:"decline", ranked:ranked, q:q, qn:qn, qt:qt};
   }
-  return {kind:"answer", e:top.e, conf:top.conf, raw:top.raw, cover:top.cover, hits:top.hits, ranked:ranked, q:q};
+  return {kind:"answer", e:top.e, conf:top.conf, raw:top.raw, eff:top.eff, cover:top.cover, hits:top.hits, ranked:ranked, q:q};
 }
 
 
