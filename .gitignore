@@ -13,3 +13,7 @@ desktop.ini
 node_modules/
 .venv/
 *.log
+
+# model files decompressed locally for tools/build-index.mjs (the gzipped originals are committed)
+models/Xenova/multilingual-e5-small/tokenizer.json
+models/Xenova/multilingual-e5-small/onnx/model_quantized.onnx
