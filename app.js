@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.7.1";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.7.2";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -327,8 +327,8 @@ const EVERYDAY_KEYS = {
     ar:["البطاقة الضريبية","اطلع بطاقة ضريبية","شهادة التسجيل","اول حاجة اطلعها","ورق التأسيس","اتعامل مع الحكومة بالبطاقة","تجديد البطاقة الضريبية","بدل فاقد للبطاقة","بطاقة للمحل"],
     en:["tax card","registration certificate","first paper to get","company registration papers","renew my tax card","card for my shop","first thing I need from the tax office","what do I need from the tax office","papers to deal with people","registration certificate for a new company"]},
   "einvoice":{
-    ar:["فواتير الكترونية","فاتورة على المنظومة","ايوصل الكتروني","حافز الفاتورة","خصم 5 في المية","طلعت فواتير على الكمبيوتر","الفاتورة بقت اجبارية","فواتيري على السيستم","بدل الفواتير الورق"],
-    en:["electronic invoice","e-receipt","invoice discount","issuing invoices on the computer","invoices on the system","paper invoices instead"]},
+    ar:["فواتير الكترونية","فاتورة على المنظومة","ايوصل الكتروني","حافز الفاتورة","خصم 5 في المية","طلعت فواتير على الكمبيوتر","الفاتورة بقت اجبارية","فواتيري على السيستم","بدل الفواتير الورق","فواتير ورقيه","فاتوره ورقيه","فواتير الكترونيه","فاتوره الكترونيه","اصدر فواتير الكترونيه","بطلع فواتير ورقيه","الفاتوره الالكترونيه بتغير الضريبه","الفواتير الالكترونيه بتقلل الضريبه"],
+    en:["electronic invoice","e-receipt","invoice discount","issuing invoices on the computer","invoices on the system","paper invoices instead","paper invoices","paper invoice","issue invoices electronically","invoices electronically","issue an electronic invoice","electronic invoices","e-invoicing","invoice on paper","electronic receipts"]},
   "objection":{
     ar:["مش مقتنع بالمبلغ","اعترض على التقدير","طعن على الربط","نموذج ربط الضريبة","المصلحة طلعت عليّا مبلغ","لجنة الطعن","صحيفة طعن","30 يوم للاعتراض","مبلغ مش مقتنع بيه","اعترض على المصلحة"],
     en:["I do not accept the amount","object to the assessment","appeal the bill","assessment notice","not convinced by the amount","appeal committee"]},
@@ -696,6 +696,13 @@ const phraseSpec = ts => { let m=0; for(const t of ts){ const s=spec(t); if(s>m)
    These variants let a keyword find them without a stemmer that would over-match. */
 function variants(w){
   const out=[w];
+  /* English plurals: «invoices» never met the key «invoice», so a taxpayer writing "paper invoices"
+     was read as if the entry had nothing to say about it (1.7.2) */
+  if(/^[a-z]+$/.test(w) && w.length>4 && w.endsWith("s") && !w.endsWith("ss")){
+    const stem = w.endsWith("ies") ? w.slice(0,-3)+"y" : w.endsWith("es") ? w.slice(0,-2) : w.slice(0,-1);
+    if(stem.length>2 && stem!==w) out.push(stem);
+    if(w.endsWith("es")){ const one=w.slice(0,-1); if(one.length>2 && out.indexOf(one)<0) out.push(one); }
+  }
   if(w.length>4 && /^[بلوكف]/.test(w)) out.push(w.slice(1));
   if(w.length>5 && /(ها|هم|نا|ات|ين)$/.test(w)) out.push(w.slice(0,-2));
   if(w.length>6 && /(هما|يهم|تها)$/.test(w)) out.push(w.slice(0,-3));
@@ -710,7 +717,7 @@ const GAPS=[
      Exchange and nothing else, so a share in a closed company, or a sale outside the exchange, is
      still refused rather than answered from them. This must come first, because «غير مقيد» and
      «مش مقيد» both contain «مقيد» and would otherwise read as a listing signal. */
-  {re:/(غير مقيد|مش مقيد|غير مدرج|مش مدرج|مقفوله|شركه مقفوله|مش في البورصه|مش في بورصه|unlisted|private company shares)/,
+  {re:/(غير مقيد|مش مقيد|غير مدرج|مش مدرج|مقفوله|شركه مقفوله|مش في البورصه|مش في بورصه|unlisted|private company shares|not listed|not on the exchange|off the exchange|off-exchange|over the counter|unquoted|closely held|مش متداوله|غير متداوله|مش متداول|مش بتتداول)/,
    msg:"الأسهم والحصص في شركة مش مقيدة في البورصة ليها أحكام تانية غير اللي في المدخلين الجديدين (اللي بيتكلموا عن الأوراق المالية المقيدة في البورصة المصرية)، ومش مغطّاة هنا.",
    en:"Shares or stakes in a company that is not listed on the exchange follow different rules from the two new entries, which cover securities listed on the Egyptian Exchange; they are not covered here."},
   /* الأرباح الرأسمالية برة البورصة: same narrowing. A capital-gains question about anything other
