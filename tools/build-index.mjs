@@ -13,6 +13,7 @@
  * "query: " on questions, and the title and keywords are repeated in both languages so a question
  * phrased in either one lands on the same entry.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -47,6 +48,9 @@ current.probes.forEach((p, i) => probes.push({ t: p.t, v: r5(outP.tolist()[i]) }
 
 const next = {
   model: current.model, dtype: current.dtype, dim: current.dim,
+  /* a hash of the exact text embedded below, so a test can tell whether the index still matches the
+     entries and their keys (a key added without a rebuild is invisible to the model) */
+  sourceHash: crypto.createHash('sha256').update(KB.map(passage).join('\u0000')).digest('hex').slice(0, 16),
   built: new Date().toISOString().slice(0, 10),
   recipe: 'passage = "passage: " + ar title + " · " + ar keys + " · " + en title + " · " + en keys + newline + ar answer; mean pooling, normalised; @xenova/transformers 2.17.2 on onnx/model_quantized.onnx from ./models (the files the browser loads)',
   entries, probes
