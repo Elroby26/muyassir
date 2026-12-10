@@ -33,7 +33,7 @@ Two rules still hold from the 1.1 build: the engine never downloads on a connect
 - **What it is:** `multilingual-e5-small`, a multilingual sentence-embedding model, quantised to int8 and exported to ONNX (118 MB of weights, stored in the repo gzipped at 81 MB). The browser runs it with ONNX Runtime Web (WASM), inside the page.
 - **Licence:** MIT. Weights: <https://huggingface.co/Xenova/multilingual-e5-small> (export of `intfloat/multilingual-e5-small`). Runtime: `@huggingface/transformers` (Apache-2.0) and `onnxruntime-web` (MIT).
 - **What it never does:** it never writes an answer, and it never overrules a phrase match. It produces a vector for the question, compares it with the pre-computed vectors it was built with (24 of them, one for every entry), and can only *add* an answer where the phrase matcher found nothing and its own pick is far ahead of the rest. The index is rebuilt with `tools/build-index.mjs` after any entry is added or reworded; it loads the same quantised model the browser loads (`tools/fetch-model.sh` fetches the weights) and writes `ai-index.json`, including the out-of-coverage probes the app compares a question against before it answers. The answer text, the law, the article, the validity date and the link are the fixed published ones, unchanged. If the model is not confident, or if the question looks closer to a list of out-of-coverage topics, the app declines exactly as it did before.
-- **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The tab «بياناتي على الجهاز» shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. On the first visit the app fetches the model from its own folder once the first paint is idle, so the page is usable and answerable immediately, decompresses it in the browser, and the service worker keeps it: after that the model loads from the device and works with no connection. A download that fails (offline, a proxy, a device that cannot run it) does not switch the engine off: the next visit and the next `online` event try again, and keyword matching answers in the meantime.
+- **What it costs:** about 85 MB of download, once (the model and the tokenizer, gzipped). The files stay compressed on the device, and while the model runs they are decompressed in memory, about 135 MB. The «بياناتي على الجهاز» section, inside the تصدير الأسئلة tab, shows the figure the browser reports through `navigator.storage.estimate()`, so the number is measured, not promised. On the first visit the app fetches the model from its own folder once the first paint is idle, so the page is usable and answerable immediately, decompresses it in the browser, and the service worker keeps it: after that the model loads from the device and works with no connection. A download that fails (offline, a proxy, a device that cannot run it) does not switch the engine off: the next visit and the next `online` event try again, and keyword matching answers in the meantime.
 - **Turn it off:** the same control unloads it, returns to keyword matching, and the choice is remembered. Nothing else in the app depends on the model.
 
 ### What it measures
@@ -46,7 +46,7 @@ Two rules still hold from the 1.1 build: the engine never downloads on a connect
 | 1.6.0 | **25** | **25** | **5 declined** |
 | 1.7.0 (four entries added, same set) | **25** | **25** | **5 declined** |
 
-Those are the numbers on the set the work was measured against, and a set you tune on flatters you. So a second set, `tests/colloquial-holdout.json` (12 questions, 10 answerable, written afterwards and never used to choose a key or a threshold), was measured once against the same build: **6 of 10** on the intended entry in Arabic, **9 of 10** in English, and **2 of 2** declined in both. That is the honest generalisation number, it is asserted as a floor in `tests/routing.test.mjs`, and it is what the next piece of work has to raise. The four Arabic misses are all one shape: the question uses a word the entry does not carry yet («إخطار» for the assessment notice, «سنة ٢٠١٨» for the time limit, «ورقة من الضرايب» for the clearance certificate), so the matcher stays silent instead of guessing.
+Those are the numbers on the set the work was measured against, and a set you tune on flatters you. So a second set, `tests/colloquial-holdout.json` (12 questions, 10 answerable, written afterwards and never used to choose a key or a threshold), was measured once against the same build: **6 of 10** on the intended entry in Arabic, **9 of 10** in English, and **2 of 2** declined in both. That is the honest generalisation number, it is asserted as a floor in `tests/routing.test.mjs`, and it is what the next piece of work has to raise. The four Arabic misses are not all one shape, and that is why the number is worth stating: three stay silent because the question uses a word the entry does not carry yet («إخطار» for the assessment notice, «سنة ٢٠١٨» for the time limit, «ورقة من الضرايب» for the clearance certificate), and one — a company accountant asking for the last day to file the company's return — comes back with the simplified-regime entry instead. A wrong answer is worse than a refusal, so that one is the first thing to fix.
 
 The model itself, measured on the same 60 questions: its top-1 pick is right on 32 of the 50 answerable ones (64%), its scores sit in a 0.11 band across all 24 entries, and an out-of-coverage question scores as high as an in-coverage one. That is why it is a second opinion and not the selector, and why the decision rule only lets it answer when its pick is far ahead and the phrase matcher is silent.
 
@@ -87,7 +87,7 @@ npm test
 
 ## What it is not
 
-- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 20 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
+- **Not a generative model.** Nothing in the app generates legal text. A small local embedding model picks one of the 24 fixed entries, and where it cannot run a keyword scorer does; the words on the card are a summary built on the published text in every case, with the law, the article, the validity date and the link underneath. No API, no cloud model, no prompt ever leaves the device.
 - **Not tax advice.** It is not a substitute for the Egyptian Tax Authority or an accountant. The amount due is settled on your return and at your tax office. Every answer card and calculator result also states, on the card itself, that it is indicative: a summary built on the published text, not a binding opinion or an official ruling, with the Authority's position on a case as the binding one.
 - **Not affiliated with anyone.** This is an individual's prototype for a public-finance hackathon. It is not an official service, it carries no logo or endorsement of the Egyptian Tax Authority, the Ministry of Finance or any other body, and nothing in it is published on their behalf. `legal.html` says so in Arabic and English, with the publisher, the privacy policy, the terms and the licence.
 - **Every citation is a government document.** The source links point at the Egyptian Tax Authority (`eta.gov.eg`), the General Authority for Investment (`gafi.gov.eg`), and, for the consolidated Income Tax Law 91 of 2005 (the version that carries all of Article 49), WIPO Lex (`wipo.int`); all of them returned HTTP 200 on 8 December 2026. A link outside a `gov.eg` domain is never labelled «النص الرسمي»; the button says «افتح المصدر» instead.
@@ -97,7 +97,7 @@ npm test
 
 Everything the app keeps stays in this browser's local storage: the questions it could not answer, your notes in the staff desk, and an anonymous counter of which entry answered (per day, so two devices' counters can be added up). Nothing is uploaded and there is no account.
 
-The tab «بياناتي على الجهاز» (My data on this device) shows how much space the app is using, exports everything to one JSON file, restores that file on another device or after clearing the browser, and clears it. Without it, clearing site data lost every refused question. See `legal.html` for what is stored, for how long, and for the rights the Egyptian data protection law (151/2020) gives you.
+The «بياناتي على الجهاز» (My data on this device) section, in the تصدير الأسئلة tab, shows how much space the app is using, exports everything to one JSON file, restores that file on another device or after clearing the browser, and clears it. Without it, clearing site data lost every refused question. See `legal.html` for what is stored, for how long, and for the rights the Egyptian data protection law (151/2020) gives you.
 
 ## Sending a question to a person
 
@@ -114,7 +114,7 @@ The same file is the staff member's side of the exchange. In the tab «مكتب 
 member of staff opens the citizen's export — the JSON from «بياناتي على الجهاز», or the text file
 from the Export tab, or a reply file from an earlier round — and works through the questions:
 a status (open, answered, needs a source), a sourced answer picked from the knowledge base itself,
-and a note. Nothing is typed from memory: the answer the staff member attaches is one of the 20
+and a note. Nothing is typed from memory: the answer the staff member attaches is one of the 24
 entries, with its law, article, validity date and link already on it.
 
 «نزّل ملف الرد» (Download the reply) writes one file with two layers: the readable part a person
@@ -179,11 +179,20 @@ Opening `index.html` by double-click still works for a quick look at everything 
 ## Files
 
 ```
-index.html                        the whole app: HTML, CSS and JS in one file
+index.html                        the interface: markup, CSS and the static labels
+app.js                            the engine: matcher, answer cards, calculators, export list, local review
 manifest.json                     web app manifest (name, icons, standalone display)
 sw.js                             service worker: caches the app shell, and the model once used
-ai-index.json                     the 20 entry vectors the model uses and 14 out-of-coverage probes (111 KB)
+ai-index.json                     the 24 entry vectors the model uses and 14 out-of-coverage probes (124 KB)
 entries.json                      decisions added without touching the code; shape and rules in INTEGRATION.md
+legal.html                        about, privacy policy, terms and licence, in Arabic and English
+LICENSE                           MIT, for the app's own code
+THIRD-PARTY-NOTICES.md            the licence of every bundled library and data file
+CHANGELOG.md                      what each version changed
+tests/                            node:test suites: the app in a DOM, and the two routing sets
+tools/                            fetch-model.sh, build-index.mjs, check-links.mjs, eval-routing.mjs
+package.json                      the only dependency is jsdom, for the tests
+.github/workflows/test.yml        runs npm test and the link check on every push
 transformers.min.js               @huggingface/transformers, the model runtime (Apache-2.0)
 ort-wasm-simd-threaded.asyncify.mjs   ONNX Runtime Web loader (MIT)
 ort-wasm-simd-threaded.asyncify.wasm.gz   ONNX Runtime Web WASM binary, gzipped (6.6 MB)
