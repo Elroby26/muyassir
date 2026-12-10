@@ -1,4 +1,34 @@
 # Changelog
+## 1.7.2 - 10 December 2026
+
+The last English holdout miss, a plural that never matched its key, and a refusal that had stopped
+holding. No entry was added, no answer text changed, the model was not touched.
+
+- **English plurals reach their keys.** Question words were compared against keywords as written, so
+  «invoices» never met the key «invoice»: a doctor asking about paper invoices got a "which did you
+  mean" card instead of the e-invoice entry. A word of the question now also tries its plural stem
+  (`invoices` -> `invoice`, `shares` -> `share`), which closes the one English miss 1.7.1 recorded.
+- **The e-invoice entry carries the way the question is actually put.** Nine everyday English
+  phrasings ("paper invoices", "paper invoice", "issue invoices electronically", "invoices
+  electronically", "issue an electronic invoice", "electronic invoices", "e-invoicing", "invoice on
+  paper", "electronic receipts") and eight Egyptian ones («فواتير ورقية», «فاتورة ورقية», «فواتير
+  إلكترونية», «أصدر فواتير إلكترونية», «بطلع فواتير ورقية», «الفاتورة الإلكترونية بتغير الضريبة»,
+  «الفواتير الإلكترونية بتقلل الضريبة»).
+- **A refusal that had stopped holding.** "I sold shares in a company not listed on the exchange"
+  was answered by the listed-shares entry, because the gap pattern only knew «غير مقيد» and
+  "unlisted". "not listed", "not on the exchange", "off the exchange", "over the counter",
+  "unquoted", "closely held", «مش متداولة» and «غير متداولة» now refuse, which is what that entry's
+  own note says must happen.
+- **The index was rebuilt** after the key changes, and two tests now guard both fixes.
+
+Measured after the change with the real model, on the same files: the 30-question set stays 25 of 25
+in Arabic and 25 of 25 in English with 5 of 5 declines, and the 12-question set measures 10 of 10 in
+Arabic and 10 of 10 in English with 2 of 2 declines. Both sets have now been used to choose keys, so
+they are regression floors; a fresh set is still what would show the routing generalises. `npm test`
+is 44 of 44, two of them new for the plural and the unlisted-share refusal.
+
+Version 1.7.2, service worker cache v18.
+
 ## 1.7.1 - 10 December 2026
 
 Three questions the VAT rate card was answering with 14%, one misrouted holdout question, and four
