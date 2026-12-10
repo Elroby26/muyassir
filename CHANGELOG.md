@@ -1,4 +1,44 @@
 # Changelog
+## 1.6.0 — 10 December 2026
+
+Routing that works on the way a taxpayer actually writes, measured instead of claimed.
+
+- **The everyday phrasing layer.** Each of the 20 entries now carries the Egyptian and English
+  phrasings people really type («بيتخصم من مرتبي», «باقي ليا فلوس عندهم», «sold my apartment»)
+  alongside the wording of the law. They live in one table, `EVERYDAY_KEYS`, kept apart from the
+  entries so the two vocabularies can be reviewed separately, and they name only the subject of
+  their own entry.
+- **The matcher reads them three ways.** A phrase found word for word in the question; the same
+  words in another order or with the taxpayer's words between them; and single words weighted by
+  how few entries claim them. Phrase evidence counts for 10% more than the score alone, so an entry
+  that holds the question's own phrase beats one that merely contains several of its words.
+- **Two tokenisation faults fixed.** The stop list was compared against unnormalised words, so
+  «على» never matched the token «علي» and a preposition could anchor a match; and the colloquial map
+  was consulted before the definite article came off, so «المرتب» and «مرتبي» landed on different
+  tokens. Both were costing real questions.
+- **Both titles are used, not only the language on screen.** A bilingual reader types an English
+  title in the Arabic view, and that title is the strongest signal there is.
+- **Out-of-coverage detection widened, never weakened.** Selling or buying shares is recognised in
+  either word order (it used to be answered by the dividend or property card once the everyday keys
+  were in), vehicles are declined instead of offered two tax entries that are not about them, and
+  English "rent" is caught as well as «إيجار». Every curated entry stays absolute.
+- **The model is a second opinion, not the selector.** Measured on 60 questions its top-1 pick is
+  right 60% of the time, its scores sit in a 0.05 band across the 20 entries, and an
+  out-of-coverage question scores as high as an in-coverage one. It can now only add an answer where
+  no entry matched the question's words, and never replaces a phrase match. The interface and the
+  README say so.
+- **The measurement is in the repo.** `tests/colloquial-set.json` (30 questions, 60 with English,
+  5 outside coverage) is the permanent regression suite; `tools/eval-routing.mjs` runs it through
+  the shipped app with the real weights and prints every question. On that set the app went from
+  **7 of 25 to 25 of 25** in Arabic and from **2 of 25 to 25 of 25** in English, with **5 of 5**
+  out-of-coverage questions declined. `tests/colloquial-holdout.json` is a second set written
+  afterwards and never used for tuning: **6 of 10** in Arabic and **9 of 10** in English on the
+  intended entry, recorded as a floor in the tests. That gap is the honest state of it.
+- `ai-index.json` records a hash of the text it embedded, and a test fails if an entry or a key
+  changes without a rebuild.
+
+Version 1.6.0, service worker cache v15.
+
 ## 1.5.0 — 9 December 2026
 
 Two entries from the July 2026 VAT amendments, and the semantic index rebuilt over all of them.
