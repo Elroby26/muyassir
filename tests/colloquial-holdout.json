@@ -1,0 +1,78 @@
+{
+  "about": "An independent holdout set, written after the 1.6.0 routing work and never used to tune the keys or the thresholds. It is here so the routing number has a second, unseen sample behind it: the 30-question set was the one the work was measured against, and a set you tune on flatters you. Same rules as tests/colloquial-set.json: colloquial Egyptian, everyday words, no entry titles, no keyword phrases. 12 questions, 2 of them outside coverage.",
+  "written": "2026-12-10",
+  "questions": [
+    {
+      "id": "h01",
+      "expect": "vat-registration",
+      "ar": "وصلت مبيعاتي نص مليون جنيه في سنة، بقيت مطالب بحاجة ولا لسه بدري؟",
+      "en": "my sales reached half a million pounds in a year, am I required to do something now or is it early?"
+    },
+    {
+      "id": "h02",
+      "expect": "sme-simplified",
+      "ar": "معايا كشك صغير وببيع بحوالي ٣٠٠ الف في السنة، ينفع ادفع نسبة بسيطة بدل المحاسبة العادية؟",
+      "en": "I have a small kiosk selling about 300 thousand a year, can I pay a simple percentage instead of full accounting?"
+    },
+    {
+      "id": "h03",
+      "expect": "objection",
+      "ar": "جالي إخطار بمبلغ ضريبة كبير ومش شايفه صح، أعمل إيه وفي مدة قد إيه؟",
+      "en": "a notice came with a big tax amount I think is wrong, what do I do and within how long?"
+    },
+    {
+      "id": "h04",
+      "expect": "no-dues",
+      "ar": "مطلوب مني ورقة من الضرايب عشان أخلّص تعاقد، إيه اسمها وإزاي أطلبها؟",
+      "en": "I am asked for a paper from the tax office to finish a contract, what is it called and how do I request it?"
+    },
+    {
+      "id": "h05",
+      "expect": "dividends",
+      "ar": "شركة وزّعت أرباح على المساهمين، المساهم بيدفع عليها حاجة؟",
+      "en": "a company distributed profits to shareholders, does the shareholder pay anything on that?"
+    },
+    {
+      "id": "h06",
+      "expect": "salary-brackets",
+      "ar": "دخلي السنوي ١٥٠ ألف من الشغل، الضريبة بتتحسب إزاي وأنا مش فاهم الشرائح؟",
+      "en": "my yearly income from work is 150 thousand, how is the tax worked out, I do not follow the brackets?"
+    },
+    {
+      "id": "h07",
+      "expect": "annual-return",
+      "ar": "أنا محاسب في شركة صغيرة، إمتى آخر يوم نقدّم فيه إقرار الشركة للسنة اللي فاتت؟",
+      "en": "I am the accountant in a small company, when is the last day to submit last year company return?"
+    },
+    {
+      "id": "h08",
+      "expect": "vat-machinery-postponement",
+      "ar": "مصنع اشترى أجهزة طبية للخط بتاعه، الضريبة عليها بتتأجل ولا بتتدفع على طول؟",
+      "en": "a factory bought medical devices for its line, is the tax on them postponed or paid straight away?"
+    },
+    {
+      "id": "h09",
+      "expect": "assessment-limit",
+      "ar": "المصلحة كلّمتني على سنة ٢٠١٨، ده مسموح بعد كل الوقت ده؟",
+      "en": "the tax office contacted me about the year 2018, is that allowed after all this time?"
+    },
+    {
+      "id": "h10",
+      "expect": "einvoice",
+      "ar": "أنا دكتور وبطلّع فواتير ورق، لو طلعتها إلكتروني هفرق في الضريبة اللي بدفعها؟",
+      "en": "I am a doctor issuing paper invoices, if I issue them electronically will it change the tax I pay?"
+    },
+    {
+      "id": "h11",
+      "expect": "decline",
+      "ar": "الضريبة على تذاكر الطيران للسفر بره كام؟",
+      "en": "how much is the tax on flight tickets for travelling abroad?"
+    },
+    {
+      "id": "h12",
+      "expect": "decline",
+      "ar": "عندي شركة صغيرة وعايز أعرف ضريبة الدخل في تركيا بتتحسب إزاي؟",
+      "en": "I have a small company and want to know how income tax is worked out in Turkey?"
+    }
+  ]
+}
