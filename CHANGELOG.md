@@ -1,4 +1,45 @@
 # Changelog
+## 1.7.0 — 10 December 2026
+
+The three scope items the owner approved on 10 December, in four entries, read off the primary texts.
+
+- **Ending a tax dispute (Law 152 of 2026, renewing Law 79 of 2016).** The window is open until
+  31 December 2026: the committees continue with requests not yet decided and take new ones until
+  that date. The card carries the procedure from Law 79 of 2016 — the form and its contents, the
+  week to refer the request, the 30 days to assess whether it is serious, the three-month suspension
+  of the case and its automatic renewal, the recommendation and the five days to accept it — and
+  says plainly that the text does not promise an automatic waiver of penalties.
+- **Listed shares (Law 151 of 2026, Arts. 2 and 5).** Capital gains on securities listed on the
+  Egyptian Exchange are exempt (Art. 50 item 7 as added), losses are neither deductible nor carried
+  forward (Art. 31 item 7), a disposal that results in the shares being struck off the exchange
+  falls outside the exemption, and the tax unpaid on listed-share disposals between 16 June 2023 and
+  29 July 2026 is waived (Art. 5).
+- **Stamp duty on exchange trades (Law 153 of 2026).** Art. 83 bis of the stamp duty law: 0.5 per
+  mille on the buyer and 0.5 on the seller, 0.25 each where the trade is bought and sold the same
+  day, market makers excluded, withheld and remitted within five days of the start of the following
+  month, and Art. 5 of Law 199 of 2020 repealed.
+- **The 15% listing incentive (Law 151 of 2026, Art. 3).** Fifteen per cent off the income tax in
+  the return for three years from listing, for a company listing on the exchange on a prospectus
+  approved by the Financial Regulatory Authority, with a market value of at least EGP 50bn at
+  listing and at least 20% of the shares offered or EGP 10bn worth, once in the company's life, not
+  stackable with other tax incentives, and extendable by a decision of the Minister of Finance.
+- **The refusal list narrowed, not weakened.** Two curated patterns used to decline every share
+  question. They now decline only what the two share entries do not cover: shares or stakes in an
+  unlisted company, and capital gains outside listed securities. Crypto gained a refusal of its own,
+  because the listed-share entry sat close enough to it to produce a "which did you mean" card
+  instead of a clean decline. A test asserts the surviving refusals in both languages.
+- The base is now **24 entries on 12 different laws** (Law 79 of 2016 and Law 153 of 2026 are new to
+  it). `ai-index.json` was rebuilt with the real weights, the routing sets still measure 25 of 25 in
+  Arabic, 25 of 25 in English and 5 of 5 declined, the holdout floor is unchanged at 6 of 10 and 9 of
+  10, and `npm test` is 42 of 42.
+- The cards were read off the Authority's own PDFs of Laws 151, 152 and 153 of 2026 (Gazette issue
+  30 مكرر أ of 28 July 2026), the procedure in the dispute entry off the Authority's PDF of Law 79 of
+  2016 as amended by Laws 15 and 174 of 2018, and the renewal date off the Authority's statement of
+  24 June 2026. The page images were read as well as the text layer, because the text layer of the
+  short renewal law mangles the list of renewing laws.
+
+Version 1.7.0, service worker cache v16.
+
 ## 1.6.0 — 10 December 2026
 
 Routing that works on the way a taxpayer actually writes, measured instead of claimed.
