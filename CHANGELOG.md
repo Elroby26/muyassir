@@ -1,4 +1,53 @@
 # Changelog
+## 1.7.1 - 10 December 2026
+
+Three questions the VAT rate card was answering with 14%, one misrouted holdout question, and four
+routing keys. No entry was added, the model was not touched, the calculators are unchanged, and the
+answer texts, laws, articles and validity dates are the ones 1.7.0 shipped.
+
+- **Three refusals where the rate card was answering the wrong question.** The VAT entry returned
+  its 14% card at confidence 1 for «بصدّر للخارج، ضريبة القيمة المضافة بتتحسب إزاي؟», «ضريبة الخصم
+  والإضافة على الخدمات كام؟» and «إيه السلع المعفاة من ضريبة القيمة المضافة؟». The card does say
+  that exports are zero-rated subject to the executive regulations, in one line, but it carries
+  nothing about how that figure is worked out; withholding on services is a different tax at
+  different rates; exemptions are a list in the schedule annexed to the law. All three are declined
+  now, in both languages, with the reason stated. The refusals are as narrow as they can be: a
+  question that asks what the rate is, or whether exports are exempt, still reaches the rate card.
+- **The company's own return was being answered by the simplified-regime card.** A company
+  accountant asking for the last day to file the company's return for last year got Law 6 of 2025,
+  because «شركة صغيرة» outweighed everything the annual-return entry owned. The annual-return entry
+  now carries the company's return as a phrasing of its own («إقرار الشركة», «إقرار الشركات»,
+  «تقديم إقرار الشركة», «إقرار السنة المالية», «إقرار الشركة للسنة», «إقرار الشركات السنوي») and
+  wins that question at 3.46 against 1.96, where before it lost at 1.08 against 1.96.
+- **Two keys tried and dropped, because a wrong answer is worse than a refusal.** A literal
+  «سنة ٢٠١٨» key on the assessment-limit entry fixed its holdout question and then answered
+  «إقرار سنة ٢٠١٨», «مرتبي سنة ٢٠١٨» and «فاتورة سنة ٢٠١٨» with the five-year limitation card; it was
+  replaced by «مسموح بعد كل الوقت», which is what that question is actually asking. A bare «إخطار»
+  key on the objection entry answered a notice about a tax card with the 30-day objection card; the
+  key is bound to the assessment instead («إخطار بمبلغ», «إخطار بتعديل», «إخطار بتقدير», «إخطار بربط
+  الضريبة»). A third variant, «كلمتني على سنة», was dropped for pulling an objection question to the
+  limitation card.
+- **The clearance certificate in everyday words.** «ورقة من الضرايب» and «ورقة من مصلحة الضرائب»
+  were added to the no-dues entry, which had been answering that question with a "which did you
+  mean" card instead of the certificate.
+- **Article 149 of the income tax law was added by Law 30 of 2023, not substituted by it.** The
+  e-invoice entry's source line said «كما استُبدلت», which is the wrong verb for that article; it
+  now reads «أُضيفت بالقانون 30 لسنة 2023». The owner approved the wording before the change.
+- **Measured with the real weights, after the rebuild.** `ai-index.json` was rebuilt from the
+  changed keys with the shipped quantised model (24 vectors, 14 probes, source hash recorded). The
+  30-question set is unchanged: 25 of 25 answerable in Arabic, 25 of 25 in English, 5 of 5 declined.
+  The holdout set went from 6 of 10 to **10 of 10** on the intended entry in Arabic with 2 of 2
+  declined; English stays at **9 of 10**, and that one miss is a "which did you mean" card on a
+  doctor asking about e-invoices, not a wrong answer. Because the holdout set was used to fix what
+  it found, its number is a regression floor now rather than a generalisation number, and
+  `tests/routing.test.mjs` and the README both say so; a fresh holdout is the next piece of work.
+  `npm test` is 42 of 42.
+- **The README's own numbers were corrected first**, in a separate commit (ef44131) that came out of
+  the audit: it still described the 1.6.0 base, listed the wrong files, and understated the holdout
+  misses by saying all four stayed silent.
+
+Version 1.7.1, service worker cache v17.
+
 ## 1.7.0 — 10 December 2026
 
 The three scope items the owner approved on 10 December, in four entries, read off the primary texts.

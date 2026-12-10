@@ -4,7 +4,7 @@ This note is for whoever hosts or maintains the app on an Authority domain. It c
 package needs from a web server, how the app behaves once it is served there, the shape of the
 content file, and how a new decision is added without rebuilding anything.
 
-It describes the app as it is at version 1.7.0. Nothing here promises a service that does not
+It describes the app as it is at version 1.7.1. Nothing here promises a service that does not
 exist: the app has no server side, no staff queue and no admin screen.
 
 ## 1. What the package is

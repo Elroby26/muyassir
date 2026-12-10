@@ -1,5 +1,5 @@
 {
-  "about": "An independent holdout set, written after the 1.6.0 routing work and never used to tune the keys or the thresholds. It is here so the routing number has a second, unseen sample behind it: the 30-question set was the one the work was measured against, and a set you tune on flatters you. Same rules as tests/colloquial-set.json: colloquial Egyptian, everyday words, no entry titles, no keyword phrases. 12 questions, 2 of them outside coverage.",
+  "about": "An independent holdout set, written after the 1.6.0 routing work and never used to tune the keys or the thresholds. It is here so the routing number has a second, unseen sample behind it: the 30-question set was the one the work was measured against, and a set you tune on flatters you. Same rules as tests/colloquial-set.json: colloquial Egyptian, everyday words, no entry titles, no keyword phrases. 12 questions, 2 of them outside coverage. Note added 10 December 2026, in 1.7.1: the four Arabic misses this set found were then fixed against it, so it no longer measures generalisation. It is a regression floor now, and a fresh set is needed for an honest number.",
   "written": "2026-12-10",
   "questions": [
     {

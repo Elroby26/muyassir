@@ -59,12 +59,13 @@ test('the 30-question set still declines everything outside coverage', () => {
 });
 
 test('the holdout set does not fall below the number measured on 10 December 2026', () => {
-  /* Measured once, when the set was written, against the 1.6.0 build: Arabic 6 of the 10 answerable
-     questions on the intended entry and 2 of 2 declines; English 9 of 10 and 2 of 2. The set was
-     never used to choose a key or a threshold, so this is the honest generalisation number and it
-     is recorded here rather than quietly improved. Raising it is the next piece of work, and it
-     needs a fresh set to prove it. */
-  const floor = { ar: 6, en: 9 };
+  /* Measured when the set was written, against 1.6.0: Arabic 6 of the 10 answerable questions on
+     the intended entry and 2 of 2 declines; English 9 of 10 and 2 of 2. 1.7.1 then fixed the four
+     Arabic misses this set found (three keys and the company-return routing), so the floor is the
+     measured 10 of 10 and 9 of 10. That makes it a regression gate, not a generalisation number:
+     the set has now been used to choose keys, so a fresh holdout is what would prove the routing
+     generalises. The one English miss is a "which did you mean" card, not a wrong answer. */
+  const floor = { ar: 10, en: 9 };
   for (const lang of ['ar', 'en']) {
     const answerable = holdout.questions.filter((x) => x.expect !== 'decline');
     const hit = answerable.filter((x) => route(apps[lang], x[lang]) === x.expect).length;

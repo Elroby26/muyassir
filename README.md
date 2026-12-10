@@ -45,8 +45,9 @@ Two rules still hold from the 1.1 build: the engine never downloads on a connect
 | 1.5.0 (before this work) | 7 on the intended entry | 2 | 4 declined |
 | 1.6.0 | **25** | **25** | **5 declined** |
 | 1.7.0 (four entries added, same set) | **25** | **25** | **5 declined** |
+| 1.7.1 (three refusals, four routing keys, same set) | **25** | **25** | **5 declined** |
 
-Those are the numbers on the set the work was measured against, and a set you tune on flatters you. So a second set, `tests/colloquial-holdout.json` (12 questions, 10 answerable, written afterwards and never used to choose a key or a threshold), was measured once against the same build: **6 of 10** on the intended entry in Arabic, **9 of 10** in English, and **2 of 2** declined in both. That is the honest generalisation number, it is asserted as a floor in `tests/routing.test.mjs`, and it is what the next piece of work has to raise. The four Arabic misses are not all one shape, and that is why the number is worth stating: three stay silent because the question uses a word the entry does not carry yet («إخطار» for the assessment notice, «سنة ٢٠١٨» for the time limit, «ورقة من الضرايب» for the clearance certificate), and one — a company accountant asking for the last day to file the company's return — comes back with the simplified-regime entry instead. A wrong answer is worse than a refusal, so that one is the first thing to fix.
+Those are the numbers on the set the work was measured against, and a set you tune on flatters you. So a second set, `tests/colloquial-holdout.json` (12 questions, 10 answerable, written after the 1.6.0 work and not used to choose a key or a threshold), was measured against 1.7.0: **6 of 10** on the intended entry in Arabic, **9 of 10** in English, and **2 of 2** declined in both. 1.7.1 then fixed the four Arabic misses that set found: «إخطار بمبلغ» for the assessment notice, «ورقة من الضرايب» for the clearance certificate, «إقرار الشركة للسنة» for the company's return (the simplified-regime card had been winning it), and «مسموح بعد كل الوقت» for the five-year limit. The set now measures **10 of 10** in Arabic, **9 of 10** in English and **2 of 2** declined. That is a regression floor, not a generalisation number: the set has been used to choose keys now, so it can no longer show that the routing generalises, and a fresh holdout is the next piece of work. The one English miss is a "which did you mean" card on a doctor asking about e-invoices, not a wrong answer. Two keys were tried and dropped in the same pass because they made other questions worse: a literal «سنة ٢٠١٨» sent every question naming that year to the limitation card, and a bare «إخطار» answered a notice about a tax card with the objection card. Both are recorded in CHANGELOG.md.
 
 The model itself, measured on the same 60 questions: its top-1 pick is right on 32 of the 50 answerable ones (64%), its scores sit in a 0.11 band across all 24 entries, and an out-of-coverage question scores as high as an in-coverage one. That is why it is a second opinion and not the selector, and why the decision rule only lets it answer when its pick is far ahead and the phrase matcher is silent.
 
@@ -206,7 +207,7 @@ README.md                         this file
 INTEGRATION.md                    how the app sits inside the Authority's site, the entries.json shape, adding a decision without a rebuild
 ```
 
-When you change `index.html` or `app.js`, bump the `CACHE` name in `sw.js` (currently `muyassir-shell-v16`) so installed copies pick up the new version.
+When you change `index.html` or `app.js`, bump the `CACHE` name in `sw.js` (currently `muyassir-shell-v17`) so installed copies pick up the new version.
 
 ## Coverage
 
