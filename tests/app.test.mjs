@@ -32,16 +32,20 @@ const validEntry = api.validEntry;
 const lawIdOf = api.lawIdOf;
 const cover = api.cover;
 
-test('the knowledge base holds the 20 entries and they rest on 10 different laws', () => {
+test('the knowledge base holds the 24 entries and they rest on 12 different laws', () => {
   /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
      no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
      entry count grew and the law count did not. 1.3.1 added the Law 5 of 2025 settlement entry,
      which cites a law the base did not hold before, so both counts moved. 1.5.0 added the two
      Law 149 of 2026 entries (Art. 28 bis and Art. 30/1/3), and that law was already cited by the
-     VAT rate entry, so the entry count moved and the law count did not. */
-  assert.equal(KB.length, 20);
+     VAT rate entry, so the entry count moved and the law count did not. 1.7.0 added the four
+     entries the owner approved on 10 December — ending a tax dispute (Law 79 of 2016 as renewed
+     by Law 152 of 2026), the tax on listed shares, the exchange stamp duty (Law 153 of 2026) and
+     the 15% listing incentive. Two of them cite laws the base did not hold before (79/2016 and
+     153/2026), so both counts moved: 20 -> 24 entries and 10 -> 12 laws. */
+  assert.equal(KB.length, 24);
   const laws = new Set(KB.map(lawIdOf));
-  assert.equal(laws.size, 10, 'the single law count the interface shows must be 10, not 12 or 6');
+  assert.equal(laws.size, 12, 'the single law count the interface shows must be 12, not 10 or 14');
 });
 
 test('every entry has a vector in the semantic index, and every vector names an entry', () => {
@@ -435,6 +439,50 @@ test('the four new entries answer their own question and carry a verified source
     const r = match(text);
     assert.equal(r.kind, 'answer', text + ' should be answered');
     assert.equal(r.e.id, id, text + ' should reach ' + id);
+  }
+});
+
+/* ---------------- 1.7.0: the four approved scope items, and the refusals that survive them ------- */
+
+test('the four entries added in 1.7.0 answer their own question and carry a verified source', () => {
+  const ids = ['dispute-settlement', 'listed-shares', 'egx-stamp', 'listing-incentive'];
+  for (const id of ids) {
+    const e = KB.find((x) => x.id === id);
+    assert.ok(e, id + ' is missing from the base');
+    assert.equal(e.src.status, 'live', id + ' is live law, not a closed window');
+    assert.match(e.src.url, /^https:\/\//, id + ' needs an https source link');
+    assert.equal(e.src.verified, '2026-12-10', id + ' was read off its own PDF on 10 December 2026');
+    assert.ok(e.src.art && e.src.law, id + ' needs a law and an article');
+    assert.ok((e.keys || []).length + (e.keysEn || []).length >= 12, id + ' needs everyday phrasings');
+  }
+  const q = {
+    'dispute-settlement': ['عندي نزاع مع الضرايب قدام المحكمة، ينفع أنهيه؟', 'I have a tax dispute with the tax office in court, can I end it?'],
+    'listed-shares': ['بعت اسهم في البورصة وكسبت، عليّا ضريبة؟', 'I sold shares on the exchange at a profit, do I owe tax?'],
+    'egx-stamp': ['كام الدمغة على تداول الاسهم في البورصة؟', 'how much is the stamp duty on trading shares?'],
+    'listing-incentive': ['شركة عايزة تطرح اسهمها في البورصة، فيه حافز؟', 'a company listing on the exchange, is there an incentive?']
+  };
+  for (const [id, texts] of Object.entries(q)) {
+    for (const text of texts) {
+      const r = match(text);
+      assert.equal(r.kind, 'answer', text + ' should be answered');
+      assert.equal(r.e.id, id, text + ' should reach ' + id);
+    }
+  }
+});
+
+test('what the new entries do not cover is still declined, not answered from a neighbour', () => {
+  /* the two share entries cover securities listed on the Egyptian Exchange only. A share in a
+     closed company, a capital gain outside the exchange, and crypto are all still refused, so the
+     narrowing of the old blanket refusal did not turn into a licence to guess. */
+  for (const text of [
+    'بعت اسهم في شركة مش مقيدة في البورصة، عليّا ضريبة؟',
+    'I sold shares in an unlisted company, is there tax?',
+    'عندي ارباح راسماليه من بيع حصه في شركه مش مقيده',
+    'capital gains on selling my stake in a private company',
+    'لو بعت عمله رقميه وكسبت منها، عليّا ضريبه؟',
+    'if I sell crypto at a profit, do I owe tax?'
+  ]) {
+    assert.equal(match(text).kind, 'decline', text + ' is outside what the entries cover');
   }
 });
 
