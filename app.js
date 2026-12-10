@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.6.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.7.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -51,7 +51,9 @@ const LAW_IDS = {
   "realestate":"151/2026", "investment":"72/2017", "tax-card":"150/2026", "einvoice":"30/2023",
   "objection":"206/2020", "tax-refund":"206/2020", "assessment-limit":"206/2020",
   "no-dues":"206/2020", "settle-unregistered":"5/2025",
-  "vat-machinery-postponement":"149/2026", "vat-refund-balance":"149/2026"
+  "vat-machinery-postponement":"149/2026", "vat-refund-balance":"149/2026",
+  "dispute-settlement":"79/2016", "listed-shares":"151/2026",
+  "egx-stamp":"153/2026", "listing-incentive":"151/2026"
 };
 const KB = [
 { id:"salary-brackets",
@@ -233,7 +235,42 @@ const KB = [
       a:"You may ask the Authority for a certificate that you owe no tax or other amounts, and it must issue the certificate within 40 days of the request, after checking that nothing is outstanding (Art. 50).\n- Set-off applies by force of law between what the Authority owes you and what you owe under any tax law the Authority applies or any administrative body under the Ministry of Finance.\n- Government units, local administration units, public bodies, public-sector companies and public-business-sector companies may not pay you any money before checking that you owe no tax or other amounts.\n- So where something is outstanding, the certificate is not issued until it is paid or set off; it is proof that nothing is due, not a way around paying."},
   keys:["براءة ذمة","شهادة براءة الذمة","براءه ذمه","مستحقات ضريبية","مقاصة","شهادة عدم وجود مستحقات","مخالصة"],
   keysEn:["certificate of no dues","tax clearance","clearance certificate","set-off","outstanding tax"],
-  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} }
+  src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 50", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 50 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} },
+{ id:"dispute-settlement",
+  ar:{t:"إنهاء المنازعات الضريبية: المهلة مفتوحة لحد 31 ديسمبر 2026",
+      a:"لو عندك نزاع مع الضرايب — قدام المحاكم على اختلاف درجاتها أو لجان الطعن أو لجان التوفيق أو لجان التظلمات — ينفع تنهيه بالاتفاق بدل ما يفضل في التقاضي، والمهلة مفتوحة لحد 31 ديسمبر 2026.\n- القانون 152 لسنة 2026 جدّد العمل بالقانون 79 لسنة 2016 (إنهاء المنازعات الضريبية) لحد 31 ديسمبر 2026، واللجان المشكّلة بموجبه مستمرة: بتنظر الطلبات اللي ما اتفصلتش، وبتستقبل طلبات جديدة لحد التاريخ ده.\n- الطلب بيتقدم للمصلحة على النموذج اللي بيحدده وزير المالية، وفيه موضوع النزاع ورقم الدعوى أو طلب التوفيق أو التظلم أو الطعن وأسباب الطلب، ومعاه صور المستندات المؤيدة.\n- المصلحة بتقيّد الطلب وتحيله للجنة خلال أسبوع على الأكثر، واللجنة بتقدّر جدية الطلب خلال 30 يوم على الأكثر، وبعدها بتتبلغ المحكمة أو اللجنة المختصة.\n- الإخطار بيوقف الدعوى أو الطعن بقوة القانون 3 شهور من اليوم التالي لانقضاء مدة الخمسة أيام، وبيتجدد تلقائيًا 3 شهور تانية إلا لو المصلحة أخطرت إن ما تمّش إنهاء المنازعة.\n- اللجنة بتطلع توصية، وبتتعرض عليك خلال 5 أيام؛ لو قبلتها كتابة خلال 5 أيام بتتثبت في محضر بيتعرض على وزير المالية أو من يفوضه، ولو اعتمده بيبقى له قوة السند التنفيذي وتعتبر المنازعة منتهية بقوة القانون. لو رفضت أو ما ردّتش، الدعوى بترجع للتداول.\n- النزاع لازم يكون ناشئ عن تطبيق القوانين اللي المصلحة بتطبقها: الضرائب على الدخل والقيمة المضافة وغيرها، والضريبة العقارية.\nملحوظة: ده إنهاء لنزاع قائم بالاتفاق، مش مد لميعاد الاعتراض، والنص ما بيقولش إن الغرامات بتتشال تلقائيًا — اللي بيحدد التسوية هو توصية اللجنة والقواعد اللي بيصدرها وزير المالية."},
+  en:{t:"Ending a tax dispute: the window is open until 31 December 2026",
+      a:"If you have a dispute with the tax authority — before courts of any degree, tax appeal committees, conciliation committees or grievance committees — it can be ended by agreement instead of going through litigation, and the window is open until 31 December 2026.\n- Law 152 of 2026 renewed Law 79 of 2016 (ending tax disputes) until 31 December 2026, and the committees formed under it continue: they hear requests not yet decided and accept new requests until that date.\n- The request goes to the Authority on the form the Minister of Finance sets, stating the subject of the dispute, the number of the case, conciliation request, grievance or appeal, and the reasons, with copies of the supporting documents.\n- The Authority registers it and refers it to the committee within a week at most; the committee decides within 30 days at most whether the request is serious, and the court or committee is then notified.\n- The notification suspends the case or appeal by operation of law for three months from the day after that five-day period ends, and is renewed automatically for a further three months unless the Authority notifies that no settlement was reached.\n- The committee issues a recommendation, put to you within five days; if you accept it in writing within the following five days it is recorded in minutes put to the Minister of Finance or his delegate, and once approved it has the force of an enforceable instrument and the dispute is ended by operation of law. If you refuse or do not reply, the case resumes.\n- The dispute must arise from applying the laws the Authority administers: income tax, VAT and the rest, and property tax.\nNote: this ends an existing dispute by agreement; it is not an extension of the objection period, and the text does not say penalties are waived automatically — the terms come from the committee's recommendation and the Minister of Finance's rules."},
+  keys:["انهاء المنازعات","انهاء المنازعات الضريبية","منازعه ضريبيه","نزاع مع الضرايب","نزاع ضريبي","لجنة انهاء المنازعات","لجان الطعن","لجنة التوفيق","لجنة التظلمات","تسوية النزاع","دعوى ضريبيه","قضيه مع المصلحه","مشكله مع الضرايب","محتاج اتفق مع المصلحه","انهي الخلاف مع الضرايب","استئناف ضريبي","31 ديسمبر 2026","79 لسنة 2016","152 لسنة 2026"],
+  keysEn:["end a tax dispute","tax dispute","ending tax disputes","dispute committee","settle with the tax authority","appeal committee","conciliation committee","grievance committee","court case with the tax office","law 79 of 2016","law 152 of 2026","31 december 2026"],
+  src:{law:"قانون 152 لسنة 2026 بتجديد العمل بقانون 79 لسنة 2016 في شأن إنهاء المنازعات الضريبية", art:"المادة الأولى (ومعها إجراءات القانون 79 لسنة 2016: المواد 2–5)", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)، والطلبات مفتوحة حتى 31 ديسمبر 2026", status:"live", verified:"2026-12-10", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.152.of_.2026.pdf", urlLabel:"نص القانون 152 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"إجراءات الطلب واللجان والوقف من القانون 79 لسنة 2016 كما عدله القانونان 15 و174 لسنة 2018. المصلحة أعلنت التجديد حتى 31 ديسمبر 2026 في بيانها المنشور في 24 يونيو 2026."} },
+
+{ id:"listed-shares",
+  ar:{t:"بيع الأسهم المقيدة في البورصة: الأرباح الرأسمالية والتجاوز عن الفترات السابقة",
+      a:"من 29 يوليو 2026 (القانون 151 لسنة 2026) الأرباح الرأسمالية من التصرف في الأوراق المالية المقيدة في بورصة الأوراق المالية المصرية معفاة من الضريبة على الدخل (المادة 50 بند 7 بعد إضافته).\n- الإعفاء بيغطي الأرباح الرأسمالية من التصرف في الأوراق المالية المقيدة، ومعاها عوائد السندات غير الحكومية المقيدة في جداول البورصات المصرية.\n- الخسائر الناجمة عن التصرف ده مش مسموح بخصمها من الأرباح ولا بترحيلها لسنين تانية (المادة 31 بند 7).\n- الاستثناء: لو التصرف في أوراق مالية مقيدة ترتب عليه شطب قيد أسهم الشركة من البورصة، الأرباح دي مش داخلة في الإعفاء.\n- اللي فات: القانون نفسه تجاوز عن الضريبة على الأرباح الرأسمالية المستحقة على التصرف في الأسهم المقيدة خلال الفترة من 16 يونيو 2023 لحد 29 يوليو 2026 (المادة 5) — يعني اللي ما اتسددش عن الفترة دي اتجاوز عنه.\nملحوظة: الكلام ده عن الأوراق المالية المقيدة في البورصة بس. التصرف في حصص أو أسهم شركة غير مقيدة ليه حكم تاني ومش داخل في المدخل ده، والدمغة على تنفيذ عملية التداول نفسها حاجة منفصلة (مدخل دمغة البورصة)."},
+  en:{t:"Selling shares listed on the exchange: capital gains and the waiver for earlier years",
+      a:"From 29 July 2026 (Law 151 of 2026) capital gains from disposing of securities listed on the Egyptian Exchange are exempt from income tax (Article 50, item 7, as added).\n- The exemption covers capital gains on disposing of listed securities, together with the returns on non-government bonds listed on the Egyptian exchanges.\n- Losses from that disposal may not be deducted from the gains or carried forward to later years (Article 31, item 7).\n- The exception: where disposing of listed securities results in the company's shares being struck from the exchange, those gains fall outside the exemption.\n- Earlier years: the same law waived the capital gains tax due on disposing of listed shares between 16 June 2023 and 29 July 2026 (Article 5), so anything unpaid for that period is waived.\nNote: this is about securities listed on the exchange only. Disposing of shares or stakes in an unlisted company follows a different rule and is not covered by this entry, and the stamp duty on executing the trade itself is separate (see the exchange stamp duty entry)."},
+  keys:["بعت اسهم","بيع اسهم","بيع الاسهم","الاسهم المقيدة","اسهم مقيدة","ارباح راسماليه","الارباح الراسماليه","كسبت من الاسهم","مكسب من البورصة","خسارة في البورصة","بخسر في البورصة","الخسارة مش بتتخصم","مش بخصم الخساره","التصرف في الاسهم","متاجرة في الاسهم","استثمار في البورصة","شطب القيد","اوراق ماليه مقيدة","سندات مقيدة","بعت اسهمي في البورصة"],
+  keysEn:["sold shares","selling shares","capital gains on shares","capital gains","profit from shares","loss on shares","lost money on the exchange","deduct the loss","cannot deduct losses","listed shares","securities listed on the exchange","trading shares","share sale","stock market profit","delisting"],
+  src:{law:"قانون 151 لسنة 2026 بتعديل قانون الضريبة على الدخل 91 لسنة 2005 — المادتان 2 و5", art:"المادة 2 (المادة 50 بند 7 والمادة 31 بند 7 من قانون 91 لسنة 2005) والمادة 5", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-10", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf", urlLabel:"نص القانون 151 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"المادة 5 بتتجاوز عن الضريبة على الأرباح الرأسمالية المستحقة على التصرف في الأسهم المقيدة من 16 يونيو 2023 لحد تاريخ العمل بالقانون."} },
+
+{ id:"egx-stamp",
+  ar:{t:"دمغة تداولات البورصة (قانون 153 لسنة 2026)",
+      a:"من 29 يوليو 2026 بقى في ضريبة دمغة على إجمالي عمليات بيع الأوراق المالية المقيدة في بورصة الأوراق المالية المصرية، بدون خصم أي تكاليف، ومستثنى منها وثائق صناديق الاستثمار المقيدة بالبورصة (المادة 83 مكررًا من قانون الدمغة 111 لسنة 1980 بعد استبدالها بالقانون 153 لسنة 2026).\n- بيتحملها البائع والمشتري مع بعض: 0.5 في الألف على المشتري و0.5 في الألف على البائع، ولو العملية شراء وبيع في نفس اليوم بتبقى 0.25 في الألف على كل واحد منهم.\n- مش بتسري على العمليات اللي بتعملها الشركات المرخص لها بمزاولة نشاط صانع السوق المعتمد طبقًا لقانون سوق رأس المال 95 لسنة 1992.\n- الجهة المسؤولة عن تسوية عمليات البيع بتحجز الضريبة وتوردها لمأمورية الضرائب المختصة خلال 5 أيام من بداية الشهر التالي للشهر اللي تمت فيه العملية، على النموذج المعد لده، وبتكون مسؤولة بالتضامن مع البائع والمشتري عن أداء الضريبة ومقابل التأخير.\n- القانون ألغى المادة 5 من القانون 199 لسنة 2020.\nملحوظة: دي الدمغة على تنفيذ عملية التداول نفسها، وحكمها منفصل عن الضريبة على الأرباح الرأسمالية (مدخل بيع الأسهم المقيدة)."},
+  en:{t:"Stamp duty on exchange trades (Law 153 of 2026)",
+      a:"From 29 July 2026 a stamp duty applies to the total sale transactions of securities listed on the Egyptian Exchange, with no deduction of any costs, excluding documents of investment funds listed on the exchange (Article 83 bis of Stamp Duty Law 111 of 1980 as replaced by Law 153 of 2026).\n- Seller and buyer bear it together: 0.5 per mille on the buyer and 0.5 per mille on the seller, or 0.25 per mille each where the purchase and sale happen on the same day.\n- It does not apply to transactions carried out by companies licensed as approved market makers under Capital Market Law 95 of 1992.\n- The entity responsible for settling the sale withholds the duty and remits it to the competent tax office within five days from the start of the month following the month of the transaction, on the prescribed form, and is jointly liable with seller and buyer for the duty and any delay compensation.\n- The law repealed Article 5 of Law 199 of 2020.\nNote: this is the duty on executing the trade itself, separate from the tax on capital gains (see the listed-shares entry)."},
+  keys:["دمغة","دمغة البورصة","ضريبة على التداول","تداول الاسهم","شراء وبيع في نفس اليوم","نفس اليوم","صانع السوق","عمليات البورصة","تسوية العمليات","ضريبة التداول","نصف في الالف","0.5 في الالف","0.25 في الالف","دمغة على بيع الاسهم","ضريبة على عمليات البيع"],
+  keysEn:["stamp duty on shares","exchange stamp duty","stamp duty","trading levy","market maker","same day trade","securities transactions","0.5 per mille","stamp on the trade","stock exchange duty"],
+  src:{law:"قانون ضريبة الدمغة 111 لسنة 1980 — المادة 83 مكررًا كما استُبدلت بالقانون 153 لسنة 2026", art:"المادة 83 مكررًا (والمادة الثانية من القانون 153 لسنة 2026)", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-10", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.153.of_.2026.pdf", urlLabel:"نص القانون 153 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"المادة الثانية من القانون 153 لسنة 2026 ألغت المادة 5 من القانون 199 لسنة 2020."} },
+
+{ id:"listing-incentive",
+  ar:{t:"حافز 15% للشركات اللي بتطرح أسهمها في البورصة",
+      a:"الشركات اللي بتطرح أسهمها في البورصة المصرية بناءً على نشرة معتمدة من الهيئة العامة للرقابة المالية ليها حافز استثماري 15% خصمًا من الضريبة المستحقة بالإقرار الضريبي على الدخل، لمدة 3 سنين من تاريخ الطرح (المادة الثالثة من القانون 151 لسنة 2026).\n- الشرط الأول: القيمة السوقية لأسهم الشركة عند الطرح، بناءً على قيمة عادلة، ما تقلش عن 50 مليار جنيه.\n- الشرط الثاني: نسبة الأسهم المطروحة ما تقلش عن 20% من أسهم الشركة، أو طرح أسهم قيمتها ما تقلش عن 10 مليار جنيه.\n- الحافز بيتمنح مرة واحدة بس طول عمر الشركة، واللائحة التنفيذية بتحدد إجراءات المراجعة والتحقق وقواعد إيقاف الحافز أو استرداد اللي اتمنح لو أي شرط من الشرطين اختل.\n- ما ينفعش الجمع بينه وبين أي حافز ضريبي تاني منصوص عليه في أي قانون آخر.\n- يجوز مد مدة الحافز لمدة مماثلة بقرار من وزير المالية، بالتنسيق مع الهيئة العامة للرقابة المالية.\nملحوظة: ده حافز للشركات اللي بتتطرح في البورصة، مش حافز للمشروعات الصغيرة؛ حوافز قانون الاستثمار 72 لسنة 2017 ليها مدخل تاني."},
+  en:{t:"15% incentive for companies listing on the exchange",
+      a:"Companies that offer their shares on the Egyptian Exchange on the basis of a prospectus approved by the Financial Regulatory Authority get an investment incentive of 15% deducted from the income tax due in the tax return, for three years from the listing date (Article 3 of Law 151 of 2026).\n- First condition: the market value of the company's shares at listing, on a fair value basis, is not less than EGP 50 billion.\n- Second condition: the shares offered are at least 20% of the company's shares, or the shares offered are worth at least EGP 10 billion.\n- The incentive is granted once only in the company's lifetime, and the executive regulations set the review and verification procedures and the rules for stopping the incentive or recovering what was granted if either condition fails.\n- It may not be combined with any other tax incentive in any other law.\n- The period may be extended for a similar term by decision of the Minister of Finance, in coordination with the Financial Regulatory Authority.\nNote: this is an incentive for companies listing on the exchange, not for small businesses; the incentives under Investment Law 72 of 2017 have their own entry."},
+  keys:["طرح اسهم في البورصة","الطرح في البورصة","قيد الشركة في البورصة","ادراج في البورصة","حافز الطرح","حافز 15%","نشرة معتمدة","الرقابة المالية","الاكتتاب","القيمة السوقية للاسهم","حافز استثماري للشركات","شركة عايزة تدخل البورصة","تطرح اسهمها","خصم 15 في المية من الضريبة"],
+  keysEn:["listing on the exchange","listing shares","ipo","ipo incentive","15 percent incentive","capital market authority prospectus","fair value 50 billion","going public","list the company"],
+  src:{law:"قانون 151 لسنة 2026 بتعديل قانون الضريبة على الدخل 91 لسنة 2005 — المادة الثالثة", art:"المادة الثالثة", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-10", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf", urlLabel:"نص القانون 151 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"الحافز مرة واحدة طول عمر الشركة، وما ينفعش الجمع بينه وبين أي حافز تاني، ويجوز مده بقرار من وزير المالية."} }
 ];
 /* ---------- كيف بيتكلم الممول فعلًا ----------
    The keys inside each entry above are the words the law uses. A taxpayer does not type those:
@@ -316,7 +353,7 @@ const EVERYDAY_COUNT = KB.reduce(function(n,e){ const x=EVERYDAY_KEYS[e.id]; ret
 /* ================= i18n ================= */
 const T = {
   ar:{ brand:"ميسر", sub:"مساعد التيسيرات الضريبية — كل إجابة مربوطة بنص قانوني منشور وتاريخ سريان",
-    bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 9 ديسمبر 2026",
+    bVerified:KB.length+" مدخل موثّق", bAsOf:"آخر تحقق: 10 ديسمبر 2026",
     tabChat:"المحادثة", tabCalc:"الحاسبة", tabSrc:"سجل المصادر", tabHand:"تصدير الأسئلة",
     ph:"اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله 800 ألف", send:"اسأل",
     sideScope:"نطاق التغطية", k1:"مدخلات موثّقة", k2:"قوانين مصدرها", k3:"أسئلة للتصدير",
@@ -389,7 +426,7 @@ const T = {
     gap1:"كام ضريبة على شركة في السعودية؟", gap2:"المبالغ القطعية القديمة للمشروعات الصغيرة",
     gap3:"هل في إعفاء ضريبي للشركات الناشئة؟", gap4:"نسبة ضريبة التصرف في الأسهم المقيدة"},
   en:{ brand:"Muyassir", sub:"Tax-facilitation assistant — every answer tied to a published legal text and a validity date",
-    bVerified:KB.length+" verified entries", bAsOf:"Last verified: 9 Dec 2026",
+    bVerified:KB.length+" verified entries", bAsOf:"Last verified: 10 Dec 2026",
     tabChat:"Chat", tabCalc:"Calculator", tabSrc:"Source log", tabHand:"Export",
     ph:"Ask about a tax or incentive… e.g. small business with turnover 800,000", send:"Ask",
     sideScope:"Coverage", k1:"Verified entries", k2:"Source laws", k3:"Questions to export",
@@ -669,13 +706,24 @@ const GAPS=[
   {re:/(السعودي|الامارات|دبي|قطر|الكويت|البحرين|عمان|الاردن|تركيا|امريكا|اوروبا|بريطانيا|المانيا|saudi|arabia|uae|dubai|qatar|kuwait|bahrain|jordan|turkey|america|europe|britain|germany|canada)/, msg:"النظام ده مبني على القانون المصري بس، وأي سؤال عن ضريبة في دولة تانية خارج نطاقه — مش هقرب له إجابة مصرية."},
   {re:/(ايجار|موجر|ماجور|ثروه|rental|rent income|landlord|(^| )(rent|rents|renting|tenant)( |$))/, msg:"ضريبة الثروة العقارية على الإيجار حكم مختلف عن ضريبة التصرف في العقار، ومش داخل في قاعدة المعرفة الحالية.",
    en:"The real-estate wealth tax on rent is a different rule from the disposal tax on property, and it is not in this knowledge base."},
-  {re:/(راسمالي|تصرف.*(اسهم|اوراق ماليه)|(اسهم|اوراق ماليه).*تصرف|capital gain|shares disposal|selling shares|sold shares)/, msg:"الأرباح الرأسمالية من التصرف في الأسهم والأوراق المالية ليها أحكام خاصة (ومنها تعديلات 2026 وتجاوزات عن فترات سابقة)، ومش مغطّاة في النسخة دي."},
+  /* الأسهم غير المقيدة (1.7.0): the two share entries cover securities listed on the Egyptian
+     Exchange and nothing else, so a share in a closed company, or a sale outside the exchange, is
+     still refused rather than answered from them. This must come first, because «غير مقيد» and
+     «مش مقيد» both contain «مقيد» and would otherwise read as a listing signal. */
+  {re:/(غير مقيد|مش مقيد|غير مدرج|مش مدرج|مقفوله|شركه مقفوله|مش في البورصه|مش في بورصه|unlisted|private company shares)/,
+   msg:"الأسهم والحصص في شركة مش مقيدة في البورصة ليها أحكام تانية غير اللي في المدخلين الجديدين (اللي بيتكلموا عن الأوراق المالية المقيدة في البورصة المصرية)، ومش مغطّاة هنا.",
+   en:"Shares or stakes in a company that is not listed on the exchange follow different rules from the two new entries, which cover securities listed on the Egyptian Exchange; they are not covered here."},
+  /* الأرباح الرأسمالية برة البورصة: same narrowing. A capital-gains question about anything other
+     than listed securities is still declined; one about listed securities reaches its entry. */
+  {re:/^(?!.*(بورصه|بورصة|مقيد|مدرج|مدرجه|listed|stock exchange|egx)).*(راسمالي|capital gain)/,
+   msg:"الأرباح الرأسمالية في غير الأوراق المالية المقيدة في البورصة ليها أحكام مش مغطّاة في النسخة دي؛ اللي اتغطى هو التصرف في الأوراق المالية المقيدة في البورصة المصرية.",
+   en:"Capital gains outside securities listed on the Egyptian Exchange have their own rules and are not covered here; what is covered is the disposal of listed securities."},
   /* بيع الأسهم: a seller puts the verb before the noun as often as after it, and the old pattern
-     only caught «تصرف». Once the everyday keys were in, a share sale could be answered by the
-     dividend card or the property card, so the disposal is now recognised in both orders (1.6.0). */
-  {re:/((بيع|بعت|هبيع|ابيع|شرا|اشتريت|متاجره).*(اسهم|اوراق ماليه))|((اسهم|اوراق ماليه).*(بعت|هبيع|ابيع|بيع))/,
-   msg:"التصرف في الأسهم والأوراق المالية (بيع أو شراء) ليه أحكام خاصة مش مغطّاة هنا، ومش هجاوب عليه من مدخل قريب زي التوزيعات أو العقارات.",
-   en:"Trading or selling shares and securities has its own rules and is not covered here; I will not answer it from a neighbouring entry such as dividends or property."},
+     only caught «تصرف». Since 1.7.0 a disposal of listed securities is answered by its own entry,
+     so this pattern keeps only the disposals that entry does not cover. */
+  {re:/^(?!.*(بورصه|بورصة|مقيد|مدرج|مدرجه|listed|stock exchange|egx)).*((بيع|بعت|هبيع|ابيع|شرا|اشتريت|متاجره|تنازل).*(اسهم|حصص|اوراق ماليه)|(اسهم|حصص|اوراق ماليه).*(بعت|هبيع|ابيع|بيع|تنازل))/,
+   msg:"التصرف في أسهم أو حصص مش مقيدة في البورصة ليه أحكام مش مغطّاة هنا، ومش هجاوب عليه من مدخل قريب زي التوزيعات أو العقارات.",
+   en:"Trading or selling shares or stakes that are not listed on the exchange has rules that are not covered here; I will not answer it from a neighbouring entry such as dividends or property."},
   /* ضريبة السيارات وترخيصها: outside the knowledge base, and the app says so instead of offering
      two tax entries that are not about vehicles */
   {re:/(?=.*(عربيه|سياره|موتوسيكل))(?=.*(ضريبه|ترخيص|جمارك|رخصه|هشتري|اشتري|شراء))|car tax|vehicle tax|car registration|buying a car/,
@@ -690,6 +738,11 @@ const GAPS=[
   {re:/(?=.*(ناشي|ناشئ|ستارتب|startup|start-up))(?=.*(اعفاء|معفا|exempt))/,
    msg:"النسخة دي مفيهاش نص بإعفاء ضريبي خاص بالشركات الناشئة، فمش هجاوب من عندي: اللي في القاعدة هو شروط التسجيل والشرائح. أي إعفاء خاص محتاج نص صريح أو رأي مستشار.",
    en:"This build holds no text on a tax exemption for startups, so it will not answer from memory: what it does hold is the registration conditions and the brackets. A specific exemption needs an explicit text or an adviser."},
+  /* العملات الرقمية: no published tax text on them is held here, and since 1.7.0 the listed-share
+     entry sits close enough in wording that a crypto question would otherwise get a clarify card */
+  {re:/(عمله رقميه|عمله مشفره|عملات رقميه|كريبتو|بيتكوين|bitcoin|crypto|digital currency|cryptocurrency)/,
+   msg:"العملات الرقمية مش مغطّاة في قاعدة المعرفة دي، ومفيش نص ضريبي منشور فيها هنا، فمش هخمّن.",
+   en:"Crypto assets are not covered in this knowledge base and no published tax text on them is held here, so it will not guess."},
   {re:/(ميراث|ارث|التركات|تركات|inheritance|inherited|estate tax)/,
    msg:"ضريبة الميراث والتركات مش مغطّاة في النسخة دي: اللي بيخص العقار الموروث هو ضريبة التصرف (2.5%) لما يتم التصرف فيه، ومفيش هنا نص عن التركات نفسها.",
    en:"Inheritance and estate tax are not covered here: what applies to an inherited property is the 2.5% disposal tax when it is actually disposed of, and this build holds no text on estates."}
@@ -774,7 +827,7 @@ const INTENTS = [
    allow:["vat-registration","tax-card","settle-unregistered"]},
   {id:"rate", label:"النسبة", en:"the rate",
    re:/(نسبه|سعر|كام في الميه|٪|%|rate|percent)/,
-   allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets"]}
+   allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets","listing-incentive"]}
 ];
 function intentsOf(qn){ return INTENTS.filter(function(x){ return x.re.test(qn); }); }
 function match(q){
