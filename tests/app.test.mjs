@@ -298,13 +298,21 @@ test('a failed model download does not switch the engine off for good', () => {
     'only the visitor may switch the engine off');
 });
 
-test('the interface calls the engine the default path, not an option', () => {
+test('the interface describes the engine as a second opinion, which is what the measurement supports', () => {
+  /* 1.6.0: the phrase matcher is the selector and the model is a guarded second opinion. On the
+     60-question colloquial set the model's own top-1 is right 60% of the time, so calling it the
+     default path in the interface would be a claim the measurement does not support. */
   for (const lang of ['ar', 'en']) {
     const text = T[lang].aiTitle + ' ' + T[lang].aiSub;
     assert.ok(!/اختياري|optional/i.test(text), lang + ' still calls the engine optional');
+    assert.ok(!/default path/i.test(T[lang].aiTitle), lang + ' still calls the engine the default path');
+    assert.ok(/رأي تاني|second opinion/i.test(T[lang].aiTitle), lang + ' must say what the engine is');
   }
-  assert.ok(/المسار الأساسي/.test(T.ar.aiTitle));
-  assert.ok(/fallback|verifier/.test(T.en.aiSubOn) || /بديل/.test(T.ar.aiSubOn));
+  assert.ok(/رأي تاني/.test(T.ar.aiSubOn));
+  assert.ok(/second opinion/i.test(T.en.aiSubOn));
+  /* and the phrase layer, which now decides, is named in the interface */
+  assert.ok(/الصيغ|كلمات/.test(T.ar.aiSub));
+  assert.ok(/phrasings|word matching/i.test(T.en.aiSub));
 });
 
 test('the answer badge says summary, never a copy (1.2.1, 1.2.2)', () => {
