@@ -1,6 +1,6 @@
 {
   "name": "muyassir",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "private": true,
   "description": "مُيَسِّر — static tax-answer app. The app itself has no runtime dependencies and no build step; the only dev dependency is jsdom, used by the tests.",
   "type": "module",
