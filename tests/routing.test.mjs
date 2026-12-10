@@ -61,11 +61,12 @@ test('the 30-question set still declines everything outside coverage', () => {
 test('the holdout set does not fall below the number measured on 10 December 2026', () => {
   /* Measured when the set was written, against 1.6.0: Arabic 6 of the 10 answerable questions on
      the intended entry and 2 of 2 declines; English 9 of 10 and 2 of 2. 1.7.1 then fixed the four
-     Arabic misses this set found (three keys and the company-return routing), so the floor is the
-     measured 10 of 10 and 9 of 10. That makes it a regression gate, not a generalisation number:
-     the set has now been used to choose keys, so a fresh holdout is what would prove the routing
-     generalises. The one English miss is a "which did you mean" card, not a wrong answer. */
-  const floor = { ar: 10, en: 9 };
+     Arabic misses this set found (three keys and the company-return routing), so the floor became
+     the measured 10 of 10 and 9 of 10. 1.7.2 closed the last English miss (the plural stem plus the
+     e-invoice phrasings), so the floor is 10 of 10 in both languages. That makes it a regression
+     gate, not a generalisation number: the set has now been used to choose keys, so a fresh holdout
+     is what would prove the routing generalises. */
+  const floor = { ar: 10, en: 10 };
   for (const lang of ['ar', 'en']) {
     const answerable = holdout.questions.filter((x) => x.expect !== 'decline');
     const hit = answerable.filter((x) => route(apps[lang], x[lang]) === x.expect).length;
@@ -96,4 +97,35 @@ test('every entry carries its everyday phrasings, in both languages', () => {
     return n < 12;
   }).map((e) => e.id);
   assert.deepEqual(thin, [], 'an entry with a thin key list is an entry a taxpayer cannot reach');
+});
+
+test('a question in the plural, and the way people put the e-invoice question, reach the e-invoice entry', () => {
+  /* 1.7.2: «invoices» never met the key «invoice», and the doctor asking whether issuing invoices
+     electronically changes the tax got a "which did you mean" card instead of the entry. */
+  const en = [
+    'I am a doctor issuing paper invoices, if I issue them electronically will it change the tax I pay?',
+    'do I have to issue electronic invoices now?',
+    'does the electronic invoice reduce the tax I pay?',
+    'I print my invoices on the computer, does that change anything for tax?'
+  ];
+  const ar = [
+    'دكتور بطلع فواتير ورقية، لو طلعتها الكترونية الضريبة هتتغير؟',
+    'الفاتورة الإلكترونية بتقلل الضريبة اللي بدفعها؟'
+  ];
+  for (const q of en) assert.equal(route(apps.en, q), 'einvoice', q);
+  for (const q of ar) assert.equal(route(apps.ar, q), 'einvoice', q);
+});
+
+test('shares that are not listed on the exchange are still refused, in both languages', () => {
+  /* the listed-shares entry covers securities on the Egyptian Exchange only, and its own note says
+     an unlisted disposal is not covered. 1.7.2: the English wording used to reach the entry. */
+  const en = [
+    'I sold shares in a company not listed on the exchange',
+    'shares not on the exchange',
+    'I sold unlisted shares',
+    'my shares are unquoted'
+  ];
+  const ar = ['بعت اسهم في شركة مش مقيدة في البورصة', 'اسهمي مش متداولة في البورصة'];
+  for (const q of en) assert.notEqual(apps.en.match(q).kind, 'answer', q);
+  for (const q of ar) assert.notEqual(apps.ar.match(q).kind, 'answer', q);
 });
