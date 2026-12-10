@@ -12,7 +12,7 @@
    - a response is only cached when it is a same-origin 200 that really is the app: a captive portal
      or a proxy error page used to be stored as if it were the interface (audit 25).
 */
-const CACHE = 'muyassir-shell-v15';
+const CACHE = 'muyassir-shell-v16';
 const MARKER = 'name="app-id" content="muyassir"';
 const ASSETS = [
   './',
