@@ -1,0 +1,216 @@
+{
+  "about": "A fixed set of 30 questions written the way a taxpayer actually types them, used as a permanent routing regression suite. 25 should reach the named entry; 5 are outside the knowledge base and must be declined. Every question is written twice, Egyptian Arabic and English, so a bilingual user is covered. The Arabic is deliberately unpolished: no diacritics, no hamza discipline, ordinary misspellings, everyday words, and none of the entry titles or keyword phrases. Written 2026-12-10.",
+  "written": "2026-12-10",
+  "questions": [
+    {
+      "id": "q01",
+      "expect": "salary-brackets",
+      "note": "monthly deduction, no words from the entry",
+      "ar": "كل شهر بيتخصم من مرتبي مبلغ ومش فاهم على ايه، ازاي بحسبها؟",
+      "en": "every month they take something off my pay and I don't get what for, how do I work it out?"
+    },
+    {
+      "id": "q02",
+      "expect": "salary-brackets",
+      "note": "the exemption floor, asked as a number question",
+      "ar": "المرتب لازم يوصل كام في الشهر عشان يبتدي عليّا ضرايب؟",
+      "en": "how much does my pay have to reach before tax starts applying to me?"
+    },
+    {
+      "id": "q03",
+      "expect": "annual-return",
+      "note": "deadline, said as handing papers in",
+      "ar": "لحد امتى عندي وقت اودي ورق السنة اللي فاتت للمصلحه؟",
+      "en": "until when can I still hand in last year's papers to the tax office?"
+    },
+    {
+      "id": "q04",
+      "expect": "payroll-declaration",
+      "note": "employer paying wages",
+      "ar": "انا صاحب ورشه وبادفع مرتبات لخمسه صنايعيه، لازم اروح الضرايب كل شهر ابلغ عنهم؟",
+      "en": "I own a workshop and pay five workers, do I have to go to the tax office every month and report them?"
+    },
+    {
+      "id": "q05",
+      "expect": "sme-simplified",
+      "note": "indirect, a new small shop",
+      "ar": "انا لسه فاتح محل صغير على قدي، فيه طريقه ادفع بيها على البيعه مش على المكسب؟",
+      "en": "I just opened a small shop, is there a way to pay on what I sell instead of on what I make?"
+    },
+    {
+      "id": "q06",
+      "expect": "sme-simplified",
+      "note": "turnover figure, wants less paperwork",
+      "ar": "المشروع بتاعي بيكسب حوالي ٧٠٠ الف في السنه، ينفع ادخل في حاجه اسهل وتقلل الورق؟",
+      "en": "my business makes about 700 thousand a year, can I get into something simpler with less paperwork?"
+    },
+    {
+      "id": "q07",
+      "expect": "sme-old-flat",
+      "note": "the repealed flat amount, from memory",
+      "ar": "سمعت زمان ان المشاريع الصغيره كانت بتدفع مبلغ ثابت الف جنيه في السنه، ده لسه شغال ولا خلاص؟",
+      "en": "I heard small businesses used to pay a fixed thousand pounds a year, is that still on or is it over?"
+    },
+    {
+      "id": "q08",
+      "expect": "settle-unregistered",
+      "note": "working unregistered for two years",
+      "ar": "انا شغال من سنتين ومش مسجل في الضرايب خالص، فيه فرصه اسوي وضعي دلوقتي؟",
+      "en": "I've been working two years and I'm not registered at all, can I still put my situation right now?"
+    },
+    {
+      "id": "q09",
+      "expect": "corporate-rate",
+      "note": "a company making profit, percentage",
+      "ar": "لو عندي شركه كبيره وكسبانه، الدوله بتاخد منها كام في الميه من المكسب؟",
+      "en": "if I have a big company that makes money, what percentage of the profit does the state take?"
+    },
+    {
+      "id": "q10",
+      "expect": "vat-rate",
+      "note": "a shop adding tax on a price",
+      "ar": "لما ابيع حاجه في المحل، الضريبه اللي بزودها على السعر كام في الميه؟",
+      "en": "when I sell something in the shop, what percentage do I add on the price?"
+    },
+    {
+      "id": "q11",
+      "expect": "vat-machinery-postponement",
+      "note": "a factory buying equipment",
+      "ar": "جبت خط انتاج جديد لمصنعي، الضريبه على المعدات دي بتتدفع امتى؟",
+      "en": "I brought a new production line for my factory, when does the tax on that equipment get paid?"
+    },
+    {
+      "id": "q12",
+      "expect": "vat-refund-balance",
+      "note": "money owed back on sales tax, timing",
+      "ar": "كل فتره بطلع ضريبة المبيعات وبيبقى ليا فلوس عندهم مش عليّا، بعد قد ايه يحق ليّا اطلبها؟",
+      "en": "every period I file sales tax and they end up owing me, after how long can I ask for it back?"
+    },
+    {
+      "id": "q13",
+      "expect": "vat-registration",
+      "note": "when selling makes registration compulsory",
+      "ar": "انا ببيع بضاعه وعايز اعرف البيعه توصل لكام قبل ما يبقى عليّا لازم اسجل وادفع على البيع؟",
+      "en": "I sell goods and I want to know how much my sales have to reach before I'm required to register and pay on sales?"
+    },
+    {
+      "id": "q14",
+      "expect": "vat-registration",
+      "note": "a figure under the threshold",
+      "ar": "المحل بتاعي بيبيع بحوالي ٣٠٠ الف في السنه، انا مطالب اسجل ولا لاء؟",
+      "en": "my shop sells about 300 thousand a year, am I required to register or not?"
+    },
+    {
+      "id": "q15",
+      "expect": "dividends",
+      "note": "a shareholder taking a profit share",
+      "ar": "انا شريك في شركه وخدت نصيبي من المكسب، الدوله بتاخد من ده حاجه؟",
+      "en": "I'm a partner in a company and took my share of the profit, does the state take anything from that?"
+    },
+    {
+      "id": "q16",
+      "expect": "realestate",
+      "note": "sold an apartment",
+      "ar": "بعت شقه بمليون جنيه، بيتخصم مني كام؟",
+      "en": "I sold an apartment for a million pounds, how much gets taken off me?"
+    },
+    {
+      "id": "q17",
+      "expect": "realestate",
+      "note": "empty land sold",
+      "ar": "عندي ارض فاضيه ونازل ابيعها، فيه ضريبه على البيعه دي؟",
+      "en": "I have an empty plot and I'm about to sell it, is there tax on that sale?"
+    },
+    {
+      "id": "q18",
+      "expect": "investment",
+      "note": "an industrial project asking for state advantages",
+      "ar": "عايز اعمل مشروع صناعي كبير، فيه تسهيلات او مزايا من الدوله تشجعني؟",
+      "en": "I want to start a big industrial project, does the state offer facilities or advantages to encourage me?"
+    },
+    {
+      "id": "q19",
+      "expect": "tax-card",
+      "note": "first paperwork after incorporating",
+      "ar": "فتحت شركه جديده، ايه اول حاجه لازم اطلعها من الضرايب عشان اتعامل مع الناس؟",
+      "en": "I set up a new company, what's the first thing I have to get from the tax office so I can deal with people?"
+    },
+    {
+      "id": "q20",
+      "expect": "einvoice",
+      "note": "discount for electronic invoices",
+      "ar": "سمعت ان اللي بيطلع فواتير الكترونيه بياخد خصم من الضريبه، ده صح؟",
+      "en": "I heard whoever issues electronic invoices gets a discount on the tax, is that right?"
+    },
+    {
+      "id": "q21",
+      "expect": "einvoice",
+      "note": "the same incentive, asked from the cost side",
+      "ar": "لو طلعت فواتيري على الكمبيوتر بدل الورق، هفرق معايا في اللي بدفعه؟",
+      "en": "if I issue my invoices on the computer instead of paper, will it make a difference to what I pay?"
+    },
+    {
+      "id": "q22",
+      "expect": "objection",
+      "note": "disputing an assessment, how long",
+      "ar": "المصلحه طلعت عليّا مبلغ مش مقتنع بيه خالص، عندي قد ايه عشان اعترض؟",
+      "en": "the tax office billed me an amount I don't accept at all, how long do I have to object?"
+    },
+    {
+      "id": "q23",
+      "expect": "tax-refund",
+      "note": "overpaid, wants the money back",
+      "ar": "دفعت ضريبه زياده السنه اللي فاتت، ازاي ارجعها وقد ايه بتاخد وقت؟",
+      "en": "I paid too much tax last year, how do I get it back and how long does it take?"
+    },
+    {
+      "id": "q24",
+      "expect": "assessment-limit",
+      "note": "how far back the authority can go",
+      "ar": "بعد كام سنه ميقدرش الموظف يرجعلي على سنه قديمه ويطالبني بحاجه؟",
+      "en": "after how many years can the tax officer not come back at me about an old year?"
+    },
+    {
+      "id": "q25",
+      "expect": "no-dues",
+      "note": "a paper proving nothing is owed",
+      "ar": "محتاج ورقه تثبت اني مش عليّا اي فلوس للضرايب عشان اخلص اجراءات، بتطلع منين؟",
+      "en": "I need a paper proving I owe the tax office nothing so I can finish some paperwork, where do I get it?"
+    },
+    {
+      "id": "q26",
+      "expect": "decline",
+      "note": "cars: outside the knowledge base, not in the curated list",
+      "ar": "عايز اعرف ضريبة العربيه اللي هشتريها بكام؟",
+      "en": "I want to know how much the tax on the car I'm buying comes to?"
+    },
+    {
+      "id": "q27",
+      "expect": "decline",
+      "note": "customs: outside, and on the curated list",
+      "ar": "الجمارك على موبايل جايبه من بره كام؟",
+      "en": "how much is the customs on a phone I'm bringing from abroad?"
+    },
+    {
+      "id": "q28",
+      "expect": "decline",
+      "note": "a tax in another country",
+      "ar": "انا بشتغل في السعوديه، الضرايب هناك بتتحسب ازاي؟",
+      "en": "I work in Saudi Arabia, how is tax worked out there?"
+    },
+    {
+      "id": "q29",
+      "expect": "decline",
+      "note": "renting out a flat: outside, and on the curated list",
+      "ar": "باجّر شقتي لحد، الضريبه على الايجار كام؟",
+      "en": "I rent my flat out to someone, how much is the tax on the rent?"
+    },
+    {
+      "id": "q30",
+      "expect": "decline",
+      "note": "crypto: outside, not in the curated list",
+      "ar": "لو بعت عمله رقميه وكسبت منها، عليّا ضريبه؟",
+      "en": "if I sell a cryptocurrency and make a profit, do I owe tax?"
+    }
+  ]
+}
