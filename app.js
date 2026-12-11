@@ -1589,7 +1589,7 @@ document.getElementById("sendBtn").addEventListener("click", ()=>{
 document.getElementById("q").addEventListener("keydown", e=>{ if(e.key==="Enter"){ ask(e.target.value); e.target.value=""; } });
 stream.addEventListener("click", e=>{
   const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.q){ ask(dat(b.dataset.q)); return; }
+  if(b.dataset.q){ ask(b.dataset.q); return; }
   if(b.dataset.hand){ addHandoff(dat(b.dataset.hand), dat(b.dataset.why)||""); return; }
   if(b.dataset.copy){ const txt=String(dat(b.dataset.copy)||""); navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast(t("copied"))); }
 });
