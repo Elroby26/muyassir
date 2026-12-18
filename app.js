@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.8.1";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.8.2";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -114,7 +114,7 @@ const KB = [
   src:{law:"قانون 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين، ومعه قرار وزير المالية 167 لسنة 2025 بمد المدة", art:"المواد 2 و3 و6 و8 و11 (ومعاها المواد 4–7 لإنهاء المنازعات)", from:"من 13 فبراير 2025 (اليوم التالي للنشر)، والمواعيد انتهت في 12 أغسطس 2025", status:"ended", verified:"2026-12-09", url:"https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf", urlLabel:"نص القانون 5 لسنة 2025 (مصلحة الضرائب)", note:"القانون نفسه ساري، لكن المواعيد اللي كان بيمنحها انتهت. المدة اتمدت مرة واحدة بقرار وزير المالية 167 لسنة 2025 المنشور في الجريدة الرسمية 10 مايو 2025، وبيان المصلحة بتاريخ 10 مايو 2025 بيحدد المد من 13 مايو 2025 لحد 12 أغسطس 2025."} },
 
 { id:"corporate-rate",
-  ar:{t:"سعر الضريبة على أرباح الشركات",
+  short:"سعر الضريبة على أرباح الشركات 22.5%", ar:{t:"سعر الضريبة على أرباح الشركات",
       a:"السعر العام على صافي أرباح الأشخاص الاعتبارية 22.5% من صافي الأرباح السنوية، ووعاء الضريبة بيتقرّب لأقرب 10 جنيهات أقل (المادة 49).\n- استثناءات بسعر 40%: هيئة قناة السويس، والهيئة المصرية العامة للبترول، والبنك المركزي.\n- شركات البحث عن البترول والغاز وإنتاجها: 40.55%.\n- لو الشركة داخلة في النظام المبسط بالقانون 6 لسنة 2025، الضريبة بتبقى نسبة من حجم الأعمال مش 22.5% على الربح."},
   en:{t:"Corporate income tax rate",
       a:"The general rate on the net annual profits of legal persons is 22.5% (Art. 49), with the tax base rounded down to the nearest EGP 10. Exceptions at 40%: the Suez Canal Authority, the Egyptian General Petroleum Corporation and the Central Bank; oil and gas exploration and production companies pay 40.55%. A company inside the Law 6 of 2025 simplified regime pays a percentage of turnover instead."},
@@ -140,7 +140,7 @@ const KB = [
   src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 28 مكررًا (أُضيفت بالقانون 149 لسنة 2026)، ومعها المادة 3 (الفقرة الأولى)", art:"المادة 28 مكررًا — والمادة 3/1", from:"ساري من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ بتاريخ 28 يوليو 2026)", status:"live", verified:"2026-12-09", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"المادة 28 مكررًا جديدة بالكامل، والنص منقول من الجريدة الرسمية: تعليق سنة قابلة للامتداد لثلاث سنوات، وإعفاء مشروط بإثبات الاستخدام في الإنتاج الصناعي، وحظر تصرف 5 سنوات قبل الإخطار والسداد."} },
 
 { id:"vat-refund-balance",
-  ar:{t:"استرداد الرصيد الدائن في القيمة المضافة: 3 شهور للمشروعات الصغيرة",
+  short:"استرداد رصيد ضريبة القيمة المضافة الدائن", ar:{t:"استرداد الرصيد الدائن في القيمة المضافة: 3 شهور للمشروعات الصغيرة",
       a:"الرصيد الدائن (الضريبة اللي اتدفعت زيادة على اللي مستحق) بيتطلب استرداده بعد ما يمر عليه أكثر من أربع فترات ضريبية متتالية (م 30 — الفقرة الأولى — بند 3 من قانون القيمة المضافة 67 لسنة 2016، كما استُبدل بالقانون 149 لسنة 2026).\n- استثناء: الرصيد الدائن للمكلفين من المشروعات الخاضعة لقانون 6 لسنة 2025 (المشروعات اللي حجم أعمالها السنوي ما يتجاوزش 20 مليون جنيه) بيكفي إن يمر عليه أكثر من ثلاثة أشهر.\n- يعني المشروع الصغير اللي داخل القانون ده ميعاد استرداد رصيده أقصر من غيره.\nملحوظة: المستندات وإجراءات طلب الاسترداد التفصيلية في قرارات الوزير واللائحة."},
   en:{t:"Refunding a VAT credit balance: three months for small businesses",
       a:"A credit balance (VAT paid in excess of what is due) can be claimed for refund once more than four consecutive tax periods have passed over it (Art. 30, paragraph 1, item 3 of VAT Law 67 of 2016, as substituted by Law 149 of 2026).\n- Exception: for a credit balance held by taxpayers under Law 6 of 2025 (businesses whose annual turnover does not exceed EGP 20 million), it is enough that more than three months have passed.\n- So a small business under that law reaches its refund sooner than anyone else.\nNote: the detailed documents and steps for a refund request sit in ministerial decisions and the executive regulations."},
@@ -187,7 +187,7 @@ const KB = [
   src:{law:"قانون الاستثمار 72 لسنة 2017", art:"المواد 11 و11 مكررًا و12 (بآخر تعديل بالقانون 160 لسنة 2023)", from:"ساري", status:"live", url:"https://gafiadmin.gafi.gov.eg/media/p5edrscs/investmentlaw72_ar-final.pdf", urlLabel:"نص قانون الاستثمار (الهيئة العامة للاستثمار)", note:""} },
 
 { id:"tax-card",
-  ar:{t:"البطاقة الضريبية",
+  short:"البطاقة الضريبية الدائمة (5 سنوات) لمشروع جاهز بمستنداته", ar:{t:"البطاقة الضريبية",
       a:"مأمورية الضرائب بتصدر البطاقة الضريبية للممول المسجل خلال 5 أيام عمل من الطلب، ومدة سريانها 5 سنين من تاريخ الإصدار، وليك حق التجديد أو استخراج بدل فاقد أو تالف.\n- مفيش جهة حكومية أو غير حكومية تتعامل معاك إلا بالبطاقة الضريبية أو شهادة التسجيل، والبطاقة بقت ضمن إجراءات التأسيس أو الترخيص بمزاولة النشاط أو تجديده.\n- شهادة التسجيل بتتفيد تسجيلك وبتتصدر خلال 5 أيام عمل من التسجيل.\n- من 29 يوليو 2026 (القانون 150 لسنة 2026) بقى للمصلحة إنها تمنح، بناءً على طلب الممول، بطاقة ضريبية مؤقتة لمدة 8 شهور لأغراض استكمال إجراءات تأسيس النشاط وترخيصه (المادة 27 مكررًا). البطاقة المؤقتة مش مسموح استخدامها في إصدار فواتير أو إيصالات إلكترونية، وأي مستحقات للمصلحة خلال مدة سريانها بتتوفي من تاريخ انتهاء صلاحيتها."},
   en:{t:"Tax card",
       a:"The tax office issues a tax card to a registered taxpayer within five working days of the request; it is valid for five years and can be renewed or replaced if lost or damaged. No government or private body may deal with you without the tax card or registration certificate, and the card is now part of incorporation or activity licensing and renewal. The registration certificate is issued within five working days of registration.\n- Since 29 July 2026 (Law 150 of 2026) the Authority may, on the taxpayer's request, issue a temporary tax card valid eight months to complete incorporation and licensing procedures (Art. 27 bis). The temporary card may not be used to issue e-invoices or e-receipts, and amounts due to the Authority during its validity are paid from its expiry."},
@@ -214,7 +214,7 @@ const KB = [
   src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادتان 55 و56 (مع المادتين 54 و57)", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"لم تُعدَّل المادتان 55 و56 بالقانون 7 لسنة 2025 ولا بالقانون 150 لسنة 2026 (تعديل 28 يوليو 2026 مس المادة 38 فقرة أولى وأضاف 27 مكررًا)."} },
 
 { id:"tax-refund",
-  ar:{t:"رد الضريبة المسددة بالزيادة — 45 يومًا",
+  short:"رد ضريبة دخل اتدفعت زيادة", ar:{t:"رد الضريبة المسددة بالزيادة — 45 يومًا",
       a:"لو سددت ضريبة زيادة، المصلحة ملزمة تردها في الحالات اللي القانون الضريبي حددها، والرد بيتم خلال 45 يومًا من تاريخ تقديم طلب الاسترداد مستوفيًا المستندات اللازمة قانونًا (م 53).\n- لو الرد اتأخر عن الـ45 يوم، بيستحق عليه مقابل تأخير محسوب على أساس سعر الائتمان والخصم المعلن من البنك المركزي في أول يناير السابق على تاريخ استحقاق رد الضريبة، مضافًا إليه 2%، مع استبعاد كسور الشهر والجنيه، وكله وفق الضوابط اللي بيصدر بها قرار من الوزير.\n- ولو الضرائب المخصومة أو المحصلة أكبر من الضريبة المستحقة على إقرارك، الزيادة بتتسوى على المستحقات الضريبية السابقة، ولو مفيش مستحقات المصلحة بترد الزيادة، إلا لو طلبت كتابةً إنها تتستخدم لسداد مستحقات مستقبلية (م 32).\nملحوظة: إجراءات ومستندات طلب الاسترداد التفصيلية في قرارات الوزير؛ لو الملف قديم أو كبير، حوّل السؤال لموظف."},
   en:{t:"Refund of tax paid in excess: 45 days",
       a:"Where you have paid more tax than is due, the Authority must refund it in the cases the tax law sets out, and the refund is made within 45 days of a refund request that carries the documents the law requires (Art. 53).\n- If the refund is later than 45 days, delay compensation is due, calculated on the credit and discount rate announced by the Central Bank on 1 January before the refund fell due, plus 2%, excluding fractions of a month and of a pound, all under rules issued by ministerial decision.\n- Where tax withheld or collected exceeds the tax due on your return, the excess is set against earlier tax liabilities; if there are none, the Authority refunds it unless you asked in writing for it to be kept against future liabilities (Art. 32).\nNote: the detailed steps and documents for a refund request sit in ministerial decisions; for an old or large file, hand the question to a person."},
@@ -287,7 +287,7 @@ KB.push(
   src:{law:"قانون 148 لسنة 2026 بتعديل بعض أحكام القانون 147 لسنة 1984 بفرض رسم تنمية الموارد المالية للدولة", art:"المادة الأولى (البندان 5 و19 من المادة الأولى من القانون 147 لسنة 1984)، والمادة الثانية (النفاذ)", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.148.of_.2026.pdf", urlLabel:"نص القانون 148 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص منقول من نسخة المصلحة للجريدة الرسمية: 100 جنيه عند المغادرة مع استثناء سائقي النقل والعاملين على الخطوط العابرة، و35 جنيهًا عن كل طن أسمنت منتج."} },
 
 { id:"state-profit-transfer",
-  ar:{t:"قانون 154 لسنة 2026: أيلولة أرباح الشركات المملوكة للدولة إلى الخزانة",
+  short:"نسبة من أرباح الشركات المملوكة للدولة للخزانة", ar:{t:"قانون 154 لسنة 2026: أيلولة أرباح الشركات المملوكة للدولة إلى الخزانة",
       a:"القانون 154 لسنة 2026 ألزم الشركات التي يكون رأسمالها مملوكًا بالكامل للدولة أو للأشخاص الاعتبارية العامة بتجنيد نسبة من أرباحها الصافية لصالح الخزانة العامة:\n- الشركات المملوكة بالكامل: تجنّب نسبة 5% من الأرباح الصافية القابلة للتوزيع، بعد تغطية الخسائر المرحلة وقبل تجنيب أي احتياطات، وتُعد هذه النسبة إيرادات ضريبية وتؤول حصيلتها خلال أربعة أشهر من تاريخ إقفال السنة المالية إلى الخزانة العامة لدعم مواردها.\n- الشركات التي تساهم فيها الدولة أو الأشخاص الاعتبارية العامة بنسبة تجاوز 50% من رأسمالها: تلتزم مجالس إدارتها بتحصيل نسبة تعادل 4% من الأرباح الصافية القابلة للتوزيع بعد اعتماد القوائم المالية من الجمعية العمومية، وبما لا يجاوز حصة الدولة في هذه الأرباح، وتُخصم النسبة كاملة من نصيب الدولة، وتؤول حصيلتها إلى الخزانة العامة خلال أربعة أشهر من إقفال السنة المالية.\n- ويجوز لضرورات اجتماعية أو اقتصادية يقتضيها الصالح العام استثناء بعض الشركات لفترة مؤقتة بقرار من مجلس الوزراء بناءً على عرض وزير المالية.\n- ساري من 29 يوليو 2026.\nملاحظة: هذا التزام على الشركات المملوكة للدولة، وليس تيسيرًا للممولين؛ ووجوده في قاعدة المعرفة لأن دليل المسار يعدّه داخل النطاق فيما يخص المصلحة."},
   en:{t:"Transfer of a share of state-owned companies' profits to the Treasury (Law 154 of 2026)",
       a:"Law 154 of 2026 requires companies whose capital is wholly owned by the state or by public juridical persons to set aside a share of their net profits for the public Treasury:\n- Wholly owned companies: 5% of net distributable profits, after covering carried losses and before any reserves; that share is tax revenue and reaches the Treasury within four months of the financial year end.\n- Companies in which the state or public bodies hold more than 50%: their boards must collect an amount equal to 4% of net distributable profits after the general assembly approves the financial statements, capped at the state's share of those profits; it is deducted in full from the state's share and reaches the Treasury within four months of the year end.\n- The Cabinet may exempt companies temporarily for social or economic reasons on the Minister of Finance's proposal.\n- In force from 29 July 2026.\nNote: this is an obligation on state-owned companies, not a facilitation for taxpayers; it is here because the track brief puts it inside the scope."},
@@ -325,7 +325,7 @@ KB.push(
 );
 KB.push(
 { id:"temp-tax-card",
-  ar:{t:"البطاقة الضريبية المؤقتة لمدة 8 أشهر (إعلان مصلحة الضرائب)",
+  short:"البطاقة المؤقتة (8 شهور) لمشروع لسه بيأسس ومحتاج تراخيص", ar:{t:"البطاقة الضريبية المؤقتة لمدة 8 أشهر (إعلان مصلحة الضرائب)",
       a:"أعلنت مصلحة الضرائب المصرية في 2 سبتمبر 2026 إصدار بطاقات ضريبية مؤقتة لمدة ثمانية أشهر، في إطار الحزمة الثانية للتسهيلات الضريبية:\n- الغرض: مساندة المستثمرين في إنهاء الإجراءات التأسيسية لمشروعاتهم، ثم الحصول على البطاقة الضريبية لمدة خمس سنوات بمجرد توفيق الأوضاع.\n- تُمنح فقط للأنشطة التي تتطلب موافقات وتراخيص وتوفير سند حيازة ومهلة زمنية لتأسيس موقع ممارسة النشاط، مثل المصانع والأنشطة الاستراتيجية التي يكون فيها المقر الإداري منفصلًا عن موقع النشاط الفعلي.\n- الأنشطة الخدمية والتجارية النمطية التي تعتمد على مقر واحد ومستوفية لعقود الإيجار والسند القانوني للحيازة غير معنية بالبطاقة المؤقتة، وتستمر في استخراج البطاقة الدائمة (صلاحيتها خمس سنوات) فور تقديم المستندات.\n- حظر التعامل بالفواتير والإيصالات الإلكترونية لحاملي البطاقة المؤقتة، وتُغلق المنظومة الإلكترونية أمامهم إلا بعد توفيق الأوضاع والتحول إلى البطاقة الدائمة.\n- إصدار البطاقة المؤقتة يقع في نطاق تقدير المصلحة بحسب طبيعة النشاط، وجارٍ التنسيق مع مكاتب الهيئة العامة للاستثمار لتحديد قائمة الأنشطة المستحقة بدقة.\nملاحظة: الإعلان لا يحدد مدة أو مستندات مستقلة عن إجراءات البطاقة الدائمة؛ التقدير للمصلحة بحسب النشاط."},
   en:{t:"The eight-month temporary tax card (Tax Authority announcement)",
       a:"On 2 September 2026 the Egyptian Tax Authority announced temporary tax cards valid eight months, part of the second tax facilitation package:\n- Purpose: help investors finish incorporation procedures and then get the five-year card once their position is regularised.\n- Granted only to activities that need approvals, licences and proof of possession, and time to establish the actual place of business, such as factories and strategic activities whose administrative office is separate from the operating site.\n- Ordinary service and commercial activities operating from one premises with lease contracts and legal possession are not covered; they keep getting the permanent five-year card as soon as documents are filed.\n- Holders of the temporary card may not issue e-invoices or e-receipts; the electronic system is closed to them until they regularise and move to the permanent card.\n- Issuing the temporary card is at the Authority's discretion by type of activity, and it is coordinating with Investment Authority offices to fix the list.\nNote: the announcement sets no separate documents or deadline; the assessment is the Authority's, by activity."},
@@ -1338,8 +1338,11 @@ const INTENTS = [
    allow:["vat-registration","tax-card","settle-unregistered"]},
   {id:"rate", label:"النسبة", en:"the rate",
    re:/(نسبه|سعر|كام في الميه|٪|%|rate|percent)/,
-   allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets","listing-incentive"]}
+   allow:["vat-rate","corporate-rate","sme-simplified","dividends","realestate","einvoice","salary-brackets","listing-incentive","delay-cap","solidarity-contribution"]}
 ];
+INTENTS.push({id:"state", label:"أرباح الشركات المملوكة للدولة", en:"state-owned company profits",
+   re:/(مملوكه للدوله|ملكيه الدوله|شركات الدوله|شركه الدوله|الخزانه العامه|القطاع العام|state owned|state-owned)/,
+   allow:["state-profit-transfer"]});
 function intentsOf(qn){ return INTENTS.filter(function(x){ return x.re.test(qn); }); }
 function match(q){
   const qn=norm(q), qt=toks(q);
@@ -1899,11 +1902,12 @@ function declineCard(q, ranked, gap){
     <p class="matchline">${t("declineNote")}</p>
   </div>`;
 }
+function clarLabel(e){ return (LANG==="en" ? (e.shortEn||e.en.t) : (e.short||e.ar.t)); }
 function clarifyCard(opts){
   return `<div class="msg bot">
     <div class="msghead"><span class="pill warn">؟</span></div>
     <h3 style="margin:0 0 10px;font-size:16px">${t("clarifyT")}</h3>
-    <div class="chips">${opts.map(e=>`<button class="chip" data-q="${esc(LANG==="en"?e.en.t:e.ar.t)}">${esc(LANG==="en"?e.en.t:e.ar.t)}</button>`).join("")}</div>
+    <div class="chips">${opts.map(e=>`<button class="chip" data-q="${esc(LANG==="en"?e.en.t:e.ar.t)}">${esc(clarLabel(e))}</button>`).join("")}</div>
   </div>`;
 }
 function salaryOverCard(value){

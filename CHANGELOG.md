@@ -1,4 +1,24 @@
 # Changelog
+## 1.8.2 - 18 December 2026
+
+The five phrasings 1.8.1 left open, closed to two. No entry added, no answer text changed.
+
+- **The percentage guard knows the cap.** It used to refuse any question that mentioned a
+  percentage when the entry it matched was not a rate entry, so «مقابل التأخير ممكن يوصل لكام في
+  المية؟» was declined even though the cap entry is exactly about a percentage. The cap entry and
+  the solidarity-contribution entry are now inside the guard's allowed set.
+- **State-owned profits have their own intent.** «شركة مملوكة للدولة بتورد نسبة من أرباحها
+  للخزانة؟» and «نسبة أيلولة أرباح شركات الدولة كام؟» were answered by the corporate-rate entry,
+  which wins on «شركة» and «أرباح». A state-companies intent now redirects those questions to the
+  entry that covers them, the same way the registration intent already redirects.
+- **The clarify card speaks the citizen's words.** When the app has to ask which one you mean, the
+  options are now short purpose lines instead of entry titles: for the cards it names the permanent
+  five-year card for a business with its documents and the temporary eight-month card for one still
+  being set up; for refunds it names the income-tax refund and the VAT credit balance separately.
+  It stays at two options, never five.
+- **Sweep: 68 of 70.** The two that remain are the two above that are genuinely ambiguous and now
+  ask a clearer question, which is the right answer for them rather than a routing fix.
+
 ## 1.8.1 - 18 December 2026
 
 Routing only. No entry added, no answer text changed, no figure moved.
