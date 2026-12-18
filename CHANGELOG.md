@@ -1,4 +1,28 @@
 # Changelog
+## 1.9.1 - 18 December 2026
+
+The 16395 handoff, as a payload and a summary the person sends. No entry added, no answer text
+changed, no figure moved.
+
+- **A summary built for whoever answers the line.** The handoff tab now has a picker over the
+  refused questions, «انسخ ملخص التحويل» for a short plain-text summary (the refused question, the
+  questions before it, the reason, the app version), and «نزّل ملف التحويل (JSON)» for the object a
+  hosted version would post. Both are produced by one builder, so an endpoint that accepts one
+  accepts the other.
+- **Format `muyassir-handoff` v1**, documented in INTEGRATION.md section 8, with `channel`
+  (`16395` or `authority-site`), the conversation summary, the per-item context, and
+  `guarantees.requestSent: false`.
+- **It is a stub and says so, in the app and in the docs.** Nothing is sent: no endpoint, no key, no
+  request. A question carrying a national ID or a tax number is dropped from the context, and a
+  refused question that itself carries one produces no payload at all.
+- **INTEGRATION.md brought up to date** for the queue (section 7) and the handoff (section 8), with
+  what a hosted version would need on our side: a receiving endpoint with authentication, a ticket
+  number returned to the citizen, and a stated retention period.
+- **Tests: 50 pass.** One new: the payload carries the questions before the refusal, drops a
+  context question with a national ID, refuses a question carrying a tax number, and the copied
+  summary contains no national ID. What is not covered by a test: the clipboard write and the file
+  download themselves, which need a real browser.
+
 ## 1.9.0 - 18 December 2026
 
 The review tab becomes a mergeable queue. No entry added, no answer text changed, no figure moved.

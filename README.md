@@ -148,6 +148,19 @@ citizen being told a reply arrived, and a verified sign-in rather than a name ty
 hosted version needs a database, accounts with real authentication, and a per-action record staff
 cannot edit. Everything above works with no connection, and no request is made at any point.
 
+## Handing a question to the 16395 line
+
+When the app refuses a question, the handoff tab builds the summary a person hands to the Authority's
+16395 line: the refused question, the questions before it that led there, the reason for the refusal
+and the app version. «انسخ ملخص التحويل» copies it as text to read down a phone or paste into a
+message; «نزّل ملف التحويل (JSON)» writes the same thing as a `muyassir-handoff` v1 object, the shape
+a hosted version would post to an endpoint of its own.
+
+Nothing is sent. There is no endpoint, no key and no request in the app, and every payload says so.
+A question carrying a national ID or a tax number never enters the payload. What a hosted version
+still needs on our side: a receiving endpoint with authentication, a ticket number returned to the
+citizen, and a stated retention period.
+
 ## A summary that adds up
 
 The counter beside the chat is per device and anonymous: how many questions were asked and which

@@ -603,3 +603,23 @@ test('a downloaded queue file merges back into the same list, and a second merge
   assert.equal(second.total, 2, 'the claim on the first item survives the merge');
   assert.equal(api.review.find(x=>x.q==="سؤال أ").assignedTo, "منى");
 });
+
+test('the 16395 handoff carries the conversation before the refusal, and no personal numbers', () => {
+  api.setHandoff([
+    { q:"الضريبة على بيع أرض فضاء؟", t:"2026-12-18T10:00:00.000Z", why:"السؤال خارج النصوص المنشورة عندنا",
+      ctx:[{q:"أنا مسجل في القيمة المضافة", a:"سجلت"}, {q:"رقمي القومي 29801011234567", a:"لا"}] },
+    { q:"رقمي الضريبي 123456789 وسؤالي إيه؟", t:"2026-12-18T11:00:00.000Z", why:"x" }
+  ]);
+  const p = api.handoffPayload(0, "16395");
+  assert.equal(p.format, "muyassir-handoff");
+  assert.equal(p.channel, "16395");
+  assert.equal(p.guarantees.requestSent, false, 'the payload states that nothing was sent');
+  assert.equal(p.items[0].context.length, 1, 'the context question with a national ID is dropped');
+  assert.match(p.summary, /أنا مسجل في القيمة المضافة/, 'the summary names the questions before it');
+  assert.match(p.summary, /الضريبة على بيع أرض فضاء/, 'and the refused one');
+  assert.equal(api.handoffPayload(1, "16395"), null, 'a refused question carrying a tax number is not packaged at all');
+  const txt = api.handoff16395Text(0);
+  assert.match(txt, /تحويل من مُيَسِّر/);
+  assert.equal(txt.includes("29801011234567"), false, 'the pasted summary carries no national ID');
+  api.setHandoff([]);
+});

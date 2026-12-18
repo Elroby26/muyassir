@@ -4,8 +4,9 @@ This note is for whoever hosts or maintains the app on an Authority domain. It c
 package needs from a web server, how the app behaves once it is served there, the shape of the
 content file, and how a new decision is added without rebuilding anything.
 
-It describes the app as it is at version 1.8.0. Nothing here promises a service that does not
-exist: the app has no server side, no staff queue and no admin screen.
+It describes the app as it is at version 1.9.1. Nothing here promises a service that does not
+exist: the app has no server side, no hosted queue and no admin screen. What exists for the queue
+and for the 16395 handoff is a file and a payload, described in sections 7 and 8.
 
 ## 1. What the package is
 
@@ -158,8 +159,61 @@ Two rules for whoever writes an entry:
 
 ## 6. What this integration does not include
 
-- No server-side log, no staff queue and no dashboard: a refused question stays in the visitor's
-  browser, in the export list they control. That is Phase 2 in the proposal, not built.
+- No server-side log and no dashboard: a refused question stays in the visitor's browser, in the
+  export list they control. The staff queue that exists is a file two people exchange by hand
+  (section 7); nothing is centralised. A hosted queue is Phase 2 in the proposal, not built.
 - No admin screen: `entries.json` is the interface, and reviewing it is a code review.
 - No automatic re-verification of citations: `src.verified` records a human check, and
   `node tools/check-links.mjs` only proves the links still resolve.
+
+## 7. The staff queue: a file, not a server
+
+The review tab (`#view-rev`) keeps a queue on the device. Each question has an id derived from its
+own text, a state (`open`, `claimed`, `answered`, `nosource`, `closed`), the name of the staff
+member holding it, and a change log. «نزّل الطابور للمشاركة» writes the readable review plus a
+machine block under the marker `--- muyassir-queue ---`; «افتح ملف تصدير أو ادمج طابور» merges a
+file that carries that block into the queue on this device. The merge dedupes by id, unions the
+change logs without duplicates, lets the later copy decide the visible state, and writes a fixed
+key order, so two people who merged the same two copies end up with the same file in either
+direction. A question carrying a national ID or a tax number is refused on import.
+
+What a hosted version would need, and what the tab says in one line: a database, accounts with real
+authentication (the name in the log today is a label typed on the device), a per-action record staff
+cannot edit, both people seeing each other's work live, and a way to tell the citizen a reply
+arrived. None of that exists here, and none of it is stubbed to look as if it does.
+
+## 8. The 16395 handoff: a payload shape, sent by the person
+
+The handoff tab builds the summary a person hands to the 16395 line or to a staffed desk when the
+app refuses a question. Two outputs, both local:
+
+- «انسخ ملخص التحويل» copies a short plain-text summary: the refused question, the few questions
+  before it, the reason for the refusal, and the app version.
+- «نزّل ملف التحويل (JSON)» writes the same thing as the object a hosted version would post.
+
+The object, fixed at format `muyassir-handoff` version 1:
+
+```json
+{
+  "format": "muyassir-handoff", "v": 1,
+  "at": "2026-12-18T17:00:00.000Z", "app": "1.9.1",
+  "channel": "16395", "locale": "ar",
+  "summary": "plain-text account of the conversation up to the refusal",
+  "items": [{
+    "id": "q-…", "q": "the refused question", "why": "the reason shown to the citizen",
+    "at": "…", "context": [{"q": "…", "a": "…"}], "considered": ["entry ids near it, if any"]
+  }],
+  "guarantees": {"personalNumbersRemoved": true, "requestSent": false, "offline": true}
+}
+```
+
+`channel` is `16395` or `authority-site`. Both are produced by the same builder, so an endpoint
+that accepts one accepts the other. A question carrying a national ID or a tax number is dropped
+before the object is built, and the payload is refused outright if the refused question itself
+carries one.
+
+**Nothing is sent.** There is no endpoint in this app, no key, no fetch, and `requestSent` is
+`false` in every payload. The integration the track asks for is the shape and the summary, plus the
+person's own choice of where it goes: a phone call, WhatsApp, or the Authority's site if it has a
+form. What a hosted version still needs on our side: a receiving endpoint with authentication, a
+ticket number returned to the citizen, and a stated retention period for what it stores.

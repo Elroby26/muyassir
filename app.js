@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.9.0";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.9.1";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -2137,6 +2137,67 @@ function clearAllData(){
   toast(t("dataDone"));
 }
 
+/* ================= the 16395 handoff: a payload, and a stub =================
+   What this does: builds the summary a person would hand to the Authority's 16395 line or to a
+   staffed desk, from a question the app refused, together with the few questions before it that
+   led there. What it does not do: send it. There is no endpoint, no key and no request anywhere in
+   this app, so the person copies it or downloads it and chooses where it goes. The payload shape is
+   fixed here so a hosted version can accept exactly this object at an endpoint of its own. */
+const HANDOFF_FORMAT="muyassir-handoff";
+const HANDOFF_V=1;
+function handoffWhy(h){
+  return String(h.why || t("declineBody"));
+}
+function handoffCtx(h){
+  return (Array.isArray(h.ctx)?h.ctx:[]).filter(c=>c&&typeof c.q==="string").map(c=>({q:String(c.q).slice(0,300), a:String(c.a||"").slice(0,300)}));
+}
+function handoffItem(h){
+  const q=String(h.q||"").slice(0,600);
+  return {id:qidFor(q), q:q, why:handoffWhy(h), at:String(h.t||new Date().toISOString()),
+    context:handoffCtx(h), considered:Array.isArray(h.considered)?h.considered.slice(0,4):[]};
+}
+/* one item, screened: a question carrying a national ID or a tax number never leaves the device */
+function handoffPayload(index, channel){
+  const h=handoff[Number(index)||0];
+  if(!h || idHit(String(h.q||""))) return null;
+  const item=handoffItem(h);
+  item.context=item.context.filter(c=>!idHit(c.q));
+  const summary=LANG==="en"
+    ? ("The citizen asked "+(item.context.length?"these questions first: ":"")+item.context.map(c=>"«"+c.q+"»").join(", ")
+       +(item.context.length?" and then: ":"")+"«"+item.q+"». The app could not answer the last one from a published text, so it refused instead of guessing. Reason: "+item.why)
+    : ("الممول سأل "+(item.context.length?"الأسئلة دي الأول: ":"")+item.context.map(c=>"«"+c.q+"»").join("، ")
+       +(item.context.length?" وبعدها: ":"")+"«"+item.q+"». التطبيق مالوش إجابة موثّقة على الأخير، فرفض بدل ما يخمّن. السبب: "+item.why);
+  return {format:HANDOFF_FORMAT, v:HANDOFF_V, at:new Date().toISOString(), app:APP_VERSION,
+    channel:(channel==="site"?"authority-site":"16395"), locale:LANG,
+    summary:summary, items:[item],
+    guarantees:{personalNumbersRemoved:true, requestSent:false, offline:true}};
+}
+/* the same thing as lines a person can read down a phone or paste into a message */
+function handoff16395Text(index){
+  const p=handoffPayload(index,"16395");
+  if(!p) return "";
+  const it=p.items[0];
+  const lab=LANG==="en"
+    ? {h:"Muyassir handoff", q:"Question: ", c:"Before it: ", w:"Why it was handed off: ", a:"App version "}
+    : {h:"تحويل من مُيَسِّر", q:"السؤال: ", c:"قبله: ", w:"سبب التحويل: ", a:"إصدار التطبيق "};
+  const ctx=it.context.length?(lab.c+it.context.map(c=>"«"+c.q+"»").join("، ")):"";
+  return [lab.h, lab.q+"«"+it.q+"»", ctx, lab.w+it.why, lab.a+p.app].filter(Boolean).join("\n");
+}
+function render16395(){
+  const sel=document.getElementById("i16395Item");
+  const prev=document.getElementById("i16395Prev");
+  if(!sel) return;
+  const keep=sel.value;
+  sel.innerHTML=handoff.map((h,i)=>'<option value="'+i+'">'+esc(String(h.q||"").slice(0,70))+'</option>').join("");
+  if(keep && handoff[Number(keep)]) sel.value=keep;
+  if(prev) prev.textContent = handoff.length ? handoff16395Text(sel.value||0) : t("i16395Empty");
+}
+function handoff16395Refresh(){
+  const sel=document.getElementById("i16395Item");
+  const prev=document.getElementById("i16395Prev");
+  if(prev) prev.textContent = handoff.length ? handoff16395Text(sel.value||0) : t("i16395Empty");
+}
+
 /* ================= handoff tab ================= */
 function handoffText(){
   const head=LANG==="en"?"Questions Muyassir could not answer from a published text:":"أسئلة مُيَسِّر مش لاقي لها إجابة موثّقة:";
@@ -2165,6 +2226,7 @@ function handoffText(){
 }
 function renderHandoff(){
   const n=handoff.length;
+  if(typeof render16395==="function") render16395();
   document.getElementById("hoCount").textContent=n;
   document.getElementById("k3v").textContent=n;
   const box=document.getElementById("hoList");
@@ -2202,6 +2264,19 @@ document.getElementById("hoDl").onclick=()=>{
   a.download="muyassir-handoff.txt"; a.click(); URL.revokeObjectURL(a.href);
 };
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
+document.getElementById("i16395Item").addEventListener("change", handoff16395Refresh);
+document.getElementById("i16395Copy").onclick=()=>{
+  const txt=handoff16395Text(document.getElementById("i16395Item").value||0);
+  if(!txt){ toast(t("i16395Empty")); return; }
+  navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast(t("copied")));
+};
+document.getElementById("i16395Dl").onclick=()=>{
+  const p=handoffPayload(document.getElementById("i16395Item").value||0, "16395");
+  if(!p){ toast(t("i16395Empty")); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));
+  a.download="muyassir-16395-handoff.json"; a.click(); URL.revokeObjectURL(a.href);
+};
 document.getElementById("statsClear").onclick=()=>{ try{ localStorage.removeItem(STATS_KEY); }catch(e){} renderStats(); toast(t("statsCleared")); };
 document.getElementById("statsExport").onclick=()=>{
   const agg=statsAggregate();
@@ -2870,6 +2945,9 @@ function applyLang(){
   set("staffNameLabel", t("staffNameLabel")); set("staffRoleLabel", t("staffRoleLabel")); set("staffSave", t("staffSave"));
   set("roleAgent", t("staffRoleAgent")); set("roleReviewer", t("staffRoleReviewer")); set("roleLead", t("staffRoleLead"));
   set("qLimit", t("qLimit"));
+  set("i16395Title", t("i16395Title")); set("i16395Note", t("i16395Note")); set("i16395ItemLabel", t("i16395ItemLabel"));
+  set("i16395Stub", t("i16395Stub")); set("i16395Copy", t("i16395Copy")); set("i16395Dl", t("i16395Dl"));
+  handoff16395Refresh();
   staffWire();
   set("hoReplyLabel", t("hoReplyLabel"));
   set("dataTitle", t("dataTitle")); set("dataNote", t("dataNote"));
@@ -2972,6 +3050,21 @@ const VOICE_MAX_SECONDS = 60;
 const VOICE = { st:"off", err:"", loaded:0, need:VOICE_GZ_BYTES, lastMb:-1, consent:false, pending:null, pipe:null, digits:false };
 Object.assign(T.ar, { voiceTextLabel:"النص اللي طلع من المقطع — عدّله قبل السؤال" });
 Object.assign(T.en, { voiceTextLabel:"Text from the clip — edit it before asking" });
+
+Object.assign(T.ar, {
+  i16395Title:"التحويل لخط 16395",
+  i16395Note:"ده ملخص للسؤال اللي التطبيق رفض يجاوب عليه، مع الأسئلة اللي قبله، عشان اللي بيجاوب على الخط يبدأ من نفس النقطة. انسخه والصقه في مكالمة أو رسالة، أو نزّله ملفًا وابعته بنفسك.",
+  i16395ItemLabel:"السؤال اللي عايز تحوّله",
+  i16395Empty:"مفيش أسئلة محوّلة لحد الآن. اسأل سؤال مش مغطى وهيظهر هنا.",
+  i16395Stub:"التطبيق مش بيبعت حاجة لوحده: مفيش سيرفر ولا اتصال ولا مفتاح. الملف ده شكل الطلب اللي نسخة مستضافة هتبعته للخط أو للبوابة، ومعاه ملخص المحادثة. اللي لسه ناقص عندنا: الطرف اللي بيستقبل، وتسجيل رقم للطلب، وحد أقصى لمدة الاحتفاظ بالبيانات."
+});
+Object.assign(T.en, {
+  i16395Title:"Handing it to the 16395 line",
+  i16395Note:"This is a summary of the question Muyassir refused, with the questions before it, so whoever answers on the line starts where the citizen is. Copy it into a call or a message, or download it and send it yourself.",
+  i16395ItemLabel:"The question to hand over",
+  i16395Empty:"Nothing has been handed off yet. Ask a question the app does not cover and it appears here.",
+  i16395Stub:"The app sends nothing on its own: no server, no request, no key. This file is the shape a hosted version would post to the line or to the Authority's site, with the conversation summary on it. What is still missing on our side: a receiving end, a ticket number to return, and a stated retention period."
+});
 Object.assign(T.ar, {
   qClaimed:"مستلم", qClosed:"مغلق", qClaim:"استلم", qClose:"أغلق",
   qBy:"المسؤول:", qAudit:"سجل التغييرات",
@@ -3115,5 +3208,7 @@ window.__muyassir = {
   get review(){ return review; }, statsBump: statsBump,
   qidFor: qidFor, qMergeInto: qMergeInto, qClaim: qClaim, qClose: qClose, qExport: qExport,
   qMergeFromText: qMergeFromText, qStateLabel: qStateLabel, qSetStatus: qSetStatus,
+  handoffPayload: handoffPayload, handoff16395Text: handoff16395Text, handoffItem: handoffItem,
+  get handoff(){ return handoff; }, setHandoff: function(a){ handoff = Array.isArray(a)? a : []; renderHandoff(); },
   setStaff: function(o){ Object.assign(staff,o||{}); staffSave(); }, get staff(){ return staff; }
 };
