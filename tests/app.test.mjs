@@ -638,3 +638,27 @@ test('every label the language pass touches has a string, so no button renders e
     }
   }
 });
+
+test('a tester marks each answer and the measurement keeps verdict, refusal and time', () => {
+  api.setMeasure([]);
+  api.measureStart("سؤال عن الإقرار", "answer", "sme-simplified-2027", Date.now()-2500);
+  assert.equal(api.measureMark("right"), true);
+  api.measureStart("سؤال خارج التغطية", "refuse", "", Date.now()-1000);
+  api.measureMark("wrong");
+  api.measureStart("سؤال بصياغة غريبة", "answer", "vat-rate", Date.now());
+  api.measureMark("confused");
+  const s = api.measureSummary();
+  assert.equal(s.n, 3);
+  assert.equal(s.right, 1);
+  assert.equal(s.wrong, 1);
+  assert.equal(s.confused, 1);
+  assert.equal(s.refusalsWrong, 1, 'a refusal marked wrong is counted apart');
+  assert.equal(s.answered, 2);
+  assert.equal(s.refused, 1);
+  assert.ok(s.medianMs > 0, 'the time from question to answer is recorded');
+  const exp = api.measureExport();
+  assert.equal(exp.format, "muyassir-measure");
+  assert.equal(exp.runs.length, 3);
+  assert.equal(api.measureMark("right"), false, 'marking with nothing pending does nothing');
+  api.setMeasure([]);
+});

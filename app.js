@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.9.1";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.9.2";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -2061,6 +2061,7 @@ function privacyCard(kind){
 const MAX_Q = 600;   /* a question is a question, not a document: a #q= link cannot carry more */
 async function ask(qRaw){
   const q=String(qRaw==null?"":qRaw).trim(); if(!q) return;
+  const askedAt=Date.now();
   if(q.length>MAX_Q){ toast(t("qTooLong")); return; }
   const hit = idHit(q);
   if(hit){ push(privacyCard(hit)); return; }
@@ -2076,10 +2077,10 @@ async function ask(qRaw){
   if(val && val>1000 && smeWord){ statsBump("calc-sme"); push(calcCard("sme", val)); noteTurn(q, LANG==="en"?"SME calculator":"حاسبة المشروعات"); return; }
   if(val && val>1000 && salaryWord){ statsBump("calc-salary"); push(calcCard("salary", val)); noteTurn(q, LANG==="en"?"salary calculator":"حاسبة المرتبات"); return; }
   const r=await matchAI(q);
-  if(r.kind==="answer"){ statsBump(r.e.id); push(answerCard(r.e, r.conf, r.hits, q, !!r.ai, r.cover)); noteTurn(q, LANG==="en"?r.e.en.t:r.e.ar.t); }
-  else if(r.kind==="clarify"){ statsBump("clarify"); push(clarifyCard(r.opts)); }
-  else if(r.kind==="empty"){ statsBump("none"); push(declineCard(q, [])); }
-  else { statsBump("none"); push(declineCard(q, r.ranked, r.gap)); noteTurn(q, LANG==="en"?"no sourced answer":"مفيش إجابة موثّقة"); }
+  if(r.kind==="answer"){ statsBump(r.e.id); push(answerCard(r.e, r.conf, r.hits, q, !!r.ai, r.cover)); noteTurn(q, LANG==="en"?r.e.en.t:r.e.ar.t); measureStart(q, "answer", r.e.id, askedAt); renderMeasureMark(); }
+  else if(r.kind==="clarify"){ statsBump("clarify"); push(clarifyCard(r.opts)); measureStart(q, "clarify", "", askedAt); renderMeasureMark(); }
+  else if(r.kind==="empty"){ statsBump("none"); push(declineCard(q, [])); measureStart(q, "refuse", "", askedAt); renderMeasureMark(); }
+  else { statsBump("none"); push(declineCard(q, r.ranked, r.gap)); noteTurn(q, LANG==="en"?"no sourced answer":"مفيش إجابة موثّقة"); measureStart(q, "refuse", "", askedAt); renderMeasureMark(); }
 }
 document.getElementById("sendBtn").addEventListener("click", ()=>{
   const i=document.getElementById("q"); ask(i.value); i.value=""; i.focus();
@@ -2198,6 +2199,82 @@ function handoff16395Refresh(){
   if(prev) prev.textContent = handoff.length ? handoff16395Text(sel.value||0) : t("i16395Empty");
 }
 
+/* ================= measurement: was the answer right, and how long it took =================
+   A tester asks a question, the app answers, and the tester marks the answer right, partly right
+   or wrong. What is recorded is the verdict, the time from the question to the answer, and which
+   entry answered or that the app refused. It stays on the device and is exported as JSON; nothing
+   is sent, and the question text is kept only if the tester leaves it in (it is needed to tell two
+   runs apart, and it never carries a national ID because it was screened before the answer). */
+const MEASURE_KEY="muyassir.measure.v1";
+let measure=[];
+try{ measure=JSON.parse(localStorage.getItem(MEASURE_KEY)||"[]"); }catch(e){ measure=[]; }
+let measurePending=null;
+function measureSave(){ try{ localStorage.setItem(MEASURE_KEY, JSON.stringify(measure)); }catch(e){} renderMeasure(); }
+function measureStart(q, kind, entryId, at){
+  measurePending={q:String(q||"").slice(0,300), kind:kind, entryId:entryId||"", at:at||Date.now()};
+}
+function measureMark(verdict){
+  if(!measurePending) return false;
+  const ms=Math.max(0, Date.now()-measurePending.at);
+  measure.unshift({q:measurePending.q, kind:measurePending.kind, entryId:measurePending.entryId,
+    ms:ms, verdict:verdict, at:new Date(measurePending.at).toISOString()});
+  if(measure.length>500) measure.length=500;
+  measurePending=null; measureSave();
+  return true;
+}
+let measureRound=null;   /* {at, n} while a tester is running the twelve questions */
+function measureSummary(){
+  const n=measure.length;
+  const right=measure.filter(m=>m.verdict==="right").length;
+  const part=measure.filter(m=>m.verdict==="partly").length;
+  const wrong=measure.filter(m=>m.verdict==="wrong").length;
+  const confused=measure.filter(m=>m.verdict==="confused").length;
+  const refRight=measure.filter(m=>m.kind==="refuse" && m.verdict==="right").length;
+  const refWrong=measure.filter(m=>m.kind==="refuse" && m.verdict==="wrong").length;
+  const answered=measure.filter(m=>m.kind==="answer").length;
+  const refused=measure.filter(m=>m.kind==="refuse").length;
+  const times=measure.map(m=>m.ms).sort((a,b)=>a-b);
+  const med=times.length?times[Math.floor(times.length/2)]:0;
+  return {n:n, right:right, partly:part, wrong:wrong, confused:confused, answered:answered,
+    refused:refused, refusalsRight:refRight, refusalsWrong:refWrong, medianMs:med,
+    round: measureRound? {of:12, at:new Date(measureRound.at).toISOString(), marked:measure.filter(m=>new Date(m.at)>=measureRound.at).length} : null};
+}
+function measureExport(){
+  const s=measureSummary();
+  return {format:"muyassir-measure", v:1, exported:new Date().toISOString(), app:APP_VERSION,
+    locale:LANG, summary:s, runs:measure};
+}
+
+/* the strip under the chat where a tester marks the answer they just got */
+function renderMeasureMark(){
+  const box=document.getElementById("measureMark"); if(!box) return;
+  if(!measurePending){ box.hidden=true; box.innerHTML=""; return; }
+  box.hidden=false;
+  const refused=measurePending.kind==="refuse";
+  box.innerHTML='<span class="hint">'+esc(refused?t("mAskRefusal"):t("mAsk"))+'</span>'
+    +'<button class="btn" data-mk="right" type="button">'+esc(refused?t("mRefRight"):t("mRight"))+'</button>'
+    +(refused?"":'<button class="btn" data-mk="partly" type="button">'+esc(t("mPartly"))+'</button>')
+    +'<button class="btn ghost" data-mk="wrong" type="button">'+esc(refused?t("mRefWrong"):t("mWrong"))+'</button>'
+    +'<button class="btn ghost" data-mk="confused" type="button">'+esc(t("mConfused"))+'</button>'
+    +(measureRound?'<span class="hint">'+esc(t("mRound").replace("{n}",String(measure.filter(m=>new Date(m.at)>=measureRound.at).length)).replace("{t}","12"))+'</span>':"");
+}
+function renderMeasure(){
+  renderMeasureMark();
+  const line=document.getElementById("measureLine");
+  const list=document.getElementById("measureList");
+  const s=measureSummary();
+  if(line) line.textContent = s.n
+    ? t("mSummary").replace("{n}",fmtNum(s.n)).replace("{r}",fmtNum(s.right)).replace("{p}",fmtNum(s.partly)).replace("{w}",fmtNum(s.wrong)).replace("{c}",fmtNum(s.confused)).replace("{s}",fmtNum(Math.round(s.medianMs/100)/10))
+    : t("mEmpty");
+  if(list) list.innerHTML = measure.slice(0,12).map(m=>{
+    const d=new Date(m.at);
+    const ts=d.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{dateStyle:"short",timeStyle:"short"});
+    const v=t(m.kind==="refuse"?(m.verdict==="right"?"mRefRight":"mRefWrong"):(m.verdict==="right"?"mRight":m.verdict==="partly"?"mPartly":m.verdict==="confused"?"mConfused":"mWrong"));
+    return '<div class="ho"><span class="t">'+esc(ts)+'</span><span>'+esc(String(m.q).slice(0,70))
+      +'<span class="why">'+esc(v)+' · '+esc(String((Math.round(m.ms/100)/10)))+'s</span></span></div>';
+  }).join("");
+}
+
 /* ================= handoff tab ================= */
 function handoffText(){
   const head=LANG==="en"?"Questions Muyassir could not answer from a published text:":"أسئلة مُيَسِّر مش لاقي لها إجابة موثّقة:";
@@ -2264,6 +2341,18 @@ document.getElementById("hoDl").onclick=()=>{
   a.download="muyassir-handoff.txt"; a.click(); URL.revokeObjectURL(a.href);
 };
 document.getElementById("hoClear").onclick=()=>{ handoff=[]; saveHandoff(); toast(t("hoCleared")); };
+document.getElementById("measureMark").addEventListener("click", e=>{
+  const b=e.target.closest("button[data-mk]"); if(!b) return;
+  if(measureMark(b.dataset.mk)) toast(t("mSaved"));
+});
+document.getElementById("measureRound").onclick=()=>{
+  measureRound={at:Date.now()}; measureSave(); toast(t("mRoundStart"));
+};
+document.getElementById("measureDl").onclick=()=>{
+  if(!measure.length){ toast(t("mEmpty")); return; }
+  downloadText("muyassir-measure.json", JSON.stringify(measureExport(), null, 2), "application/json");
+};
+document.getElementById("measureClear").onclick=()=>{ measure=[]; measurePending=null; measureSave(); toast(t("mCleared")); };
 document.getElementById("i16395Item").addEventListener("change", handoff16395Refresh);
 document.getElementById("i16395Copy").onclick=()=>{
   const txt=handoff16395Text(document.getElementById("i16395Item").value||0);
@@ -2945,6 +3034,8 @@ function applyLang(){
   set("staffNameLabel", t("staffNameLabel")); set("staffRoleLabel", t("staffRoleLabel")); set("staffSave", t("staffSave"));
   set("roleAgent", t("staffRoleAgent")); set("roleReviewer", t("staffRoleReviewer")); set("roleLead", t("staffRoleLead"));
   set("qLimit", t("qLimit"));
+  set("measureTitle", t("measureTitle")); set("measureIntro", t("measureIntro"));
+  set("measureRound", t("mRoundBtn")); set("measureDl", t("mDl")); set("measureClear", t("mClear"));
   set("i16395Title", t("i16395Title")); set("i16395Note", t("i16395Note")); set("i16395ItemLabel", t("i16395ItemLabel"));
   set("i16395Stub", t("i16395Stub")); set("i16395Copy", t("i16395Copy")); set("i16395Dl", t("i16395Dl"));
   handoff16395Refresh();
@@ -2953,7 +3044,7 @@ function applyLang(){
   set("dataTitle", t("dataTitle")); set("dataNote", t("dataNote"));
   set("dataExport", t("dataExport")); set("dataRestoreLabel", t("dataRestore")); set("dataClear", t("dataClear"));
   showStorage();
-  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); aiRender(); ocrRender();
+  buildIndex(); renderIntro(); renderSide(); renderSources(); renderCalcs(); renderHandoff(); renderStats(); renderReview(); renderMeasure(); aiRender(); ocrRender();
 }
 document.getElementById("langBtn").onclick=()=>{
   LANG = LANG==="en"?"ar":"en";
@@ -3050,6 +3141,31 @@ const VOICE_MAX_SECONDS = 60;
 const VOICE = { st:"off", err:"", loaded:0, need:VOICE_GZ_BYTES, lastMb:-1, consent:false, pending:null, pipe:null, digits:false };
 Object.assign(T.ar, { voiceTextLabel:"النص اللي طلع من المقطع — عدّله قبل السؤال" });
 Object.assign(T.en, { voiceTextLabel:"Text from the clip — edit it before asking" });
+
+Object.assign(T.ar, {
+  measureTitle:"قياس الإجابات",
+  measureIntro:"ده مش تحسين للتطبيق، ده قياس: كل سؤال تجاوبه، علّم الإجابة صح ولا غلط ولا جزئي، أو «مافهمتش السؤال» لو الصياغة هي المشكلة مش الإجابة. التطبيق بيسجل الحكم والوقت من السؤال للإجابة، ولو الإجابة رفض بيسألك الرفض صح ولا غلط. كله على جهازك، والمخرج ملف تنزّله وتبعته.",
+  mAsk:"الإجابة دي صح؟", mAskRefusal:"الرفض ده صح؟",
+  mRight:"صح", mPartly:"جزئي", mWrong:"غلط", mConfused:"مافهمتش السؤال",
+  mRefRight:"الرفض صح", mRefWrong:"الرفض غلط",
+  mSummary:"{n} سؤال · صح {r} · جزئي {p} · غلط {w} · مافهمش {c} · الوسيط {s} ثانية",
+  mEmpty:"مفيش قياس لحد الآن.", mSaved:"اتسجل", mCleared:"اتمسح القياس",
+  mRound:"{n} من {t}", mRoundStart:"الجولة بدأت: ١٢ سؤال",
+  mRoundBtn:"ابدأ جولة الـ١٢ سؤال", mDl:"نزّل القياس (JSON)", mClear:"امسح القياس",
+  mRoundDone:"خلصت الجولة"
+});
+Object.assign(T.en, {
+  measureTitle:"Measuring the answers",
+  measureIntro:"This is measurement, not tuning: for every question you ask, mark the answer right, partly right or wrong, or «I did not understand the question» when the wording is the problem rather than the answer. The app records the verdict and the time from the question to the answer, and when the app refused it asks whether the refusal was right. It all stays on your device; the output is a file you download and send.",
+  mAsk:"Was that answer right?", mAskRefusal:"Was refusing right?",
+  mRight:"Right", mPartly:"Partly", mWrong:"Wrong", mConfused:"I did not understand the question",
+  mRefRight:"Refusal was right", mRefWrong:"Refusal was wrong",
+  mSummary:"{n} questions · right {r} · partly {p} · wrong {w} · not understood {c} · median {s}s",
+  mEmpty:"Nothing measured yet.", mSaved:"Recorded", mCleared:"Measurement cleared",
+  mRound:"{n} of {t}", mRoundStart:"Round started: 12 questions",
+  mRoundBtn:"Start the round of 12 questions", mDl:"Download the measurement (JSON)", mClear:"Clear the measurement",
+  mRoundDone:"Round finished"
+});
 
 Object.assign(T.ar, {
   i16395Title:"التحويل لخط 16395",
@@ -3211,6 +3327,8 @@ window.__muyassir = {
   qidFor: qidFor, qMergeInto: qMergeInto, qClaim: qClaim, qClose: qClose, qExport: qExport,
   qMergeFromText: qMergeFromText, qStateLabel: qStateLabel, qSetStatus: qSetStatus,
   handoffPayload: handoffPayload, handoff16395Text: handoff16395Text, handoffItem: handoffItem,
+  measureStart: measureStart, measureMark: measureMark, measureSummary: measureSummary,
+  measureExport: measureExport, get measure(){ return measure; }, setMeasure: function(a){ measure=Array.isArray(a)?a:[]; measureSave(); },
   get handoff(){ return handoff; }, setHandoff: function(a){ handoff = Array.isArray(a)? a : []; renderHandoff(); },
   setStaff: function(o){ Object.assign(staff,o||{}); staffSave(); }, get staff(){ return staff; }
 };

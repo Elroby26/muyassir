@@ -1,4 +1,25 @@
 # Changelog
+## 1.9.2 - 18 December 2026
+
+Measurement, so a tester's round produces numbers that can be quoted without spin. No entry added,
+no answer text changed, no figure moved.
+
+- **Mark the answer you just got.** Under the chat, three or four buttons appear after every answer:
+  right, partly right, wrong, and «مافهمتش السؤال» kept apart from a wrong answer because a wording
+  problem is not a wrong answer. When the app refused, the strip asks whether the refusal was right
+  or wrong instead.
+- **The time is measured, not estimated.** The clock starts when the question is sent and stops when
+  the tester marks the answer, so the number includes the engine's own latency and the reading time,
+  and it is labelled as such.
+- **A round of twelve.** «ابدأ جولة الـ١٢ سؤال» starts a counter that shows «٤ من ١٢» as the tester
+  works through the twelve questions in the tester kit.
+- **On the device, and a plain file out.** Nothing is sent. «نزّل القياس (JSON)» writes a
+  `muyassir-measure` v1 file: every run with its question, verdict, which entry answered or that the
+  app refused, and the time in milliseconds, plus a summary with the median.
+- **Tests: 52 pass.** One new: marking records the verdict, the refusal verdict is counted apart,
+  the median time is above zero, and marking with nothing pending does nothing. What is not covered
+  by a test: the strip itself rendering in a real browser after an answer, and the download.
+
 ## 1.9.1 - 18 December 2026
 
 The 16395 handoff, as a payload and a summary the person sends. No entry added, no answer text

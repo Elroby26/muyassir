@@ -231,6 +231,7 @@
           <input id="q" type="text" autocomplete="off" aria-label="سؤالك" placeholder="اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله ٨٠٠ ألف">
           <button class="btn primary" id="sendBtn" type="button">اسأل</button>
         </div>
+        <div class="acts" id="measureMark" hidden style="margin:6px 2px 0"></div>
         <p class="note" id="privNote" style="margin:6px 2px 0"></p>
         <p class="note" style="margin:2px 2px 0"><a href="legal.html" id="legalLink">عن التطبيق والخصوصية والشروط</a></p>
         <div class="acts" style="margin-top:6px">
@@ -352,6 +353,16 @@
       </div>
       <pre id="i16395Prev" dir="auto" style="margin-top:10px;white-space:pre-wrap;font:inherit;background:var(--bg2,#f6f7f6);border:1px solid var(--line);border-radius:10px;padding:10px"></pre>
       <p class="note" id="i16395Stub"></p>
+
+      <h2 class="sec" id="measureTitle" style="margin-top:24px">قياس الإجابات</h2>
+      <p class="note" id="measureIntro"></p>
+      <p class="note" id="measureLine"></p>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn primary" id="measureRound" type="button">ابدأ جولة الـ١٢ سؤال</button>
+        <button class="btn" id="measureDl" type="button">نزّل القياس (JSON)</button>
+        <button class="btn ghost" id="measureClear" type="button">امسح القياس</button>
+      </div>
+      <div id="measureList" style="margin-top:10px"></div>
 
       <h2 class="sec" id="dataTitle" style="margin-top:24px">بياناتي على الجهاز</h2>
       <p class="note" id="dataNote"></p>

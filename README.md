@@ -161,6 +161,18 @@ A question carrying a national ID or a tax number never enters the payload. What
 still needs on our side: a receiving endpoint with authentication, a ticket number returned to the
 citizen, and a stated retention period.
 
+## Measuring the answers
+
+A tester who wants numbers rather than impressions marks every answer under the chat: right, partly
+right, wrong, or «مافهمتش السؤال» when the wording is the problem rather than the answer, and when
+the app refused, whether the refusal was right. The clock runs from the question to the mark, so the
+time includes the engine's own latency and the reading time. «ابدأ جولة الـ١٢ سؤال» counts a round
+through the twelve questions in the tester kit.
+
+Everything stays on the device. «نزّل القياس (JSON)» writes a `muyassir-measure` v1 file with every
+run and a summary carrying the median. Nothing is sent anywhere, and the file is the tester's to
+send back.
+
 ## A summary that adds up
 
 The counter beside the chat is per device and anonymous: how many questions were asked and which
