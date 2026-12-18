@@ -623,3 +623,18 @@ test('the 16395 handoff carries the conversation before the refusal, and no pers
   assert.equal(txt.includes("29801011234567"), false, 'the pasted summary carries no national ID');
   api.setHandoff([]);
 });
+
+test('every label the language pass touches has a string, so no button renders empty or "undefined"', () => {
+  /* the 16395 buttons shipped with no string for a moment and rendered as blank pills; this catches
+     that class of miss for every element the language pass sets, in both languages */
+  const keys = ["i16395Title","i16395Note","i16395ItemLabel","i16395Copy","i16395Dl","i16395Stub",
+    "qLimit","staffNameLabel","staffRoleLabel","staffSave","staffRoleAgent","staffRoleReviewer","staffRoleLead",
+    "revPickLabel","revDl","revClear","revStaffLabel","revNoServer","qClaim","qClose","qMerged","revTally2"];
+  for (const lang of ["ar","en"]) {
+    const t = T[lang];
+    for (const key of keys) {
+      assert.equal(typeof t[key], "string", lang + ": missing string for " + key);
+      assert.notEqual(t[key].trim(), "", lang + ": empty string for " + key);
+    }
+  }
+});

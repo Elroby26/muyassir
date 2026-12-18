@@ -3055,6 +3055,7 @@ Object.assign(T.ar, {
   i16395Title:"التحويل لخط 16395",
   i16395Note:"ده ملخص للسؤال اللي التطبيق رفض يجاوب عليه، مع الأسئلة اللي قبله، عشان اللي بيجاوب على الخط يبدأ من نفس النقطة. انسخه والصقه في مكالمة أو رسالة، أو نزّله ملفًا وابعته بنفسك.",
   i16395ItemLabel:"السؤال اللي عايز تحوّله",
+  i16395Copy:"انسخ ملخص التحويل", i16395Dl:"نزّل ملف التحويل (JSON)",
   i16395Empty:"مفيش أسئلة محوّلة لحد الآن. اسأل سؤال مش مغطى وهيظهر هنا.",
   i16395Stub:"التطبيق مش بيبعت حاجة لوحده: مفيش سيرفر ولا اتصال ولا مفتاح. الملف ده شكل الطلب اللي نسخة مستضافة هتبعته للخط أو للبوابة، ومعاه ملخص المحادثة. اللي لسه ناقص عندنا: الطرف اللي بيستقبل، وتسجيل رقم للطلب، وحد أقصى لمدة الاحتفاظ بالبيانات."
 });
@@ -3062,6 +3063,7 @@ Object.assign(T.en, {
   i16395Title:"Handing it to the 16395 line",
   i16395Note:"This is a summary of the question Muyassir refused, with the questions before it, so whoever answers on the line starts where the citizen is. Copy it into a call or a message, or download it and send it yourself.",
   i16395ItemLabel:"The question to hand over",
+  i16395Copy:"Copy the handoff summary", i16395Dl:"Download the handoff file (JSON)",
   i16395Empty:"Nothing has been handed off yet. Ask a question the app does not cover and it appears here.",
   i16395Stub:"The app sends nothing on its own: no server, no request, no key. This file is the shape a hosted version would post to the line or to the Authority's site, with the conversation summary on it. What is still missing on our side: a receiving end, a ticket number to return, and a stated retention period."
 });

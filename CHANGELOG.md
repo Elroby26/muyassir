@@ -18,10 +18,12 @@ changed, no figure moved.
 - **INTEGRATION.md brought up to date** for the queue (section 7) and the handoff (section 8), with
   what a hosted version would need on our side: a receiving endpoint with authentication, a ticket
   number returned to the citizen, and a stated retention period.
-- **Tests: 50 pass.** One new: the payload carries the questions before the refusal, drops a
+- **Tests: 51 pass.** Two new: the payload carries the questions before the refusal, drops a
   context question with a national ID, refuses a question carrying a tax number, and the copied
-  summary contains no national ID. What is not covered by a test: the clipboard write and the file
-  download themselves, which need a real browser.
+  summary contains no national ID; and every label the language pass sets has a string in both
+  languages, after the two 16395 buttons briefly shipped with no string and rendered as blank
+  pills. What is not covered by a test: the clipboard write and the file download themselves,
+  which need a real browser.
 
 ## 1.9.0 - 18 December 2026
 
