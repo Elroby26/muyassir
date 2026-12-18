@@ -32,7 +32,7 @@ const validEntry = api.validEntry;
 const lawIdOf = api.lawIdOf;
 const cover = api.cover;
 
-test('the knowledge base holds the 24 entries and they rest on 12 different laws', () => {
+test('the knowledge base holds the 33 entries and the laws they rest on', () => {
   /* 1.3.0 added four entries on the objection, the refund, the assessment time limit and the
      no-dues certificate; all four rest on Law 206 of 2020, which the base already cited, so the
      entry count grew and the law count did not. 1.3.1 added the Law 5 of 2025 settlement entry,
@@ -43,9 +43,9 @@ test('the knowledge base holds the 24 entries and they rest on 12 different laws
      by Law 152 of 2026), the tax on listed shares, the exchange stamp duty (Law 153 of 2026) and
      the 15% listing incentive. Two of them cite laws the base did not hold before (79/2016 and
      153/2026), so both counts moved: 20 -> 24 entries and 10 -> 12 laws. */
-  assert.equal(KB.length, 24);
+  assert.equal(KB.length, 33);
   const laws = new Set(KB.map(lawIdOf));
-  assert.equal(laws.size, 12, 'the single law count the interface shows must be 12, not 10 or 14');
+  assert.equal(laws.size, 19, 'the single law count the interface shows must follow the entries');
 });
 
 test('every entry has a vector in the semantic index, and every vector names an entry', () => {

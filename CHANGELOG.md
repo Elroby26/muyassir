@@ -1,4 +1,36 @@
 # Changelog
+## 1.8.0 - 18 December 2026
+
+The five gaps the review of 18 December found, on Ahmed's «اعمل الحاجة دى ولازم حل». No existing
+answer text changed and no figure moved; the entries are the same, plus nine.
+
+- **Voice input, on the device.** A question can now arrive as an audio clip. The clip is decoded in
+  the browser to 16 kHz mono and transcribed by `Xenova/whisper-base`, quantised, stored in
+  `models/Xenova/whisper-base` gzipped exactly like the semantic model (51.6 MB). Nothing is
+  uploaded and no service is contacted. The transcript lands in the same review box the photo path
+  uses, and if it carries numbers the question cannot be sent until they are confirmed. **This is
+  not a claim of accuracy:** measured on two short Arabic recordings, one word came out right
+  («أهلا») and one wrong («تشرفنا» -> «دعي شار راثنا»), and no Egyptian sentence-length recording was
+  available to measure. The interface says so in plain words, and typing stays the accurate route.
+- **Nine entries: the rest of the track's own source list.** Law 148 of 2026 (departure fee and
+  cement fee), Law 154 of 2026 (transfer of state-owned companies' profits), Law 155 of 2026 (the
+  solidarity contribution collected by the Authority and made deductible), Law 7 of 2025 (the 100%
+  cap on delay compensation and the settlement of offences), MoF Decision 420 of 2025 (the
+  simplified regime's forms and minimum records), and the four Tax Authority announcements: the
+  eight-month temporary tax card, the white list and excellence card, the financing facility for
+  simplified-regime businesses, and the electronic set-off. 24 -> 33 entries, 12 -> 19 laws. Law
+  152 of 2026 and Law 153 of 2026 were already here from 1.7.0.
+- **Documents, steps and who it applies to, on every entry.** A block drawn only from the cited text
+  or the Authority's own statement; where a source names no document list, the block says so and
+  routes to the tax office instead of inventing one.
+- **Simplified MSA is the default answer language.** Every entry has an MSA body beside the
+  colloquial one, with the same figures and the same articles, and the main interface strings have
+  MSA versions. «عامية» in the header switches back to the colloquial bodies. The switch moves no
+  number, article or date.
+- **One refusal narrowed.** The out-of-coverage pattern for penalties and delay compensation used to
+  swallow the new Law 7 of 2025 entry; it now steps aside when the question names the cap or the
+  settlement, and keeps refusing everything else about penalties.
+
 ## 1.7.2 - 10 December 2026
 
 The last English holdout miss, a plural that never matched its key, and a refusal that had stopped

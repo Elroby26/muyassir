@@ -205,6 +205,7 @@
       <span class="badge" id="bAsOf">—</span>
       <span class="badge" id="verLabel">—</span>
     </div>
+    <button class="langbtn" id="regBtn" type="button" title="لغة الإجابة">عامية</button>
     <button class="langbtn" id="langBtn" type="button">English</button>
   </header>
 
@@ -235,10 +236,13 @@
         <div class="acts" style="margin-top:6px">
           <button class="btn" id="ocrBtn" type="button">من صورة</button>
           <button class="btn" id="txtBtn" type="button">من ملف نصي</button>
+          <button class="btn" id="voiceBtn" type="button">من مقطع صوتي</button>
           <span class="hint" id="ocrSub"></span>
+          <span class="hint" id="voiceSub"></span>
         </div>
         <input id="ocrFile" type="file" accept="image/*" style="display:none">
         <input id="txtFile" type="file" accept=".txt,.md,text/plain,text/markdown" style="display:none">
+        <input id="voiceFile" type="file" accept="audio/*" style="display:none">
         <div id="ocrBox" hidden style="margin-top:8px">
           <div class="prog" id="ocrProg" hidden><i id="ocrProgBar"></i></div>
           <label class="hint" for="ocrText" id="ocrTextLabel">النص اللي اتقرأ من الصورة — عدّله قبل السؤال</label>

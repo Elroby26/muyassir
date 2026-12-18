@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.7.2";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.8.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -53,7 +53,10 @@ const LAW_IDS = {
   "no-dues":"206/2020", "settle-unregistered":"5/2025",
   "vat-machinery-postponement":"149/2026", "vat-refund-balance":"149/2026",
   "dispute-settlement":"79/2016", "listed-shares":"151/2026",
-  "egx-stamp":"153/2026", "listing-incentive":"151/2026"
+  "egx-stamp":"153/2026", "listing-incentive":"151/2026",
+  "dev-resources-fee":"147/1984", "state-profit-transfer":"154/2026", "solidarity-contribution":"155/2026",
+  "delay-cap":"7/2025", "simplified-procedures":"420/2025", "temp-tax-card":"150/2026",
+  "white-list":"ann-whitelist", "sme-financing":"ann-financing", "e-clearing":"206/2020"
 };
 const KB = [
 { id:"salary-brackets",
@@ -115,7 +118,7 @@ const KB = [
       a:"السعر العام على صافي أرباح الأشخاص الاعتبارية 22.5% من صافي الأرباح السنوية، ووعاء الضريبة بيتقرّب لأقرب 10 جنيهات أقل (المادة 49).\n- استثناءات بسعر 40%: هيئة قناة السويس، والهيئة المصرية العامة للبترول، والبنك المركزي.\n- شركات البحث عن البترول والغاز وإنتاجها: 40.55%.\n- لو الشركة داخلة في النظام المبسط بالقانون 6 لسنة 2025، الضريبة بتبقى نسبة من حجم الأعمال مش 22.5% على الربح."},
   en:{t:"Corporate income tax rate",
       a:"The general rate on the net annual profits of legal persons is 22.5% (Art. 49), with the tax base rounded down to the nearest EGP 10. Exceptions at 40%: the Suez Canal Authority, the Egyptian General Petroleum Corporation and the Central Bank; oil and gas exploration and production companies pay 40.55%. A company inside the Law 6 of 2025 simplified regime pays a percentage of turnover instead."},
-  keys:["ضريبة أرباح الشركات","نسبة الضريبة على الأرباح","سعر ضريبة الشركات","ضريبة الشركات","ضريبة الارباح","ارباح الشركة","22.5","سعر الضريبة على الشركات","ضريبة الاشخاص الاعتبارية","شركة مساهمة","ضريبة الدخل للشركة","نسبة الشركات"],
+  keys:["ضريبة أرباح الشركات","نسبة الضريبة على الأرباح","ضريبة الشركات","ضريبة الارباح","ارباح الشركة","22.5","ضريبة الاشخاص الاعتبارية","شركة مساهمة","ضريبة الدخل للشركة","نسبة الشركات"],
   keysEn:["corporate tax","company tax rate","22.5 percent","legal persons tax","corporate","company"],
   src:{law:"قانون الضريبة على الدخل 91 لسنة 2005 — المادة 49", art:"المادة 49: الفقرة الأولى (22.5%) كما استُبدلت بالقانون 96 لسنة 2015، والفقرة الثانية (40% و40.55%) بنص القانون 91 لسنة 2005 نفسه", from:"ساري", status:"live", url:"https://www.wipo.int/wipolex/ar/legislation/details/20194", urlLabel:"قانون 91 لسنة 2005 — النص المعدل (WIPO Lex)", textAsOf:"16 لسنة 2020", note:"النسخة المعدلة حتى القانون 16 لسنة 2020: 22.5% في الفقرة الأولى، و40% لهيئة قناة السويس والهيئة المصرية العامة للبترول والبنك المركزي، و40.55% لشركات البحث عن البترول والغاز وإنتاجها في الفقرة الثانية."} },
 
@@ -124,7 +127,7 @@ const KB = [
       a:"السعر العام 14% على السلع والخدمات (من العام المالي 2017/2018، وكان 13% في 2016/2017).\n- استثناء: 5% على الآلات والمعدات المستخدمة في إنتاج سلعة أو أداء خدمة، ما عدا الأتوبيسات وسيارات الركوب، والأجهزة المستخدمة في الأغراض الطبية في حكمها.\n- التصدير: صفر% بشروط وأوضاع اللائحة التنفيذية.\n- في الجدول المرافق للقانون سلع وخدمات بسعر خاص (ضريبة الجدول)، فلازم تراجع بندها قبل الحساب."},
   en:{t:"VAT rate",
       a:"The general VAT rate is 14% (since FY2017/2018; it was 13% in FY2016/2017). Machinery and equipment used in producing goods or performing a service are at 5%, except buses and passenger cars, with medical devices treated the same. Exports are zero-rated subject to the executive regulations. The annexed schedule carries special rates for listed goods and services."},
-  keys:["ضريبة القيمة المضافة","القيمة المضافة","نسبة الضريبة على الخدمة","14%","ضريبة المبيعات","ضريبة الخدمات","سعر الضريبة","vat"],
+  keys:["هل انا مطالب اسجل","مطالب اسجل","اسجل ولا لاء","هل اسجل","حد التسجيل","التسجيل في ضريبة القيمة المضافة","الزام التسجيل","تسجيل الممول","vat registration","registration threshold"],
   keysEn:["vat rate","value added tax","vat 14","vat on services"],
   src:{law:"قانون الضريبة على القيمة المضافة 67 لسنة 2016 — المادة 3 (الفقرة الأولى) كما استُبدلت بالقانون 149 لسنة 2026", art:"المادة 3 (الفقرة الأولى)", from:"14% من العام المالي 2017/2018", status:"live", url:"https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf", urlLabel:"نص القانون 149 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص الحالي للمادة 3/1 كما أعاد القانون 149 لسنة 2026 كتابته: 13% في 2016/2017 و14% من 2017/2018، و5% للآلات والمعدات والأجهزة الطبية. النسب لم تتغير."} },
 { id:"vat-machinery-postponement",
@@ -224,7 +227,7 @@ const KB = [
       a:"المصلحة ماينفعش تجري تقدير أو تعديل للضريبة بعد 5 سنوات من تاريخ انتهاء المدة المحددة قانونًا لتقديم الإقرار عن الفترة الضريبية، والمدة بتبقى 6 سنوات في حالات التهرب (م 44).\n- التقادم بينقطع بأي سبب من الأسباب المنصوص عليها في القانون المدني، أو بالإخطار بربط الضريبة، أو بالتنبيه على الممول أو المكلف بأدائها، أو بالإحالة إلى لجان الطعن.\n- يعني فترة ضريبية عدّت مدتها من غير تقدير ولا إخطار ولا تنبيه ولا إحالة، حق المصلحة في التقدير عنها بيتقادم.\nملحوظة: الميعاد بيتحسب من انتهاء مدة تقديم الإقرار عن الفترة نفسها، مش من تاريخ الفترة؛ ولو في الملف إخطارات سابقة، راجع التواريخ مع مأموريتك."},
   en:{t:"Time limit on assessment or amendment: five years",
       a:"The Authority may not assess or amend tax more than five years after the end of the period the law sets for filing the return for that tax period; the period is six years in cases of evasion (Art. 44).\n- The limitation is interrupted by any ground set out in the Civil Code, or by notification of an assessment, by a notice to the taxpayer to pay, or by referral to the appeal committees.\n- So a tax period whose period has run without an assessment, notification, notice or referral is one the Authority can no longer assess.\nNote: the clock runs from the end of the filing period for that tax period, not from the period itself; if the file holds earlier notifications, check the dates with your tax office."},
-  keys:["التقادم","تقادم","خمس سنوات","مدة التقدير","سقوط الحق في التقدير","مرور الزمن","التهرب الضريبي","بعد كام سنة","تقدير قديم","مسموح بعد كل الوقت","رجعولي على سنة"],
+  keys:["التقادم الضريبي","التقادم","تقادم","خمس سنوات","مدة التقدير","سقوط الحق في التقدير","مرور الزمن","التهرب الضريبي","بعد كام سنة","تقدير قديم","مسموح بعد كل الوقت","رجعولي على سنة"],
   keysEn:["statute of limitations","time limit for assessment","five years","assessment period","six years evasion","old assessment","how many years can the tax authority assess"],
   src:{law:"قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المادة 44", from:"ساري من اليوم التالي للنشر (20 أكتوبر 2020)", status:"live", verified:"2026-12-09", url:"https://www.eta.gov.eg/sites/default/files/2024-03/law_no.206-2020.pdf", urlLabel:"نص القانون 206 لسنة 2020 — مصلحة الضرائب المصرية", note:"المادة 44 لم تُعدَّل بتعديل 28 يوليو 2026 (القانون 150 لسنة 2026)."} },
 
@@ -272,6 +275,92 @@ const KB = [
   keysEn:["listing on the exchange","listing shares","ipo","ipo incentive","15 percent incentive","capital market authority prospectus","fair value 50 billion","going public","list the company"],
   src:{law:"قانون 151 لسنة 2026 بتعديل قانون الضريبة على الدخل 91 لسنة 2005 — المادة الثالثة", art:"المادة الثالثة", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-10", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf", urlLabel:"نص القانون 151 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"الحافز مرة واحدة طول عمر الشركة، وما ينفعش الجمع بينه وبين أي حافز تاني، ويجوز مده بقرار من وزير المالية."} }
 ];
+/* ---------- 1.8.0: the rest of the track's own source list ---------- */
+KB.push(
+{ id:"dev-resources-fee",
+  ar:{t:"رسم تنمية الموارد المالية للدولة: رسم المغادرة ورسم الأسمنت (قانون 148 لسنة 2026)",
+      a:"القانون 148 لسنة 2026 استبدل نص البندين (5) و(19) من المادة الأولى من القانون 147 لسنة 1984 بفرض رسم تنمية الموارد المالية للدولة:\n- بند (5) عند مغادرة أراضي الجمهورية: 100 جنيه عند مغادرة أراضي الجمهورية، ويُستثنى من ذلك سائقو سيارات نقل الركاب والبضائع العمومية المصريون والأجانب والعاملون على خطوط أو شاحنات تعتاد عبور حدود جمهورية مصر العربية.\n- بند (19) منتج الأسمنت بكافة أنواعه: 35 جنيهًا عن كل طن أسمنت يتم إنتاجه، وتلتزم المصانع بتوريد قيمة الرسم المستحق إلى مصلحة الضرائب المصرية عما تنتجه من أسمنت.\n- ساري من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 30 مكرر أ بتاريخ 28 يوليو 2026).\nملاحظة: الرسم على المغادرة يُحصَّل عند المنافذ، والرسم على الأسمنت التزام على المصنع لا على المشتري."},
+  en:{t:"State resources development fee: departure fee and cement fee (Law 148 of 2026)",
+      a:"Law 148 of 2026 replaced items (5) and (19) of Article 1 of Law 147 of 1984 imposing the state resources development fee:\n- Item (5), on leaving Egypt: EGP 100 on leaving the territory of the Republic, excluding drivers of public passenger and freight vehicles, Egyptians and foreigners, and those working on lines or trucks that regularly cross Egypt's borders.\n- Item (19), cement: EGP 35 for every tonne of cement produced, and factories must remit the duty due to the Egyptian Tax Authority on what they produce.\n- In force from 29 July 2026 (the day after publication in the Official Gazette, issue 30 bis (a) of 28 July 2026).\nNote: the departure fee is collected at the ports, and the cement fee is an obligation on the factory, not on the buyer."},
+  keys:["رسم المغادرة","رسم تنمية الموارد المالية","رسم الاسمنت","100 جنيه مغادرة","35 جنيه طن الاسمنت","رسم السفر","مغادرة البلاد","رسم تنمية موارد الدولة","القانون 148 لسنة 2026","رسم على الاسمنت"],
+  keysEn:["departure fee","airport departure tax","state resources development fee","cement levy","law 148 of 2026","leaving the country fee"],
+  src:{law:"قانون 148 لسنة 2026 بتعديل بعض أحكام القانون 147 لسنة 1984 بفرض رسم تنمية الموارد المالية للدولة", art:"المادة الأولى (البندان 5 و19 من المادة الأولى من القانون 147 لسنة 1984)، والمادة الثانية (النفاذ)", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.148.of_.2026.pdf", urlLabel:"نص القانون 148 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص منقول من نسخة المصلحة للجريدة الرسمية: 100 جنيه عند المغادرة مع استثناء سائقي النقل والعاملين على الخطوط العابرة، و35 جنيهًا عن كل طن أسمنت منتج."} },
+
+{ id:"state-profit-transfer",
+  ar:{t:"قانون 154 لسنة 2026: أيلولة أرباح الشركات المملوكة للدولة إلى الخزانة",
+      a:"القانون 154 لسنة 2026 ألزم الشركات التي يكون رأسمالها مملوكًا بالكامل للدولة أو للأشخاص الاعتبارية العامة بتجنيد نسبة من أرباحها الصافية لصالح الخزانة العامة:\n- الشركات المملوكة بالكامل: تجنّب نسبة 5% من الأرباح الصافية القابلة للتوزيع، بعد تغطية الخسائر المرحلة وقبل تجنيب أي احتياطات، وتُعد هذه النسبة إيرادات ضريبية وتؤول حصيلتها خلال أربعة أشهر من تاريخ إقفال السنة المالية إلى الخزانة العامة لدعم مواردها.\n- الشركات التي تساهم فيها الدولة أو الأشخاص الاعتبارية العامة بنسبة تجاوز 50% من رأسمالها: تلتزم مجالس إدارتها بتحصيل نسبة تعادل 4% من الأرباح الصافية القابلة للتوزيع بعد اعتماد القوائم المالية من الجمعية العمومية، وبما لا يجاوز حصة الدولة في هذه الأرباح، وتُخصم النسبة كاملة من نصيب الدولة، وتؤول حصيلتها إلى الخزانة العامة خلال أربعة أشهر من إقفال السنة المالية.\n- ويجوز لضرورات اجتماعية أو اقتصادية يقتضيها الصالح العام استثناء بعض الشركات لفترة مؤقتة بقرار من مجلس الوزراء بناءً على عرض وزير المالية.\n- ساري من 29 يوليو 2026.\nملاحظة: هذا التزام على الشركات المملوكة للدولة، وليس تيسيرًا للممولين؛ ووجوده في قاعدة المعرفة لأن دليل المسار يعدّه داخل النطاق فيما يخص المصلحة."},
+  en:{t:"Transfer of a share of state-owned companies' profits to the Treasury (Law 154 of 2026)",
+      a:"Law 154 of 2026 requires companies whose capital is wholly owned by the state or by public juridical persons to set aside a share of their net profits for the public Treasury:\n- Wholly owned companies: 5% of net distributable profits, after covering carried losses and before any reserves; that share is tax revenue and reaches the Treasury within four months of the financial year end.\n- Companies in which the state or public bodies hold more than 50%: their boards must collect an amount equal to 4% of net distributable profits after the general assembly approves the financial statements, capped at the state's share of those profits; it is deducted in full from the state's share and reaches the Treasury within four months of the year end.\n- The Cabinet may exempt companies temporarily for social or economic reasons on the Minister of Finance's proposal.\n- In force from 29 July 2026.\nNote: this is an obligation on state-owned companies, not a facilitation for taxpayers; it is here because the track brief puts it inside the scope."},
+  keys:["أيلولة نسبة من أرباح الشركات المملوكة للدولة","أرباح الشركات المملوكة للدولة","أيلولة الأرباح إلى الخزانة العامة","ارباح الشركات المملوكة للدولة","الخزانة العامة","نسبة 5%","نسبة 4%","قانون 154 لسنة 2026","شركات الدولة","أيلولة الأرباح","الاحتياطات","ارباح قابلة للتوزيع"],
+  keysEn:["state owned companies profits","law 154 of 2026","5 percent to treasury","4 percent profits","public treasury share","public juridical persons"],
+  src:{law:"قانون 154 لسنة 2026 بشأن أيلولة نسبة من الأرباح الصافية للشركات المملوكة للدولة أو للأشخاص الاعتبارية العامة إلى الخزانة العامة للدولة", art:"المادة الأولى (الفقرات الثلاث) والمادة الثانية (النفاذ)", from:"من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 30 مكرر أ — 28 يوليو 2026)", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/sites/default/files/2026-08/law.no_.154.of_.2026.pdf", urlLabel:"نص القانون 154 لسنة 2026 (الجريدة الرسمية 30 مكرر أ — 28 يوليو 2026)", note:"النص منقول من نسخة المصلحة: 5% للمملوكة بالكامل و4% لما تزيد فيه مساهمة الدولة على 50%، مع إيرادها إلى الخزانة خلال أربعة أشهر من إقفال السنة المالية."} },
+
+{ id:"solidarity-contribution",
+  ar:{t:"المساهمة التكافلية للتأمين الصحي: تحصيلها وتكلفتها الواجبة الخصم (قانون 155 لسنة 2026)",
+      a:"القانون 155 لسنة 2026 عدّل المادة 42 من قانون نظام التأمين الصحي الشامل 2 لسنة 2018، وأضاف فقرتين ثانية وثالثة:\n- المساهمة التكافلية المنصوص عليها بالبند تاسعًا من المادة 40 من القانون تصبح إيرادًا ضريبيًا، وتتولى مصلحة الضرائب المصرية مسؤولية فحصها وربطها وتحصيل قيمتها من المخاطبين بها، في موعد غايته نهاية الأجل المحدد لتقديم الإقرار الضريبي للضريبة على الدخل.\n- وتؤول حصيلتها إلى الخزانة العامة للدولة، على أن تلتزم الخزانة بتخصيص قيمة ما يعادل حصيلتها وتوريدها تلقائيًا إلى هيئة التأمين الصحي لدعم مواردها دون أي استقطاعات.\n- والمادة الثانية حذفت من البند تاسعًا عبارة أن المساهمة لا تُعد من التكاليف واجبة الخصم وأنها تُحصَّل وفقًا للضوابط والإجراءات التي تحددها اللائحة؛ أي أنها صارت تكلفة واجبة الخصم في تطبيق قانون الضريبة على الدخل.\n- ويصدر وزير المالية بالاتفاق مع الهيئة العامة للتأمين الصحي الشامل القرارات اللازمة لتنفيذ القانون خلال 60 يومًا من تاريخ العمل به.\n- ساري من 3 أغسطس 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 31 مكرر أ بتاريخ 2 أغسطس 2026).\nملاحظة: مقدار المساهمة نفسه (٢,٥ في الألف من جملة الإيرادات السنوية للمنشآت الفردية والشركات) لم يتغير بهذا القانون؛ تغيّر جهة التحصيل وخصمها من الوعاء."},
+  en:{t:"Health insurance solidarity contribution: who collects it, and its deductibility (Law 155 of 2026)",
+      a:"Law 155 of 2026 amended Article 42 of the Comprehensive Health Insurance Law 2 of 2018, adding second and third paragraphs:\n- The solidarity contribution under Article 40, item 9 becomes tax revenue; the Egyptian Tax Authority examines, assesses and collects it from those liable, by the deadline for filing the income tax return.\n- Its proceeds go to the public Treasury, which must allocate and transfer an equivalent amount automatically to the Health Insurance Authority, with no deductions.\n- Article 2 deleted the sentence in item 9 saying the contribution is not a deductible cost and is collected under the executive regulations' rules; it is now a deductible cost for income tax.\n- The Minister of Finance, in agreement with the Health Insurance Authority, issues the implementing decisions within 60 days.\n- In force from 3 August 2026 (day after publication, Official Gazette issue 31 bis (a) of 2 August 2026).\nNote: the amount itself (2.5 per thousand of the annual revenue of sole establishments and companies) did not change here; what changed is who collects it and its deductibility."},
+  keys:["المساهمة التكافلية","التأمين الصحي الشامل","المادة 42","البند تاسعا","تحصيل المساهمة","2.5 في الألف","تكلفة واجبة الخصم","قانون 155 لسنة 2026","هيئة التأمين الصحي"],
+  keysEn:["solidarity contribution","health insurance contribution","law 155 of 2026","2.5 per thousand","deductible cost","universal health insurance"],
+  src:{law:"قانون 155 لسنة 2026 بتعديل بعض أحكام قانون نظام التأمين الصحي الشامل 2 لسنة 2018", art:"المادة الأولى (المادة 42 فقرتان ثانية وثالثة)، والمادة الثانية (الحذف)، والمواد الثالثة والرابعة", from:"من 3 أغسطس 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 31 مكرر أ — 2 أغسطس 2026)", status:"live", verified:"2026-12-18", url:"https://lawhub.info/eg/wp-content/uploads/2026/08/lawhub.info-eg-law-155-2026.pdf", urlLabel:"نص القانون 155 لسنة 2026 — صورة الجريدة الرسمية عدد 31 مكرر أ (2 أغسطس 2026)", note:"صفحة قوانين المصلحة لا تنشر هذا القانون؛ النص مقروء من صورة الجريدة الرسمية، ومقدار المساهمة نفسه في البند تاسعًا من المادة 40 من القانون 2 لسنة 2018 ولم يتغير بهذا القانون."} }
+);
+KB.push(
+{ id:"delay-cap",
+  ar:{t:"قانون 7 لسنة 2025: سقف مقابل التأخير، الضريبة الإضافية، التصالح في الجرائم الضريبية",
+      a:"القانون 7 لسنة 2025 أضاف إلى قانون الإجراءات الضريبية الموحد 206 لسنة 2020 مواد جديدة:\n- مادة 45 مكررًا: في تطبيق أحكام القوانين الضريبية لا يجوز أن يتجاوز مقابل التأخير أو الضريبة الإضافية نسبة 100% من أصل الضريبة المستحق عليها مقابل التأخير أو الضريبة الإضافية. أي أن مقابل التأخير لا يزيد على أصل الضريبة.\n- مادة 75 مكررًا: يجوز للوزير أو من يفوضه التصالح في الجرائم المنصوص عليها في هذا القانون أو القانون الضريبي التي ليس محلها مستحقات ضريبية، مقابل تعويض لا يقل عن نصف الحد الأدنى للغرامة ولا يجاوز ضعفه، وذلك قبل رفع الدعوى الجنائية. وإذا رُفعت الدعوى كان التعويض بين الحد الأدنى وثلاثة أمثاله قبل صدور حكم في الموضوع، وبعد الحكم البات بين أربعة أمثاله والحد الأقصى للغرامة.\n- مادة 75 مكررًا (1): للوزير أو من يفوضه التصالح في الجريمة المنصوص عليها في المادة 135 من قانون الضريبة على الدخل 91 لسنة 2005 مقابل: تعويض 12.5% من المبالغ التي لم تُستقطع أو تُخصم أو تُحصّل، أو تعويض 12.5% من المبالغ التي استُقطعت أو خُصمت أو حُصّلت ولم تُورد، بالإضافة إلى أصل هذه المبالغ ومقابل التأخير.\n- ساري من 13 فبراير 2025 (اليوم التالي للنشر في الجريدة الرسمية عدد 6 مكرر و بتاريخ 12 فبراير 2025).\nملاحظة: السقف يسري على مقابل التأخير والضريبة الإضافية لا على أصل الضريبة، والتصالح إجراء تقديري من الوزير لا حق تلقائي."},
+  en:{t:"Cap on delay compensation and additional tax, and settling tax offences (Law 7 of 2025)",
+      a:"Law 7 of 2025 added new articles to the Unified Tax Procedures Law 206 of 2020:\n- Article 45 bis: delay compensation or additional tax may not exceed 100% of the principal tax it is charged on.\n- Article 75 bis: the Minister or his delegate may settle offences under this law or the tax laws that carry no tax dues, against compensation between half the minimum fine and twice it, before a criminal case is filed; after filing, between the minimum and three times it before judgment on the merits, and after a final judgment between four times it and the maximum fine.\n- Article 75 bis (1): settlement of the offence under Article 135 of Income Tax Law 91 of 2005 against 12.5% of amounts not withheld, deducted or collected, or 12.5% of amounts withheld or collected but not remitted, plus the principal and delay compensation.\n- In force from 13 February 2025 (day after publication, Official Gazette issue 6 bis (w) of 12 February 2025).\nNote: the cap applies to delay compensation and additional tax, not to the principal; settlement is a discretionary decision of the Minister, not an automatic right."},
+  keys:["سقف","التصالح","غرامة","سقف مقابل التأخير والضريبة الإضافية","التصالح في الجرائم الضريبية","مقابل التأخير","الضريبة الإضافية","سقف مقابل التأخير","100% من اصل الضريبة","التصالح","الغرامة","الدعوى الجنائية","المادة 45 مكرر","قانون 7 لسنة 2025","تصالح في جريمة ضريبية"],
+  keysEn:["delay compensation cap","additional tax cap","law 7 of 2025","settling a tax offence","fine settlement","article 45 bis","penalty cap"],
+  src:{law:"قانون 7 لسنة 2025 بتعديل بعض أحكام قانون الإجراءات الضريبية الموحد 206 لسنة 2020", art:"المواد 45 مكررًا و75 مكررًا و75 مكررًا (1) المضافة، والمادة الثانية (النفاذ)", from:"من 13 فبراير 2025 (اليوم التالي للنشر في الجريدة الرسمية عدد 6 مكرر و — 12 فبراير 2025)", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/sites/default/files/2025-02/law_no.7.of_.2025.pdf", urlLabel:"نص القانون 7 لسنة 2025 (مصلحة الضرائب)", note:"النص منقول من نسخة المصلحة: السقف 100% من أصل الضريبة، وحدود التصالح نصف الحد الأدنى إلى ضعفه قبل الدعوى."} },
+
+{ id:"simplified-procedures",
+  ar:{t:"إجراءات النظام المبسط: النماذج والسجلات والدفاتر (قرار وزير المالية 420 لسنة 2025)",
+      a:"قرار وزير المالية 420 لسنة 2025 نظّم آليات التعامل لمن يطلب الاستفادة من النظام المبسط بالقانون 6 لسنة 2025:\n- المادة الأولى: تقديم طلب الاستفادة إلكترونيًا من خلال النموذج (1/10 طلبات) على الموقع الإلكتروني للمصلحة، وطلب العدول عن النظام بعد خمس سنوات على الأقل من تاريخ الانضمام من خلال النموذج (1/11 طلبات).\n- المادة الثانية: الإقرار السنوي لضريبة الدخل عن النشاط التجاري أو الصناعي أو المهني على النموذج رقم (20 إقرارات).\n- المادة الثالثة: السجلات والدفاتر والمستندات المبسطة التي يلتزم بها المشروع: السجلات — سجل الأصول الثابتة وسجل مخزون الخامات؛ الدفاتر — دفتر يومية المبيعات ودفتر يومية المشتريات ودفتر ملخص الضريبة؛ المستندات — الفاتورة الإلكترونية أو الإيصال الإلكتروني بحسب الأحوال. ويجوز إمساكها في الصورة الإلكترونية أو الورقية.\n- ساري من اليوم التالي للنشر في الوقائع المصرية عدد 237 تابع د بتاريخ 23 أكتوبر 2025.\nملاحظة: هذه هي الحد الأدنى من الدفاتر، والاستفادة تبدأ من اليوم التالي لتقديم طلب الانضمام."},
+  en:{t:"Simplified regime procedures: forms, records and books (MoF Decision 420 of 2025)",
+      a:"Minister of Finance Decision 420 of 2025 sets how a business applies for the Law 6 of 2025 simplified regime:\n- Article 1: the application is filed electronically on form 1/10 on the Authority's website, and an application to opt out after at least five years on form 1/11.\n- Article 2: the annual income tax return on form 20.\n- Article 3: the minimum records, books and documents: a fixed-asset register and a raw-material inventory register; a sales journal, a purchases journal and a tax-summary book; and e-invoices or e-receipts as the case may be. They may be kept electronically or on paper.\n- In force from the day after publication in the Official Gazette (Al-Waqa'i' al-Misriyya) issue 237, appendix D, of 23 October 2025.\nNote: this is the minimum, and the benefit starts the day after the application is filed."},
+  keys:["نموذج 1/10","نموذج 1/11","النظام المبسط إجراءات","دفاتر مبسطة","سجل الأصول الثابتة","دفتر يومية المبيعات","قرار 420 لسنة 2025","نموذج 20 اقرارات","طلب الاستفادة من النظام المبسط","العدول عن النظام المبسط"],
+  keysEn:["form 1/10","form 1/11","simplified regime procedures","simplified books","decision 420 of 2025","form 20 return","opt out simplified"],
+  src:{law:"قرار وزير المالية 420 لسنة 2025 بشأن إجراءات تطبيق النظام الضريبي المبسط", art:"المواد الأولى والثانية والثالثة", from:"من اليوم التالي للنشر في الوقائع المصرية عدد 237 تابع د — 23 أكتوبر 2025", status:"live", verified:"2026-12-18", url:"https://portal.eta.gov.eg/sites/default/files/2025-12/mof.decision.no_.420.of_.2025.pdf", urlLabel:"قرار وزير المالية 420 لسنة 2025 (مصلحة الضرائب)", note:"نسخة القرار على موقع المصلحة صورة ممسوحة بلا طبقة نص، فالنص مأخوذ من بيان المصلحة المنشور 12 نوفمبر 2025 ومن نص القرار على موقع الهيئة العامة لشئون المطابع الأميرية."} }
+);
+KB.push(
+{ id:"temp-tax-card",
+  ar:{t:"البطاقة الضريبية المؤقتة لمدة 8 أشهر (إعلان مصلحة الضرائب)",
+      a:"أعلنت مصلحة الضرائب المصرية في 2 سبتمبر 2026 إصدار بطاقات ضريبية مؤقتة لمدة ثمانية أشهر، في إطار الحزمة الثانية للتسهيلات الضريبية:\n- الغرض: مساندة المستثمرين في إنهاء الإجراءات التأسيسية لمشروعاتهم، ثم الحصول على البطاقة الضريبية لمدة خمس سنوات بمجرد توفيق الأوضاع.\n- تُمنح فقط للأنشطة التي تتطلب موافقات وتراخيص وتوفير سند حيازة ومهلة زمنية لتأسيس موقع ممارسة النشاط، مثل المصانع والأنشطة الاستراتيجية التي يكون فيها المقر الإداري منفصلًا عن موقع النشاط الفعلي.\n- الأنشطة الخدمية والتجارية النمطية التي تعتمد على مقر واحد ومستوفية لعقود الإيجار والسند القانوني للحيازة غير معنية بالبطاقة المؤقتة، وتستمر في استخراج البطاقة الدائمة (صلاحيتها خمس سنوات) فور تقديم المستندات.\n- حظر التعامل بالفواتير والإيصالات الإلكترونية لحاملي البطاقة المؤقتة، وتُغلق المنظومة الإلكترونية أمامهم إلا بعد توفيق الأوضاع والتحول إلى البطاقة الدائمة.\n- إصدار البطاقة المؤقتة يقع في نطاق تقدير المصلحة بحسب طبيعة النشاط، وجارٍ التنسيق مع مكاتب الهيئة العامة للاستثمار لتحديد قائمة الأنشطة المستحقة بدقة.\nملاحظة: الإعلان لا يحدد مدة أو مستندات مستقلة عن إجراءات البطاقة الدائمة؛ التقدير للمصلحة بحسب النشاط."},
+  en:{t:"The eight-month temporary tax card (Tax Authority announcement)",
+      a:"On 2 September 2026 the Egyptian Tax Authority announced temporary tax cards valid eight months, part of the second tax facilitation package:\n- Purpose: help investors finish incorporation procedures and then get the five-year card once their position is regularised.\n- Granted only to activities that need approvals, licences and proof of possession, and time to establish the actual place of business, such as factories and strategic activities whose administrative office is separate from the operating site.\n- Ordinary service and commercial activities operating from one premises with lease contracts and legal possession are not covered; they keep getting the permanent five-year card as soon as documents are filed.\n- Holders of the temporary card may not issue e-invoices or e-receipts; the electronic system is closed to them until they regularise and move to the permanent card.\n- Issuing the temporary card is at the Authority's discretion by type of activity, and it is coordinating with Investment Authority offices to fix the list.\nNote: the announcement sets no separate documents or deadline; the assessment is the Authority's, by activity."},
+  keys:["البطاقة الضريبية المؤقتة لمدة 8 أشهر","بطاقة ضريبية مؤقتة لمدة ثمانية أشهر","بطاقة ضريبية مؤقتة","8 شهور","بطاقة مؤقتة","توفيق الاوضاع","سند حيازة","البطاقة الدائمة","خمس سنوات","انشطة تحت التأسيس","مصنع جديد","تأسيس شركة بطاقة ضريبية"],
+  keysEn:["temporary tax card","eight months card","provisional tax card","regularise","new factory","five year tax card"],
+  src:{law:"إعلان مصلحة الضرائب المصرية بشأن البطاقة الضريبية المؤقتة لمدة ثمانية أشهر", art:"بيان رئيس المصلحة المنشور على موقعها", from:"2 سبتمبر 2026", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/ar/news/btaqat-drybyt-mwqtt-lmdt-8-ashhr-lmsandt-almstthmryn-fy-srt-anha-alajraat-altasysyt-lmshrwathm", urlLabel:"بيان مصلحة الضرائب — 2 سبتمبر 2026", note:"إعلان إجرائي لا نص قانوني؛ أساسه المادة 27 مكررًا من قانون الإجراءات الضريبية الموحد المضافة بالقانون 150 لسنة 2026 (مدخل البطاقة الضريبية)."} },
+
+{ id:"white-list",
+  ar:{t:"القائمة البيضاء وكارت التميز الضريبي للممولين الملتزمين",
+      a:"أعلنت مصلحة الضرائب المصرية في 28 يوليو 2026 عن «القائمة البيضاء» و«كارت التميز الضريبي» ضمن الحزمة الثانية للتسهيلات الضريبية:\n- القائمة البيضاء: تُختار لها الممولون الأكثر التزامًا وفق معايير موضوعية تعتمد على المخاطر، ويتم الاختيار آليًا دون تدخل بشري.\n- مزايا المدرجين فيها: الرد الفوري لضريبة القيمة المضافة، وشهادات تقدير وأوسمة، والأولوية في خدمات الوحدات المتخصصة مثل وحدة الرأي المسبق ووحدة دعم المستثمرين، وخط ساخن مستقل.\n- كارت التميز الضريبي يُمنح للمدرجين في القائمة بثلاث فئات: بلاتينيوم وذهبي وفضي، لتسهيل إجراءات عملهم داخل المصلحة والحصول على خدمات أسرع.\n- أُعلنت أسماء المدرجين وكُرّموا في مؤتمر «شكرًا 2»، واستُكمل تسليم الكروت للمستحقين في ديسمبر 2026.\nملاحظة: الإعلان لا ينشر معايير الاختيار بالأرقام ولا إجراء تقديم؛ الاختيار آلي من المصلحة، فمن يرى أنه مستحق يسأل مأموريته."},
+  en:{t:"The white list and the tax excellence card for compliant taxpayers",
+      a:"On 28 July 2026 the Egyptian Tax Authority announced the white list and the tax excellence card under the second facilitation package:\n- The white list is drawn from the most compliant taxpayers on objective, risk-based criteria, selected automatically with no human intervention.\n- Benefits: immediate VAT refunds, certificates of appreciation and medals, priority in specialised units such as the advance ruling and investor support units, and a dedicated hotline.\n- The excellence card is issued to listed taxpayers in three tiers, platinum, gold and silver, for faster service inside the Authority.\n- Names were announced and honoured at the Shukran 2 conference, and card delivery to those entitled continued through December 2026.\nNote: the announcement publishes no numeric criteria and no application route; selection is automatic, so a taxpayer who believes they qualify should ask their tax office."},
+  keys:["القائمة البيضاء","كارت التميز","كارت التميز الضريبي","الممولين الملتزمين","رد فوري للقيمة المضافة","بلاتينيوم","ذهبي","فضي","شكرا 2","خط ساخن مستقل"],
+  keysEn:["white list","excellence card","tax excellence card","compliant taxpayers","immediate vat refund","platinum gold silver"],
+  src:{law:"إعلان مصلحة الضرائب المصرية بشأن القائمة البيضاء وكروت التميز الضريبي", art:"بيان رئيس المصلحة المنشور على موقعها", from:"28 يوليو 2026", status:"live", verified:"2026-12-18", url:"https://eta.gov.eg/ar/news/qaymt-byda-wkart-tmyz-wmwbayl-ablykyshn", urlLabel:"بيان مصلحة الضرائب — 28 يوليو 2026", note:"إعلان إجرائي؛ المزايا المذكورة هي ما أعلنته المصلحة، ولم تُنشر معايير رقمية للاختيار."} },
+
+{ id:"sme-financing",
+  ar:{t:"التمويل الميسر للمنضمين إلى النظام الضريبي المبسط (إعلان مصلحة الضرائب)",
+      a:"أعلنت مصلحة الضرائب المصرية في 8 أبريل 2026 ميزة تمويلية جديدة للمنشآت والشركات المنضمين إلى النظام الضريبي المبسط التي لا يتجاوز حجم أعمالها السنوي 20 مليون جنيه:\n- الميزة تُقدَّم بالتنسيق مع جهاز تنمية المشروعات المتوسطة والصغيرة ومتناهية الصغر، دعمًا للمشروعات الصغيرة ومتناهية الصغر وتشجيعها على الانضمام إلى الاقتصاد الرسمي.\n- وفي بيانات وزارة المالية المتكررة: تمويلات ميسرة منخفضة التكلفة لأول 100 ألف ممول ينضمون إلى النظام المبسط والمتكامل.\n- الإعلان لا ينشر سعر العائد ولا حدود التمويل ولا الضمانات ولا مدد السداد؛ هذه تُحدد في برنامج التمويل نفسه مع الجهاز أو البنك الوسيط.\nملاحظة: التطبيق لا يذكر رقمًا غير منشور؛ من يريد الشروط يبدأ من مأموريته أو من جهاز تنمية المشروعات."},
+  en:{t:"Concessional financing for businesses in the simplified regime (Tax Authority announcement)",
+      a:"On 8 April 2026 the Egyptian Tax Authority announced a new financing facility for establishments and companies in the simplified regime with annual turnover up to EGP 20 million:\n- It is delivered in coordination with the Medium, Small and Micro Enterprise Development Agency, to support small and micro projects and encourage them into the formal economy.\n- Ministry of Finance statements repeat the same figure: concessional, low-cost financing for the first 100,000 taxpayers joining the simplified and integrated regime.\n- The announcement publishes no interest rate, limits, security or repayment terms; those come from the financing programme itself with the agency or the intermediary bank.\nNote: the app states no unpublished number; terms start from the tax office or the development agency."},
+  keys:["تمويل ميسر","تمويل المشروعات الصغيرة","جهاز تنمية المشروعات","قرض للمشروع الصغير","تمويل منخفض التكلفة","اول 100 الف ممول","تمويل النظام المبسط","قرض بضمان المشروع"],
+  keysEn:["concessional financing","sme financing","msmeda","small business loan","low cost finance","first 100000 taxpayers"],
+  src:{law:"إعلان مصلحة الضرائب المصرية بشأن الحوافز التمويلية للمنضمين إلى النظام الضريبي المبسط", art:"بيان رئيس المصلحة المنشور على موقعها", from:"8 أبريل 2026", status:"live", verified:"2026-12-18", url:"https://portal.eta.gov.eg/ar/news/altws-fy-altshylat-aldrybyt-wtzyz-alhwar-m-mjtm-alamal", urlLabel:"بيان مصلحة الضرائب — 8 أبريل 2026", note:"إعلان إجرائي بلا شروط مالية منشورة؛ الشروط في برنامج التمويل مع جهاز تنمية المشروعات."} },
+
+{ id:"e-clearing",
+  ar:{t:"المقاصة الإلكترونية بين الأرصدة الدائنة والمدينة (تعليمات 46 لسنة 2025)",
+      a:"أصدرت مصلحة الضرائب المصرية التعليمات رقم 46 لسنة 2025 بشأن إجراء المقاصة بين الأرصدة الدائنة والمدينة للمسجلين، وفقًا للمادة 50 من القانون 206 لسنة 2020:\n- تمنح التعليمات للمسجل الحق في إجراء مقاصة بين رصيده الدائن الوارد بنموذج (15 فحص) وبين المديونية المستحقة عليه لدى المصلحة.\n- المدة: 20 يوم عمل في الحالات التي سبق فحصها، وبحد أقصى شهرين للحالات التي لم يسبق لها الفحص.\n- الطلب يُقدم على النموذج رقم (1 مقاصة) محددًا به الرصيد الدائن والفترات الخاصة به والمديونيات المراد إجراء المقاصة بشأنها، وتبت المصلحة في الطلب بالقبول أو الرفض خلال المدة نفسها.\n- الميزة الأساسية: المقاصة تجري دون الدخول في إجراءات واشتراطات رد الضريبة الواردة بالقانون، فتوفّر السيولة على المستثمر.\n- وفي بيان 8 أبريل 2026 أعلنت المصلحة تطوير منظومة المقاصة المركزية بما يسمح بإجراء المقاصة الإلكترونية بين الأرصدة.\nملاحظة: المقاصة لا ترد نقدًا؛ تُسدد بها مديونيات قائمة. ورد الضريبة نفسه له مدخل مستقل بمدد أخرى."},
+  en:{t:"Electronic set-off between credit and debit balances (Instruction 46 of 2025)",
+      a:"The Egyptian Tax Authority issued Instruction 46 of 2025 on setting off credit balances against debit balances for registered taxpayers, under Article 50 of Law 206 of 2020:\n- A registered taxpayer may set off the credit balance shown in form 15 (inspection) against amounts due to the Authority.\n- Timing: 20 working days where the taxpayer has been inspected, and at most two months where not.\n- The request is filed on form 1 (set-off), stating the credit balance, its periods and the liabilities to be set off; the Authority decides within the same period.\n- The main gain: the set-off runs without going through the refund conditions in the law, freeing up cash.\n- A 8 April 2026 statement announced the central set-off system being developed to allow this electronically.\nNote: a set-off does not pay cash out; it settles existing liabilities. A refund is a separate entry with its own time limits."},
+  keys:["مقاصة","المقاصة الالكترونية","رصيد دائن","رصيد مدين","نموذج 1 مقاصة","نموذج 15 فحص","تعليمات 46 لسنة 2025","تسوية الارصدة","بدل ما استرد الضريبة","مقاصة ضريبية"],
+  keysEn:["set off","offset credit balance","electronic clearing","form 1 set off","instruction 46 of 2025","credit balance against dues"],
+  src:{law:"تعليمات مصلحة الضرائب المصرية رقم 46 لسنة 2025 بشأن إجراءات المقاصة بين الأرصدة الدائنة والمدينة", art:"التعليمات (وفقًا للمادة 50 من القانون 206 لسنة 2020)", from:"3 ديسمبر 2025", status:"live", verified:"2026-12-18", url:"https://www.eta.gov.eg/sites/default/files/2025-12/instructions.no_.46.of_.2025.pdf", urlLabel:"تعليمات 46 لسنة 2025 (مصلحة الضرائب)", note:"بيان المصلحة بتاريخ 3 ديسمبر 2025 ينشر التعليمات ونصها على موقعها؛ وبيان 8 أبريل 2026 يعلن تطوير المقاصة المركزية إلكترونيًا."} }
+);
+
 /* ---------- كيف بيتكلم الممول فعلًا ----------
    The keys inside each entry above are the words the law uses. A taxpayer does not type those:
    they type «بيتخصم من مرتبي» or «باقي ليا فلوس عندهم». This table adds the everyday Egyptian
@@ -616,7 +705,404 @@ Object.assign(T.en, {
   intro:"Hello. I answer tax and incentive questions from published legal texts only, and every answer carries its law, article and validity date.\n- If a question is not covered, I do not guess: it goes into a local export list with a timestamp, and you can send it yourself.\n- If a rule changed, I show the date it changed.\n- Prototype: not an official product, not affiliated with or endorsed by the Egyptian Tax Authority, and no substitute for it or for your accountant."
 });
 let LANG = (location.hash.match(/lang=(en|ar)/)||[])[1] || "ar";
-const t = k => T[LANG][k];
+/* ---------- register: simplified MSA by default, Egyptian colloquial on request ----------
+   The track requires simplified Modern Standard Arabic as the default answer language, with
+   colloquial as an option. The colloquial bodies are the entries themselves; the MSA bodies live
+   in A_MS below, so both registers carry the same figures and the same articles. */
+const REG_KEY = "muyassir.reg";
+let REG = (location.hash.match(/reg=(ms|eg)/) || [])[1] || "ms";
+try{ const saved = localStorage.getItem(REG_KEY); if(!/reg=/.test(location.hash) && (saved === "ms" || saved === "eg")) REG = saved; }catch(e){}
+const t = k => LANG === "en" ? T.en[k] : (REG === "ms" && T_MS[k]) ? T_MS[k] : T.ar[k];
+function setReg(r){ REG = (r === "eg") ? "eg" : "ms"; try{ localStorage.setItem(REG_KEY, REG); }catch(e){} }
+function arText(e){ return (REG === "ms" && A_MS[e.id]) ? A_MS[e.id] : e.ar.a; }
+/* ---------- the new strings this version adds, in both registers and in English ---------- */
+Object.assign(T.ar, {
+  gWho:"ينطبق على", gDocs:"المستندات المطلوبة", gSteps:"الخطوات",
+  regLabel:"لغة الإجابة", regMs:"فصحى مبسطة", regEg:"عامية مصرية",
+  regHint:"الإجابة الافتراضية بالفصحى المبسطة. تقدر تبدّلها للعامية المصرية من غير ما يتغير أي رقم أو مادة.",
+  voiceBtn:"من مقطع صوتي", voiceConsentBtn:"نزّل أدوات الصوت (52 ميجا)",
+  voiceHint:"مقطع صوتي: القراءة بتحصل على جهازك، والمقطع مش بيتبعت لأي مكان.",
+  voiceMetered:"تحويل الصوت محتاج تنزيل أدوات قرابة 52 ميجا مرة واحدة. اتصالك مش واي فاي، فمش هينزّلها غير لما توافق.",
+  voiceLoading:"بننزّل أدوات الصوت", voiceReading:"بنحوّل الصوت على جهازك",
+  voiceExp:"تحويل الصوت تجريبي، وأضعف حاجة فيه الأرقام. راجع النص قبل ما تسأل.",
+  voiceDigits:"النص اللي طلع من الصوت فيه أرقام. تحويل الصوت بيغلط في الأرقام أكتر من أي حاجة تانية، فراجع كل رقم وعدّله قبل ما تسأل.",
+  voiceConfirm:"راجعت النص والأرقام اللي طلعت من المقطع وعدّلتها.",
+  voiceNoText:"مفيش كلام واضح في المقطع.", voiceErr:"حصلت مشكلة في تحويل الصوت. جرّب مقطع أوضح أو اكتب السؤال.",
+  voiceLong:"المقطع أطول من دقيقة، وهنحوّل أول دقيقة بس. اقسم السؤال لو أطول من كده.",
+  voiceSlow:"التحويل بياخد وقت على الموبايل — استنى شوية.",
+  voiceNumbers:"الأرقام اللي اتسمعت"
+});
+Object.assign(T.en, {
+  gWho:"Applies to", gDocs:"Documents required", gSteps:"Steps",
+  regLabel:"Answer language", regMs:"Simplified MSA", regEg:"Egyptian colloquial",
+  regHint:"Answers are in simplified Modern Standard Arabic by default. Switching to Egyptian colloquial changes no figure and no article.",
+  voiceBtn:"From a voice clip", voiceConsentBtn:"Download the voice tools (52 MB)",
+  voiceHint:"Voice clip: the transcription happens on your device and the clip is never sent anywhere.",
+  voiceMetered:"Transcribing voice needs a one-time download of about 52 MB. You are not on wifi, so it will not download unless you agree.",
+  voiceLoading:"Downloading the voice tools", voiceReading:"Transcribing on your device",
+  voiceExp:"Voice transcription is experimental, and digits are its weakest part. Check the text before you ask.",
+  voiceDigits:"This transcript contains numbers. Transcription is least accurate on digits, so check and fix every number before you ask.",
+  voiceConfirm:"I checked and corrected the text and numbers from the clip.",
+  voiceNoText:"No clear speech was found in the clip.", voiceErr:"Something went wrong transcribing the clip. Try a clearer recording or type the question.",
+  voiceLong:"The clip is longer than a minute, so only the first minute is transcribed. Split a longer question.",
+  voiceSlow:"Transcription takes a while on a phone - give it a moment.",
+  voiceNumbers:"numbers heard"
+});
+/* ---------- MSA overrides for the interface strings that were written colloquially ---------- */
+const T_MS = {
+  sub:"مساعد التيسيرات الضريبية — كل إجابة مربوطة بنص قانوني منشور وتاريخ سريان",
+  sideNote:"يجيب النظام من قاعدة معرفة منسوخة يدويًا من نصوص منشورة، ولا يولّد نصًا قانونيًا من عنده. وكل سؤال خارج التغطية يُسجل في قائمة تصدير محلية بدل أن يخمّن.",
+  sideTry:"جرّب هذه", sideGap:"حالات مقصودة للعرض",
+  gapNote:"اسأل سؤالًا خارج التغطية أو عن قانون أُلغي، ولاحظ الفرق بين الإجابة الموثقة والتحويل.",
+  confHigh:"مطابقة قوية للسؤال", confMid:"مطابقة متوسطة",
+  declineT:"لا توجد إجابة موثقة لهذا السؤال",
+  declineBody:"قاعدة المعرفة تضم 24 مدخلًا موثقًا فقط، وهذا السؤال خارجها. لن أخمّن ولن أؤلّف نصًا قانونيًا.",
+  declineMaybe:"قد تقصد أحد هذه:", declineNote:"ما يحدث هنا تصدير محلي على جهازك: يُسجل السؤال في تبويب «تصدير الأسئلة» عندك فقط، ولا إرسال تلقائي ولا طابور موظفين متصل. وإذا قررت إرساله فأنت تختار المستلم وتضغط إرسال من بريدك أو واتساب.",
+  clarifyT:"السؤال ينطبق على أكثر من مدخل — أيها تقصد؟",
+  privNote:"لا تكتب رقمًا قوميًا ولا رقم تسجيل ضريبي ولا أي بيانات شخصية — التطبيق يرفض الأسئلة التي تحوي أرقامًا كهذه.",
+  privBody:"مُيَسِّر لا يعالج بيانات شخصية مثل الرقم القومي أو رقم التسجيل الضريبي أو رقم الموبايل أو البريد، فحُجب السؤال قبل أن يصل إلى الموديل أو يُسجل أو يُصدَّر. اكتب سؤالك دون هذه البيانات.",
+  hoIntro:"الأسئلة التي لا يجد لها مُيَسِّر إجابة موثقة تُسجل هنا على جهازك في قائمة تصدير تتحكم فيها أنت — لا طابور موظفين ولا اتصال بسيرفر. يمكنك تنزيلها أو إرسالها بنفسك.",
+  hoEmpty:"لا أسئلة محوّلة حتى الآن.",
+  hoSendNote:"المستلم تختاره أنت: محاسبك أو مكتب الضرائب الذي تتعامل معه. والتطبيق لا يرسل شيئًا إلى أي سيرفر؛ الإرسال يحدث من بريدك أو واتساب عندما تضغط أنت.",
+  ocrHint:"قراءة الصور تجريبية: اقرأ سؤالًا من صورة أو لقطة شاشة — القراءة تحدث على جهازك، والصورة لا تُرسل إلى أي مكان.",
+  ocrMetered:"قراءة الصور تحتاج تنزيل أدوات قرابة 15 ميجا مرة واحدة. اتصالك ليس واي فاي، فلن تُنزَّل إلا بموافقتك.",
+  ocrLoading:"جارٍ تنزيل أدوات القراءة", ocrReading:"جارٍ قراءة الصورة على جهازك",
+  ocrExp:"قراءة الصور تجريبية، وأدق ما فيها ما زال النص المكتوب. راجع النص الناتج قبل أن تسأل.",
+  ocrDigits:"هذا النص ضمّ أرقامًا عربية فحُوّلت إلى أرقام إنجليزية (0-9). قراءة الأرقام من الصور غير دقيقة، فراجع كل رقم وعدّله قبل أن تسأل.",
+  ocrConfirm:"راجعت الأرقام في النص وعدّلتها. (في اختبارنا قرأ القارئ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام أضعف ما فيه.)",
+  ocrNoText:"لا يوجد نص واضح في الصورة.", ocrErr:"حدثت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
+  revIntro:"يفتح الموظف هنا ملف التصدير الذي نزّله الممول، ويحدد حالة كل سؤال، ويرفق إجابة موثقة من قاعدة المعرفة، ويكتب ملاحظته، ثم ينزّل ملف الرد. ويفتح الممول الملف نفسه من تبويب «تصدير الأسئلة» فيرى الإجابة بسندها. كل ذلك على الجهاز — لا سيرفر.",
+  revNoServer:"ما لا يمكن دون سيرفر: طابور مشترك بين الموظفين، وتوزيع الأسئلة، وتسجيل من رد ومتى، وإشعار الممول بوصول الرد. أما ما يعمل هنا فكله محلي.",
+  statsLocalOnly:"هذا العدّاد على هذا الجهاز فقط، مجهول ولا يحوي نص السؤال. يمكنك تصديره ودمج ملفات أجهزة أخرى هنا.",
+  intro:"أهلًا. أنا مُيَسِّر — أجيب عن أسئلة الضرائب والتيسيرات من نصوص قانونية منشورة فقط، وكل إجابة معها قانونها ومادتها وتاريخ سريانها.\n- إذا لم يكن السؤال مغطى فلن أخمّن: يُسجل في قائمة تصدير محلية مع وقت السؤال، ويمكنك إرساله بنفسك.\n- وإذا تغيّر قانون بيّنت التاريخ الذي تغيّر فيه الحكم.\n- نسخة تجريبية: ليست منتجًا رسميًا، ولا تابعة لمصلحة الضرائب المصرية ولا معتمدة منها، وليست بديلًا عنها ولا عن محاسبك.",
+  foot1:"يجيب مُيَسِّر من نصوص قانونية منشورة فقط، وكل إجابة معها قانونها ومادتها وتاريخ سريانها. والنظام ليس استشارة ضريبية وليس بديلًا عن مصلحة الضرائب المصرية؛ والمبلغ النهائي المستحق يتحدد على إقرارك وفي مأموريتك.",
+  calcNote:"الحاسبة لا تفسّر قانونًا، بل تطبق الأرقام المنشورة في المواد المذكورة تحت كل حاسبة: شرائح المادة 8، ونسب المادة 10 من القانون 6 لسنة 2025، وسعر المادة 3 من قانون القيمة المضافة. وكل بند غير داخل في الحساب مذكور تحت كل نتيجة لتعرف حدود الرقم.",
+  calcSide:"السؤال المتكرر من أصحاب المشروعات الصغيرة ليس «ما القانون؟» بل «كم عليّ؟». والحاسبة تربط الرقم بالنص، فيتأكد الممول أو الموظف من مصدر كل خانة.",
+  srcIntro:"نُسخت القاعدة من النصوص المنشورة في الجريدة الرسمية وموقع مصلحة الضرائب المصرية. وكل مدخل مسجل بمدة سريانه وبتاريخ التحقق الذي روجع فيه، لأن المداخل تستند إلى نسخ مختلفة من النصوص. والمدخل الملغى يظهر بلون مختلف مع تاريخ انتهاء سريانه بدل أن يُحذف.",
+  notMineWhy:"الإجابة الموثقة التي ظهرت لا تطابق سؤالي.",
+  ex1:"ضريبة مشروع صغير حجم أعماله 800 ألف",
+  ph:"اسأل عن ضريبة أو حافز… مثال: ضريبة مشروع صغير حجم أعماله 800 ألف"
+};
+
+/* MSA bodies (register "ms"). Same figures, same articles, same limits as the colloquial body. */
+const A_MS = {
+"salary-brackets":"تُحسب ضريبة المرتبات على صافي الدخل السنوي بعد الإعفاء الشخصي، وتُطبَّق الشرائح بالتدريج لا كنسبة واحدة على كل المبلغ.\n- الإعفاء الشخصي: 20,000 جنيه سنويًا (المادة 13 بند 1).\n- من 1 إلى 40,000 جنيه: 0%.\n- من 40,000 إلى 55,000: 10%.\n- من 55,000 إلى 70,000: 15%.\n- من 70,000 إلى 200,000: 20%.\n- من 200,000 إلى 400,000: 22.5%.\n- أكثر من 400,000: 25%، ولمن يزيد دخله على 1,200,000: 27.5% على الزيادة.\n- يُقرَّب صافي الدخل السنوي إلى أقرب 10 جنيهات أدنى.\nملاحظة: فوق 600,000 جنيه صافي دخل، تنتقل المادة 8 إلى جدول آخر: لكل شريحة دخل عمود يخصم الشرائح الأدنى تدريجيًا، وفوق 1,200,000 تكون الزيادة بنسبة 27.5%. الحاسبة هنا تعمل حتى 600,000 جنيه، وفوق ذلك تسأل بدل أن تضع رقمًا.",
+"annual-return":"يُقدَّم الإقرار السنوي قبل أول أبريل من السنة التالية لانتهاء الفترة الضريبية للأشخاص الطبيعيين، وقبل أول مايو أو خلال أربعة أشهر من نهاية السنة المالية للأشخاص الاعتبارية.\n- فترة 2026 (1 يناير – 31 ديسمبر 2026): آخر موعد للأفراد 31 مارس 2027، وللشركة التي تنتهي سنتها المالية في 31 ديسمبر 30 أبريل 2027.\n- لا إقرار مطلوب إذا كان الدخل مرتبات فقط، أو إيرادات ثروة عقارية في حدود الشريحة المعفاة، أو كليهما معًا في هذا الحد.\n- يُقدَّم الإقرار على النموذج المعد (نموذج 27 للأفراد) عبر البوابة الإلكترونية للمصلحة.",
+"payroll-declaration":"على أصحاب الأعمال والملتزمين بدفع إيرادات خاضعة للضريبة على المرتبات، بمن فيهم الشركات والمشروعات، تقديم إقرار ربع سنوي (المادة 31 بند ب من قانون الإجراءات الضريبية الموحد).\n- يُقدَّم الإقرار على النموذج رقم (4 مرتبات) عبر البوابة الإلكترونية للمصلحة، ويبيّن عدد العاملين وبياناتهم كاملة وإجمالي المرتبات المنصرفة خلال الأشهر الثلاثة السابقة، ومعه ما يفيد سداد الضريبة المستحقة وفقًا للائحة التنفيذية.\n- صاحب العمل مسؤول مسؤولية كاملة عما يقدمه، ويسجل على البوابة ويحصل على كلمة مرور.\n- المواعيد التفصيلية للسداد الشهري وطريقة حساب الخصم لكل شهر ترجع إلى اللائحة والقرارات المنفذة؛ ومن يحتاج تاريخًا محددًا لشهر معيّن يُحوَّل إلى موظف.",
+"sme-simplified":"يجوز للمشروعات التي لا يزيد حجم أعمالها السنوي على 20 مليون جنيه، بما فيها الأنشطة المهنية المسجلة وغير المسجلة، أن تطلب الاستفادة من القانون 6 لسنة 2025، وتكون ضريبة الدخل نسبة من حجم الأعمال لا من الربح:\n- أقل من 500 ألف جنيه: 0.4%.\n- من 500 ألف إلى أقل من 2 مليون: 0.5%.\n- من 2 مليون إلى أقل من 3 مليون: 0.75%.\n- من 3 مليون إلى أقل من 10 مليون: 1%.\n- من 10 مليون إلى 20 مليون: 1.5%.\nومعه: لا خصم ولا دفعات مقدمة تحت حساب الضريبة (م 11)، وإقرار سنوي على نموذج مستقل وإقرار القيمة المضافة كل ثلاثة أشهر (م 12)، وإعفاء من إمساك الدفاتر مع الالتزام بالنظم المبسطة (م 13)، وإعفاء من رسم تنمية الموارد المالية وضريبة الدمغة ورسوم التوثيق لعقود التأسيس (م 7)، وإعفاء الأرباح الرأسمالية على التصرف في الأصول الثابتة (م 8)، وعدم خضوع توزيعات الأرباح لضريبة التوزيعات (م 9).\n- شرط الاستفادة: تقديم الإقرارات في مواعيدها والانضمام إلى منظومة الفاتورة أو الإيصال الإلكتروني (م 3)، ولا يجوز العدول قبل خمس سنوات (م 5).\n- مستثنى: أنشطة الاستشارات المهنية التي تحصل على 90% من أعمالها على الأقل من شخص أو شخصين، وتقسيم النشاط بغير مبرر اقتصادي (م 4).\n- إذا تجاوز حجم الأعمال 20 مليون جنيه بنسبة لا تزيد على 20% مرة واحدة، تبقى النسبة 1.5%، وإذا زادت النسبة أو تكرر التجاوز تنتهي الاستفادة من السنة التالية.",
+"sme-old-flat":"كان النظام السابق يحدد مبلغ ضريبة قطعيًا حسب حجم الأعمال: 1,000 جنيه لأقل من 250 ألفًا، و2,500 جنيه من 250 ألفًا إلى أقل من 500 ألف، و5,000 جنيه من 500 ألف إلى أقل من مليون.\nوكان ذلك في المواد 85 و86 و87 والمواد 93–99 من قانون تنمية المشروعات 152 لسنة 2020، وأُلغيت بالمادة 15 من القانون 6 لسنة 2025 الذي يعمل من 1 مارس 2025. أي أن المبالغ القطعية لم تعد سارية من ذلك التاريخ، وينطبق نص القانون 6 لسنة 2025 على حجم الأعمال متى طلب المشروع الاستفادة.\nوللفترات السابقة معالجة انتقالية في المادة الرابعة من القانون 151 لسنة 2026 تربط الضرائب غير النهائية للمنشآت التي يقل رقم أعمالها عن 10 مليون جنيه عن الفترات الضريبية التي تبدأ من 1 يناير 2023 حتى ما قبل مارس 2025 (لا من 2022، وقد صُحّح هذا التاريخ باستدراك الجريدة الرسمية عدد 32 مكرر في 8 أغسطس 2026). وليست الأرقام كلها قطعية: فالمشروعات التي يصل حجم أعمالها إلى مليون جنيه تُحاسب بالمبالغ القطعية السابقة (1,000 / 2,500 / 5,000)، والتي بين مليون و10 مليون تُحاسب بنسبة من حجم الأعمال: 0.5% من مليون إلى أقل من 2 مليون، و0.75% من 2 إلى أقل من 3 مليون، و1% من 3 إلى 10 مليون. أي أن سؤال ضريبة 2023 يختلف عن سؤال ضريبة 2026.",
+"settle-unregistered":"صدر القانون 5 لسنة 2025 لمن يزاول نشاطًا دون تسجيل ضريبي، وبدأ سريانه في 13 فبراير 2025، أي اليوم التالي لنشره في الجريدة الرسمية عدد 6 مكرر (و) بتاريخ 12 فبراير 2025 (م 11).\n- م 2: لا محاسبة ضريبية لغير المسجلين عن الفترات السابقة على 13 فبراير 2025 (ضريبة دخل، وقيمة مضافة، ودمغة، ورسم تنمية موارد مالية)، ويُحسب هذا التاريخ بداية لمزاولة النشاط حكمًا في تطبيق قانوني الدخل والقيمة المضافة. بشروط: تقديم طلب التسجيل خلال ثلاثة أشهر من تاريخ العمل بالقانون، وألا تكون المصلحة قد بدأت إجراءات ضد طالب التسجيل قبل ذلك التاريخ، وتقديم كل مستندات التسجيل على المنظومات الإلكترونية.\n- م 3: من لم يقدم إقرارات عن أي فترة من 2020 حتى ما قبل 13 فبراير 2025 يجوز له تقديمها، ومن قدم يجوز له تقديم إقرارات معدلة، دون مقابل تأخير ولا ضريبة إضافية عن الفترة بين الإقرار الأصلي والمعدل، بشرط التقديم خلال ستة أشهر من تاريخ العمل بالقانون.\n- م 4–7 (وكلها عن فترات انتهت قبل 1 يناير 2020): من كان لديه فحص تقديري جاز له طلب إنهاء المنازعة مقابل 30% من الضريبة المستحقة بواقع الإقرار المقدم، أو قيمة الضريبة بواقع آخر اتفاق سابق مضافًا إليها 40% في حالات عدم تقديم الإقرار أو تقديمه بغير ضريبة مستحقة أو منتهيًا بخسائر؛ ومن كان لديه فحص جاز له طلب إنهاء المنازعة مقابل التجاوز عن 100% من مقابل التأخير والضريبة الإضافية والمبالغ الإضافية بشرط سداد أصل دين الضريبة كاملًا خلال ثلاثة أشهر من تقديم الطلب. وكان ذلك كله مشروطًا بتقديم الطلب في الميعاد أدناه، ولم يعد متاحًا الآن.\nالمواعيد: ثلاثة أشهر من 13 فبراير 2025، مُدّت مرة واحدة بقرار وزير المالية 167 لسنة 2025 ثلاثة أشهر أخرى، من 13 مايو 2025 إلى 12 أغسطس 2025، وشمل القرار ميعاد طلب التسجيل في م 2 وميعاد طلبات إنهاء المنازعة في م 6. ولا يسمح القانون بمد آخر.\nأي أن المواعيد أُغلقت: من سجل وسوّى في الميعاد ثبت حقه، ومن لم يدخل في الميعاد لم يبقَ له نصيب من هذا القانون. وتنص المادة 8 على أن إنهاء المنازعة لا يرد ما دُفع سابقًا.\nويبقى مفتوحًا: الانضمام إلى النظام المبسط بالقانون 6 لسنة 2025 (حجم أعمال حتى 20 مليون جنيه) بلا مدة، والنسب المخفضة تبدأ من تاريخ الانضمام، أما العفو عن الفترات السابقة على الانضمام فكان مشروطًا بالتسجيل حتى 12 أغسطس 2025، وهو غير متاح الآن.",
+"corporate-rate":"السعر العام على صافي أرباح الأشخاص الاعتبارية 22.5% من صافي الأرباح السنوية، ويُقرَّب وعاء الضريبة إلى أقرب 10 جنيهات أدنى (المادة 49).\n- استثناءات بسعر 40%: هيئة قناة السويس، والهيئة المصرية العامة للبترول، والبنك المركزي.\n- شركات البحث عن البترول والغاز وإنتاجها: 40.55%.\n- وإذا كانت الشركة داخل النظام المبسط بالقانون 6 لسنة 2025، فالضريبة نسبة من حجم الأعمال لا 22.5% على الربح.",
+"vat-rate":"السعر العام 14% على السلع والخدمات (من العام المالي 2017/2018، وكان 13% في 2016/2017).\n- استثناء: 5% على الآلات والمعدات المستخدمة في إنتاج سلعة أو أداء خدمة، ما عدا الأتوبيسات وسيارات الركوب، والأجهزة المستخدمة في الأغراض الطبية في حكمها.\n- التصدير: صفر% بشروط وأوضاع اللائحة التنفيذية.\n- وفي الجدول المرافق للقانون سلع وخدمات بسعر خاص (ضريبة الجدول)، فيجب مراجعة بندها قبل الحساب.",
+"vat-machinery-postponement":"أضاف القانون 149 لسنة 2026 مادة 28 مكررًا إلى قانون القيمة المضافة 67 لسنة 2016: يُعلَّق أداء الضريبة المستحقة على الآلات والمعدات والأجهزة الطبية الواردة من الخارج أو المشتراة من السوق المحلية للمصانع والوحدات الإنتاجية لاستخدامها في الإنتاج الصناعي، لمدة سنة من تاريخ الإفراج عنها جمركيًا أو الشراء من السوق المحلية.\n- للمصلحة مد المدة لأسباب مبررة تقبلها، لمدة أو مدد أخرى بحد أقصى ثلاث سنوات في مجموعها.\n- وإذا ثبت للمصلحة أنها استُخدمت في الإنتاج الصناعي خلال هذه المدة، أُعفيت من الضريبة.\n- وفي هذه الحالة يُحظر على المنتج الصناعي التصرف فيها في غير الأغراض التي أُعفيت من أجلها خلال الخمس سنوات التالية للإعفاء، قبل إخطار المصلحة وسداد الضريبة المستحقة على حالتها وقيمتها والفئة السارية في تاريخ السداد.\n- وإذا انقضت المدة دون استخدام في الإنتاج الصناعي، وجبت الضريبة والضريبة الإضافية من تاريخ الإفراج الجمركي أو الشراء حتى تاريخ السداد.\n- والأجهزة المستخدمة في الأغراض الطبية في حكم الأجهزة الطبية في تطبيق المادة.\n- والسعر المطبق أصلًا 5% على الآلات والمعدات والأجهزة الطبية المستخدمة في إنتاج سلعة أو أداء خدمة، ما عدا الأتوبيسات وسيارات الركوب (م 3/1).\nملاحظة: تحدد اللائحة التنفيذية القواعد والإجراءات التفصيلية.",
+"vat-refund-balance":"يجوز طلب استرداد الرصيد الدائن (الضريبة المدفوعة بالزيادة على المستحق) بعد مرور أكثر من أربع فترات ضريبية متتالية عليه (م 30 — الفقرة الأولى — بند 3 من قانون القيمة المضافة 67 لسنة 2016، كما استُبدل بالقانون 149 لسنة 2026).\n- استثناء: رصيد المكلفين من المشروعات الخاضعة لقانون 6 لسنة 2025 (التي لا يتجاوز حجم أعمالها السنوي 20 مليون جنيه) يكفي لاسترداده مرور أكثر من ثلاثة أشهر عليه.\n- أي أن ميعاد استرداد رصيد المشروع الصغير الداخل في هذا القانون أقصر من غيره.\nملاحظة: المستندات وإجراءات طلب الاسترداد التفصيلية في قرارات الوزير واللائحة.",
+"vat-registration":"إذا بلغ إجمالي مبيعاتك من السلع والخدمات الخاضعة للضريبة والمعفاة منها 500 ألف جنيه خلال اثني عشر شهرًا، وجب التقدم إلى المصلحة بطلب تسجيل خلال 30 يومًا من تاريخ بلوغ الحد.\n- المستورد والمصدر ووكيل التوزيع يسجل مهما كان حجم معاملاته.\n- والشخص الطبيعي غير الممارس لنشاط بيع سلعة أو أداء خدمة غير ملزم بالتسجيل إذا بلغ الحد.\n- ويجوز بقرار من الوزير تعديل حد التسجيل.",
+"dividends":"تخضع توزيعات الأرباح لضريبة 10% دون خصم أي تكاليف، وتنزل إلى 5% إذا كانت الأوراق المالية مقيدة في بورصة الأوراق المالية المصرية (المادة 56 مكررًا كما استُبدلت بالقانون 151 لسنة 2026).\n- التوزيعات في صورة أسهم مجانية غير خاضعة.\n- ويحجز الموزع الضريبة ويوردها إلى الإدارة المركزية للخصم والتحصيل خلال خمسة أيام عمل من بداية الشهر التالي لشهر التحصيل.\n- وتُعد أرباح المنشأة الدائمة لغير المقيم موزعة حكمًا خلال 60 يومًا من ختام السنة المالية.",
+"realestate":"من 29 يوليو 2026 أُقرت ضريبة 2.5% على إجمالي قيمة التصرف في العقارات المبنية أو الأراضي المعدة للبناء، مهما تعددت التصرفات، سواء كانت العقود مشهرة أو غير مشهرة (قانون 151 لسنة 2026، المادة 42 — وردت في النص المنشور برقم 43 وصُحّح ترقيمها باستدراك الجريدة الرسمية عدد 32 مكرر في 8 أغسطس 2026).\n- الخاضع للضريبة: البيع أو الوصية أو التبرع أو الهبة لغير الأصول والأزواج والفروع، أو تقرير حق انتفاع، أو تأجير لمدة تزيد على 50 سنة. أما التصرف للأصول أو الأزواج أو الفروع فغير خاضع.\n- وتسري على تصرف الوارث في العقارات التي آلت إليه بالميراث.\n- ويلتزم بها المتصرف خلال 60 يومًا من تاريخ التصرف، ويسري مقابل التأخير من اليوم التالي لانتهاء المدة.\n- غير خاضع: البيوع الجبرية الإدارية أو القضائية، ونزع الملكية للمنفعة العامة أو للتحسين، والتبرع للحكومة ووحدات الإدارة المحلية والأشخاص الاعتبارية العامة والمشروعات ذات النفع العام. والقرى مستثناة.\n- وتقديم العقار حصة عينية في شركة مساهمة مستثنى بشرط عدم التصرف في الأسهم المقابلة خمس سنوات.\n- وتُحدد القيمة بما هو مدرج بعقد التصرف، والعبء على المصلحة إذا لم يكن ملتزمًا بالقيمة.",
+"investment":"للمشروعات التي تقام بعد العمل بالقانون وتتفق مع الخريطة الاستثمارية حافز استثماري يُخصم من صافي الأرباح الخاضعة للضريبة:\n- القطاع (أ) — المناطق الأكثر احتياجًا للتنمية: خصم 50% من التكاليف الاستثمارية.\n- القطاع (ب) — باقي الجمهورية لأنشطة محددة، منها المشروعات المتوسطة والصغيرة وكثيفة العمالة والطاقة الجديدة والمتجددة والمشروعات التصديرية وصناعات محددة: خصم 30%.\n- ولا يزيد الحافز على 80% من رأس المال المدفوع حتى بدء النشاط، ولا تزيد مدة الخصم على سبع سنوات من بدء مزاولة النشاط.\n- بشرط: شركة أو منشأة جديدة تُؤسس خلال ثلاث سنوات من العمل باللائحة (يجوز مدها لمدد مجموعها تسع سنوات)، وحسابات منتظمة، وعدم استخدام أصول منشأة قائمة أو تصفيتها من أجل المشروع الجديد.\n- وفي المادة 11 مكررًا حافز نقدي من 35% إلى 55% من الضريبة المسددة لأنشطة صناعية تحددها قرارات مجلس الوزراء، بشرط تمويل بالنقد الأجنبي من الخارج بنسبة 50% على الأقل وبدء النشاط خلال ست سنوات.",
+"tax-card":"تصدر مأمورية الضرائب البطاقة الضريبية للممول المسجل خلال خمسة أيام عمل من الطلب، ومدة سريانها خمس سنوات من تاريخ الإصدار، وللممول حق التجديد أو استخراج بدل فاقد أو تالف.\n- ولا تتعامل معه جهة حكومية أو غير حكومية إلا بالبطاقة الضريبية أو شهادة التسجيل، وقد أصبحت البطاقة ضمن إجراءات التأسيس أو الترخيص بمزاولة النشاط أو تجديده.\n- وتُصدر شهادة التسجيل خلال خمسة أيام عمل من التسجيل.\n- ومن 29 يوليو 2026 (القانون 150 لسنة 2026) صار للمصلحة أن تمنح، بناءً على طلب الممول، بطاقة ضريبية مؤقتة لمدة ثمانية أشهر لأغراض استكمال إجراءات تأسيس النشاط وترخيصه (المادة 27 مكررًا). ولا يجوز استخدام البطاقة المؤقتة في إصدار فواتير أو إيصالات إلكترونية، وتُوفى المستحقات للمصلحة خلال مدة سريانها من تاريخ انتهاء صلاحيتها.",
+"einvoice":"يستحق الممول من الأشخاص الطبيعيين حافزًا لا يجاوز 5% من الضريبة المستحقة سنويًا إذا قدم فواتير وإيصالات إلكترونية (المادة 149، سارية من 16 يونيو 2023 بالقانون 30 لسنة 2023).\n- ويصدر وزير المالية الضوابط والإجراءات التنفيذية، فالنسبة الفعلية وطريقة الصرف يتحددان بالقرار.\n- ومن القانون نفسه: يجب تأييد التكاليف والمصروفات بفاتورة إلكترونية من يوليو 2023، وبإيصال إلكتروني من يناير 2025، ويجوز للوزير مد المهلتين سنة.",
+"objection":"إذا أُخطرت المصلحة بربط الضريبة تقديرًا أو تعديلًا، جاز الاعتراض عليه خلال 30 يومًا من تاريخ العلم به (المادة 55).\n- ويُقدَّم الاعتراض على النموذج المعد، أصلًا وثلاث صور، إلى المأمورية المختصة أو عبر المنظومة الإلكترونية للمصلحة، ويجب أن يشتمل على كل أوجه الخلاف وأسبابها الموضوعية؛ والاعتراض الذي لا يبين أوجه الخلاف لا يُعد اعتراضًا (المادة 56).\n- وتحيله المأمورية إلى اللجنة الداخلية المختصة، التي تحدد جلسة خلال 30 يومًا من تقديمه وتُخطرك بخطاب مسجل أو بوسيلة إلكترونية لها حجية في الإثبات.\n- وترسل المأمورية الملف والأوراق والمستندات ومذكرة بالرد خلال 15 يومًا، وتفصل اللجنة خلال 60 يومًا من استلام الملف والمذكرة، ويجوز مدها مرة واحدة لمدة مماثلة إذا كانت الأسباب جدية.\n- وإذا وُقع الحجز، جاز الطعن في قرار المصلحة أو قرار اللجنة خلال 60 يومًا من تاريخ توقيع الحجز.\n- والثلاثون يومًا ميعاد سقوط: فالاعتراض الذي لا يُقدَّم في موعده يجعل الربط نهائيًا.\nملاحظة: النماذج والقرارات المنظمة للاعتراضات تتغير، فتحقق من أي تاريخ في ملفك مع مأموريتك أو محاسبك.",
+"tax-refund":"إذا دفعت ضريبة أكثر من المستحق، وجب على المصلحة ردها في الحالات التي يحددها قانون الضريبة، ويكون الرد خلال 45 يومًا من طلب رد مشفوع بالمستندات التي يوجبها القانون (المادة 53).\n- وإذا تأخر الرد عن 45 يومًا، استحق مقابل تأخير يُحسب على الرصيد الدائن بسعر الائتمان والخصم المعلن من البنك المركزي في أول يناير السابق لاستحقاق الرد مضافًا إليه 2%، دون كسور الشهر والجنيه، وفقًا لقواعد تصدر بقرار من الوزير.\n- وإذا زادت الضريبة المحتجزة أو المحصلة على المستحق بإقرارك، يُخصم الزائد من مستحقات سابقة، وإذا لم توجد، ردته المصلحة إلا إذا طلبت كتابةً إبقاءه لمواجهة مستحقات مستقبلية (المادة 32).\nملاحظة: خطوات ومستندات طلب الرد التفصيلية في قرارات الوزير؛ ولملف قديم أو كبير يُحوَّل السؤال إلى موظف.",
+"assessment-limit":"لا يجوز للمصلحة أن تُقدّر الضريبة أو تعدلها بعد مضي خمس سنوات من نهاية المدة التي يحددها القانون لتقديم الإقرار عن تلك الفترة الضريبية، وتكون المدة ست سنوات في حالات التهرب (المادة 44).\n- وتنقطع المدة بأي سبب من الأسباب الواردة في القانون المدني، أو بإخطار بربط الضريبة، أو بتنبيه الممول بالسداد، أو بالإحالة إلى لجان الطعن.\n- أي أن الفترة الضريبية التي انقضت مدتها دون تقدير أو إخطار أو تنبيه أو إحالة لا يجوز للمصلحة تقديرها بعدها.\nملاحظة: تسري المدة من نهاية مدة تقديم الإقرار عن تلك الفترة لا من الفترة نفسها؛ وإذا كان الملف يشمل إخطارات سابقة فتحقق من التواريخ مع مأموريتك.",
+"no-dues":"يجوز لك أن تطلب من المصلحة شهادة بأنه لا مستحقات عليك، وعليها إصدارها خلال 40 يومًا من الطلب بعد التحقق من عدم وجود مستحقات (المادة 50).\n- وتجري المقاصة بقوة القانون بين ما هو مستحق لك وما هو مستحق عليك بمقتضى أي قانون ضريبي تطبقه المصلحة أو أي جهة إدارية تابعة لوزارة المالية.\n- ولا يجوز للوحدات الحكومية ووحدات الإدارة المحلية والهيئات العامة وشركات القطاع العام وشركات قطاع الأعمال العام أن تصرف لك أي مبالغ قبل التحقق من عدم وجود مستحقات ضريبية أو غيرها عليك.\n- أي أنه إذا كانت هناك مستحقات لا تُصدر الشهادة حتى تُسدد أو تُقاص، فهي إثبات لعدم وجود مستحقات وليست طريقًا للتهرب من السداد.",
+"dispute-settlement":"إذا كان بينك وبين المصلحة نزاع — أمام محاكم أي درجة، أو لجان الطعن أو التوفيق أو التظلم — جاز إنهاؤه بالاتفاق بدل التقاضي، والمهلة مفتوحة حتى 31 ديسمبر 2026.\n- جدّد القانون 152 لسنة 2026 العمل بالقانون 79 لسنة 2016 (إنهاء المنازعات الضريبية) حتى 31 ديسمبر 2026، وتستمر اللجان المشكلة بمقتضاه: تنظر الطلبات التي لم يُفصل فيها وتقبل طلبات جديدة حتى ذلك التاريخ.\n- ويُقدَّم الطلب إلى المصلحة على النموذج الذي يحدده وزير المالية، مبينًا فيه موضوع النزاع ورقم الدعوى أو طلب التوفيق أو التظلم أو الطعن وأسبابه، ومشفوعًا بصور المستندات المؤيدة.\n- وتقيده المصلحة وتحيله إلى اللجنة خلال أسبوع على الأكثر، وتفصل اللجنة خلال 30 يومًا على الأكثر في جدية الطلب، ثم يُخطر بذلك المحكمة أو اللجنة.\n- ويوقف الإخطار الدعوى أو الطعن بقوة القانون ثلاثة أشهر من اليوم التالي لانتهاء مدة الخمسة أيام، ويتجدد تلقائيًا ثلاثة أشهر أخرى إلا إذا أخطرت المصلحة بعدم الوصول إلى اتفاق.\n- وتصدر اللجنة توصية تُعرض عليك خلال خمسة أيام، وإذا قبلتها كتابةً خلال الخمسة أيام التالية أُثبتت في محضر يُعرض على وزير المالية أو من يفوضه، ويكون لها بعد الاعتماد قوة السند التنفيذي ويُنهى النزاع بقوة القانون. وإذا رفضت أو لم ترد، تستأنف الدعوى سيرها.\n- ويجب أن يكون النزاع ناشئًا عن تطبيق القوانين التي تختص بها المصلحة: ضريبة الدخل والقيمة المضافة وغيرها، والضريبة العقارية.\nملاحظة: هذا إنهاء لنزاع قائم بالاتفاق، وليس مدًا لميعاد الاعتراض، ولا ينص النص على إعفاء تلقائي من الغرامات — الشروط تأتي من توصية اللجنة وقواعد وزير المالية.",
+"listed-shares":"من 29 يوليو 2026 (القانون 151 لسنة 2026) تُعفى الأرباح الرأسمالية من التصرف في الأوراق المالية المقيدة في بورصة الأوراق المالية المصرية من ضريبة الدخل (المادة 50 بند 7 المضافة).\n- ويشمل الإعفاء الأرباح الرأسمالية من التصرف في الأوراق المالية المقيدة، مع عوائد السندات غير الحكومية المقيدة في البورصات المصرية.\n- ولا يجوز خصم الخسائر من هذا التصرف من الأرباح ولا ترحيلها لسنوات تالية (المادة 31 بند 7).\n- والاستثناء: إذا ترتب على التصرف في الأوراق المالية المقيدة شطب أسهم الشركة من البورصة، خرجت هذه الأرباح عن الإعفاء.\n- وللفترات السابقة: تجاوز القانون نفسه عن ضريبة الأرباح الرأسمالية المستحقة على التصرف في الأسهم المقيدة بين 16 يونيو 2023 و29 يوليو 2026 (المادة 5)، فما لم يُسدد عن تلك الفترة يكون متجاوزًا عنه.\nملاحظة: هذا خاص بالأوراق المالية المقيدة في البورصة فقط. أما التصرف في أسهم أو حصص شركة غير مقيدة فله حكم آخر وليس داخل هذا المدخل، ودمغة تنفيذ التداول نفسه منفصلة (انظر مدخل دمغة تداولات البورصة).",
+"egx-stamp":"من 29 يوليو 2026 تُفرض دمغة على إجمالي عمليات بيع الأوراق المالية المقيدة في بورصة الأوراق المالية المصرية دون خصم أي تكاليف، باستثناء مستندات صناديق الاستثمار المقيدة في البورصة (المادة 83 مكررًا من قانون ضريبة الدمغة 111 لسنة 1980 كما استُبدلت بالقانون 153 لسنة 2026).\n- ويتحملها البائع والمشتري معًا: 0.5 في الألف على المشتري و0.5 في الألف على البائع، أو 0.25 في الألف على كل منهما إذا وقع الشراء والبيع في اليوم نفسه.\n- ولا تسري على العمليات التي تنفذها الشركات المرخص لها كصانع سوق معتمد وفقًا لقانون سوق رأس المال 95 لسنة 1992.\n- ويحجز الجهة القائمة على تسوية البيع الدمغة وتوردها إلى المأمورية المختصة خلال خمسة أيام من بداية الشهر التالي لشهر العملية على النموذج المعد، وتكون متضامنة مع البائع والمشتري في الدمغة ومقابل التأخير.\n- وقد أُلغيت المادة 5 من القانون 199 لسنة 2020.\nملاحظة: هذه دمغة تنفيذ التداول نفسه، منفصلة عن ضريبة الأرباح الرأسمالية (انظر مدخل الأسهم المقيدة).",
+"listing-incentive":"تحصل الشركات التي تطرح أسهمها في بورصة الأوراق المالية المصرية على أساس نشرة اكتتاب معتمدة من الهيئة العامة للرقابة المالية على حافز استثماري 15% يُخصم من الضريبة المستحقة بالإقرار، لمدة ثلاث سنوات من تاريخ القيد (المادة الثالثة من القانون 151 لسنة 2026).\n- الشرط الأول: ألا تقل القيمة السوقية لأسهم الشركة عند الطرح، على أساس القيمة العادلة، عن 50 مليار جنيه.\n- الشرط الثاني: أن تكون الأسهم المطروحة 20% على الأقل من أسهم الشركة، أو أن تبلغ قيمة الأسهم المطروحة 10 مليارات جنيه على الأقل.\n- ويُمنح الحافز مرة واحدة في عمر الشركة، وتحدد اللائحة التنفيذية إجراءات المراجعة والتحقق وقواعد إيقاف الحافز أو استرداد ما مُنح عند تخلف أي شرط.\n- ولا يجوز الجمع بينه وبين أي حافز ضريبي آخر في أي قانون آخر.\n- ويجوز مد المدة لمدة مماثلة بقرار من وزير المالية بالتنسيق مع الهيئة العامة للرقابة المالية.\nملاحظة: هذا حافز للشركات التي تطرح أسهمها في البورصة، لا للمشروعات الصغيرة؛ وحوافز قانون الاستثمار 72 لسنة 2017 لها مدخل مستقل.",
+"dev-resources-fee":"استبدل القانون 148 لسنة 2026 نص البندين (5) و(19) من المادة الأولى من القانون 147 لسنة 1984 بفرض رسم تنمية الموارد المالية للدولة:\n- بند (5) عند مغادرة أراضي الجمهورية: 100 جنيه عند مغادرة أراضي الجمهورية، ويُستثنى من ذلك سائقو سيارات نقل الركاب والبضائع العمومية المصريون والأجانب والعاملون على خطوط أو شاحنات تعتاد عبور حدود جمهورية مصر العربية.\n- بند (19) منتج الأسمنت بكافة أنواعه: 35 جنيهًا عن كل طن أسمنت يتم إنتاجه، وتلتزم المصانع بتوريد قيمة الرسم المستحق إلى مصلحة الضرائب المصرية عما تنتجه من أسمنت.\n- ساري من 29 يوليو 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 30 مكرر أ بتاريخ 28 يوليو 2026).\nملاحظة: رسم المغادرة يُحصَّل عند المنافذ، ورسم الأسمنت التزام على المصنع لا على المشتري.",
+"state-profit-transfer":"ألزم القانون 154 لسنة 2026 الشركات التي يكون رأسمالها مملوكًا بالكامل للدولة أو للأشخاص الاعتبارية العامة بتجنيد نسبة من أرباحها الصافية لصالح الخزانة العامة:\n- الشركات المملوكة بالكامل: تُجنّب نسبة 5% من الأرباح الصافية القابلة للتوزيع، بعد تغطية الخسائر المرحلة وقبل تجنيب أي احتياطات، وتُعد هذه النسبة إيرادات ضريبية وتؤول حصيلتها خلال أربعة أشهر من تاريخ إقفال السنة المالية إلى الخزانة العامة لدعم مواردها.\n- الشركات التي تساهم فيها الدولة أو الأشخاص الاعتبارية العامة بنسبة تجاوز 50% من رأسمالها: تلتزم مجالس إدارتها بتحصيل نسبة تعادل 4% من الأرباح الصافية القابلة للتوزيع بعد اعتماد القوائم المالية من الجمعية العمومية، وبما لا يجاوز حصة الدولة في هذه الأرباح، وتُخصم النسبة كاملة من نصيب الدولة، وتؤول حصيلتها إلى الخزانة العامة خلال أربعة أشهر من إقفال السنة المالية.\n- ويجوز لضرورات اجتماعية أو اقتصادية يقتضيها الصالح العام استثناء بعض الشركات لفترة مؤقتة بقرار من مجلس الوزراء بناءً على عرض وزير المالية.\n- ساري من 29 يوليو 2026.\nملاحظة: هذا التزام على الشركات المملوكة للدولة وليس تيسيرًا للممولين، ووجوده هنا لأن دليل المسار يعدّه داخل النطاق فيما يخص المصلحة.",
+"solidarity-contribution":"عدّل القانون 155 لسنة 2026 المادة 42 من قانون نظام التأمين الصحي الشامل 2 لسنة 2018، وأضاف فقرتين ثانية وثالثة:\n- تصبح المساهمة التكافلية المنصوص عليها بالبند تاسعًا من المادة 40 إيرادًا ضريبيًا، وتتولى مصلحة الضرائب المصرية مسؤولية فحصها وربطها وتحصيل قيمتها من المخاطبين بها، في موعد غايته نهاية الأجل المحدد لتقديم الإقرار الضريبي للضريبة على الدخل.\n- وتؤول حصيلتها إلى الخزانة العامة للدولة، على أن تلتزم الخزانة بتخصيص قيمة ما يعادل حصيلتها وتوريدها تلقائيًا إلى هيئة التأمين الصحي لدعم مواردها دون أي استقطاعات.\n- وحذفت المادة الثانية من البند تاسعًا عبارة أن المساهمة لا تُعد من التكاليف واجبة الخصم وأنها تُحصَّل وفقًا للضوابط والإجراءات التي تحددها اللائحة، أي أنها صارت تكلفة واجبة الخصم في تطبيق قانون الضريبة على الدخل.\n- ويصدر وزير المالية بالاتفاق مع الهيئة العامة للتأمين الصحي الشامل القرارات اللازمة لتنفيذ القانون خلال 60 يومًا من تاريخ العمل به.\n- ساري من 3 أغسطس 2026 (اليوم التالي للنشر في الجريدة الرسمية عدد 31 مكرر أ بتاريخ 2 أغسطس 2026).\nملاحظة: مقدار المساهمة نفسه (٢,٥ في الألف من جملة الإيرادات السنوية للمنشآت الفردية والشركات) لم يتغير بهذا القانون؛ تغيّرت جهة التحصيل وخصمها من الوعاء.",
+"delay-cap":"أضاف القانون 7 لسنة 2025 إلى قانون الإجراءات الضريبية الموحد 206 لسنة 2020 مواد جديدة:\n- مادة 45 مكررًا: لا يجوز أن يتجاوز مقابل التأخير أو الضريبة الإضافية نسبة 100% من أصل الضريبة المستحق عليها مقابل التأخير أو الضريبة الإضافية.\n- مادة 75 مكررًا: يجوز للوزير أو من يفوضه التصالح في الجرائم التي ليس محلها مستحقات ضريبية مقابل تعويض لا يقل عن نصف الحد الأدنى للغرامة ولا يجاوز ضعفه قبل رفع الدعوى الجنائية، وبين الحد الأدنى وثلاثة أمثاله قبل صدور حكم في الموضوع، وبين أربعة أمثاله والحد الأقصى بعد الحكم البات.\n- مادة 75 مكررًا (1): التصالح في الجريمة المنصوص عليها في المادة 135 من قانون الضريبة على الدخل مقابل 12.5% من المبالغ التي لم تُستقطع أو تُخصم أو تُحصّل، أو 12.5% من المبالغ التي استُقطعت أو حُصّلت ولم تُورد، بالإضافة إلى أصل هذه المبالغ ومقابل التأخير.\n- ساري من 13 فبراير 2025 (اليوم التالي للنشر في الجريدة الرسمية عدد 6 مكرر و بتاريخ 12 فبراير 2025).\nملاحظة: السقف يسري على مقابل التأخير والضريبة الإضافية لا على أصل الضريبة، والتصالح إجراء تقديري من الوزير لا حق تلقائي.",
+"simplified-procedures":"نظّم قرار وزير المالية 420 لسنة 2025 آليات التعامل لمن يطلب الاستفادة من النظام المبسط بالقانون 6 لسنة 2025:\n- المادة الأولى: يُقدَّم طلب الاستفادة إلكترونيًا على النموذج (1/10 طلبات) على الموقع الإلكتروني للمصلحة، ويُقدَّم طلب العدول بعد خمس سنوات على الأقل من تاريخ الانضمام على النموذج (1/11 طلبات).\n- المادة الثانية: الإقرار السنوي لضريبة الدخل عن النشاط التجاري أو الصناعي أو المهني على النموذج رقم (20 إقرارات).\n- المادة الثالثة: السجلات والدفاتر والمستندات المبسطة: سجل الأصول الثابتة وسجل مخزون الخامات، ودفتر يومية المبيعات ودفتر يومية المشتريات ودفتر ملخص الضريبة، والفاتورة الإلكترونية أو الإيصال الإلكتروني بحسب الأحوال، ويجوز إمساكها إلكترونيًا أو ورقيًا.\n- ساري من اليوم التالي للنشر في الوقائع المصرية عدد 237 تابع د بتاريخ 23 أكتوبر 2025.\nملاحظة: هذه هي الحد الأدنى من الدفاتر، والاستفادة تبدأ من اليوم التالي لتقديم طلب الانضمام.",
+"temp-tax-card":"أعلنت مصلحة الضرائب المصرية في 2 سبتمبر 2026 إصدار بطاقات ضريبية مؤقتة لمدة ثمانية أشهر في إطار الحزمة الثانية للتسهيلات الضريبية:\n- الغرض: مساندة المستثمرين في إنهاء الإجراءات التأسيسية لمشروعاتهم ثم الحصول على البطاقة الضريبية لمدة خمس سنوات بمجرد توفيق الأوضاع.\n- تُمنح فقط للأنشطة التي تتطلب موافقات وتراخيص وتوفير سند حيازة ومهلة زمنية لتأسيس موقع ممارسة النشاط، مثل المصانع والأنشطة الاستراتيجية التي يكون فيها المقر الإداري منفصلًا عن موقع النشاط.\n- الأنشطة الخدمية والتجارية النمطية التي تعتمد على مقر واحد ومستوفية لعقود الإيجار والسند القانوني للحيازة غير معنية بالبطاقة المؤقتة، وتستمر في استخراج البطاقة الدائمة فور تقديم المستندات.\n- يُحظر على حاملي البطاقة المؤقتة التعامل بالفواتير والإيصالات الإلكترونية، وتُغلق المنظومة الإلكترونية أمامهم حتى توفيق الأوضاع والتحول إلى البطاقة الدائمة.\n- وإصدار البطاقة المؤقتة يقع في نطاق تقدير المصلحة بحسب طبيعة النشاط.\nملاحظة: الإعلان لا يحدد مستندات مستقلة عن إجراءات البطاقة الدائمة، والتقدير للمصلحة بحسب النشاط.",
+"white-list":"أعلنت مصلحة الضرائب المصرية في 28 يوليو 2026 عن القائمة البيضاء وكارت التميز الضريبي ضمن الحزمة الثانية للتسهيلات الضريبية:\n- تُختار للقائمة البيضاء الممولون الأكثر التزامًا وفق معايير موضوعية تعتمد على المخاطر، ويتم الاختيار آليًا دون تدخل بشري.\n- ومن مزايا المدرجين: الرد الفوري لضريبة القيمة المضافة، وشهادات تقدير وأوسمة، والأولوية في خدمات الوحدات المتخصصة مثل وحدة الرأي المسبق ووحدة دعم المستثمرين، وخط ساخن مستقل.\n- ويُمنح المدرجون كارت التميز الضريبي بثلاث فئات: بلاتينيوم وذهبي وفضي، لتسهيل إجراءات عملهم داخل المصلحة والحصول على خدمات أسرع.\n- أُعلنت أسماء المدرجين وكُرّموا في مؤتمر «شكرًا 2»، واستُكمل تسليم الكروت للمستحقين في ديسمبر 2026.\nملاحظة: الإعلان لا ينشر معايير الاختيار بالأرقام ولا إجراء تقديم، فالاختيار آلي من المصلحة، ومن يرى أنه مستحق يسأل مأموريته.",
+"sme-financing":"أعلنت مصلحة الضرائب المصرية في 8 أبريل 2026 ميزة تمويلية جديدة للمنشآت والشركات المنضمين إلى النظام الضريبي المبسط التي لا يتجاوز حجم أعمالها السنوي 20 مليون جنيه:\n- تُقدَّم الميزة بالتنسيق مع جهاز تنمية المشروعات المتوسطة والصغيرة ومتناهية الصغر، دعمًا للمشروعات الصغيرة ومتناهية الصغر وتشجيعًا لها على الانضمام إلى الاقتصاد الرسمي.\n- وتكرر بيانات وزارة المالية: تمويلات ميسرة منخفضة التكلفة لأول 100 ألف ممول ينضمون إلى النظام المبسط والمتكامل.\n- ولا ينشر الإعلان سعر العائد ولا حدود التمويل ولا الضمانات ولا مدد السداد؛ وتُحدد هذه في برنامج التمويل نفسه مع الجهاز أو البنك الوسيط.\nملاحظة: التطبيق لا يذكر رقمًا غير منشور، ومن يريد الشروط يبدأ من مأموريته أو من جهاز تنمية المشروعات.",
+"e-clearing":"أصدرت مصلحة الضرائب المصرية التعليمات رقم 46 لسنة 2025 بشأن إجراء المقاصة بين الأرصدة الدائنة والمدينة للمسجلين وفقًا للمادة 50 من القانون 206 لسنة 2020:\n- تمنح التعليمات للمسجل الحق في إجراء مقاصة بين رصيده الدائن الوارد بنموذج (15 فحص) وبين المديونية المستحقة عليه لدى المصلحة.\n- المدة: 20 يوم عمل في الحالات التي سبق فحصها، وبحد أقصى شهرين للحالات التي لم يسبق لها الفحص، وتبت المصلحة في الطلب بالقبول أو الرفض خلال المدة نفسها.\n- يُقدم الطلب على النموذج رقم (1 مقاصة) محددًا به الرصيد الدائن والفترات الخاصة به والمديونيات المراد المقاصة بشأنها.\n- والمقاصة تجري دون الدخول في إجراءات واشتراطات رد الضريبة الواردة بالقانون، فتوفّر السيولة.\n- وفي بيان 8 أبريل 2026 أعلنت المصلحة تطوير منظومة المقاصة المركزية بما يسمح بإجراء المقاصة إلكترونيًا بين الأرصدة.\nملاحظة: المقاصة لا ترد نقدًا بل تُسدد بها مديونيات قائمة، ورد الضريبة له مدخل مستقل بمدد أخرى."
+};
+
+/* Documents, steps and who an entry applies to. Only what the cited text or the Authority's own
+   statement says; where a source names no document list, the entry says so and routes instead. */
+const GUIDE = {
+"salary-brackets":{
+ ar:{who:"الموظف أو العامل الذي تُخصم من مرتبه ضريبة، وجهة العمل التي تخصمها وتوردها.",
+    docs:["لا يطلب النص من الموظف مستندات للمصلحة؛ الالتزام بالإمساك والخصم والتوريد على جهة العمل (م 31 ب من القانون 206 لسنة 2020).","جهة العمل: بيانات العاملين وإجمالي المرتبات في الإقرار الربع سنوي (نموذج 4)."],
+    steps:["جهة العمل تخصم الضريبة من المرتب شهريًا وفق الشرائح.","توردها مع الإقرار الربع سنوي (نموذج 4) عبر البوابة.","الموظف يراجع كشف المرتب ومفردات الخصم؛ وأي خلاف في الشريحة يُراجع مع جهة العمل أولًا ثم مأمورية الضرائب."]},
+ en:{who:"An employee whose pay is taxed, and the employer that withholds and remits.",
+    docs:["The text asks the employee for no documents; withholding and remittance sit with the employer (Art. 31(b) of Law 206 of 2020).","Employer: employee details and total salaries in the quarterly declaration (form 4)."],
+    steps:["The employer withholds monthly under the brackets.","It remits with the quarterly declaration (form 4) through the portal.","The employee checks the payslip and deduction lines; a bracket dispute goes to the employer first, then the tax office."]}},
+
+"annual-return":{
+ ar:{who:"الأشخاص الطبيعيون الذين لديهم دخل غير المرتبات، والأشخاص الاعتبارية.",
+    docs:["الإقرار على النموذج المعد (نموذج 27 للأفراد).","قوائم مالية معتمدة ومستندات النشاط للشركات.","لا إقرار على من دخله مرتبات فقط، أو ثروة عقارية في حدود الشريحة المعفاة (م 31 ج)."],
+    steps:["حدد نهاية فترتك الضريبية.","جهّز الإقرار على النموذج المعد.","قدّمه عبر البوابة الإلكترونية قبل 31 مارس للأفراد، وقبل 30 أبريل للشركة التي تنتهي سنتها في 31 ديسمبر."]},
+ en:{who:"Individuals with income other than salaries, and legal persons.",
+    docs:["The prescribed return (form 27 for individuals).","Audited financial statements and activity documents for companies.","No return where income is salaries only, or property income within the exempt band (Art. 31(c))."],
+    steps:["Fix your tax period end.","Prepare the return on the prescribed form.","File through the e-portal before 31 March for individuals and 30 April for a 31 December year end."]}},
+
+"payroll-declaration":{
+ ar:{who:"أصحاب الأعمال والشركات التي تدفع مرتبات.",
+    docs:["النموذج 4 مرتبات عبر البوابة.","بيانات العاملين كاملة وإجمالي المرتبات لثلاثة أشهر.","ما يفيد سداد الضريبة المستحقة."],
+    steps:["سجّل على البوابة واحصل على كلمة المرور.","احسب الخصم عن كل شهر وفق اللائحة والقرارات.","قدّم النموذج 4 ربع سنويًا وسدد معه المستحق."]},
+ en:{who:"Employers and companies paying salaries.",
+    docs:["Form 4 through the portal.","Full employee details and three months of salaries.","Proof of payment of the tax due."],
+    steps:["Register on the portal for a password.","Compute each month's withholding under the regulations.","File form 4 quarterly and pay with it."]}},
+
+"sme-simplified":{
+ ar:{who:"مشروع حجم أعماله السنوي حتى 20 مليون جنيه، مسجلًا كان أو غير مسجل، بما فيه الأنشطة المهنية.",
+    docs:["طلب الاستفادة على النموذج (1/10 طلبات) إلكترونيًا (قرار 420 لسنة 2025).","سجل الأصول الثابتة وسجل مخزون الخامات، ودفاتر يومية المبيعات والمشتريات وملخص الضريبة.","الفاتورة الإلكترونية أو الإيصال الإلكتروني بحسب الأحوال.","الإقرار السنوي على النموذج (20 إقرارات) وإقرارات القيمة المضافة كل ثلاثة أشهر."],
+    steps:["قدّم طلب الاستفادة على النموذج 1/10 من موقع المصلحة.","الاستفادة تبدأ من اليوم التالي لتقديم الطلب.","امسك الحد الأدنى من السجلات والدفاتر إلكترونيًا أو ورقيًا.","قدّم الإقرارات في مواعيدها والتزم بالمنظومة الإلكترونية، وإلا سقطت الاستفادة (م 3).","العدول بعد خمس سنوات على الأقل بالنموذج (1/11)."]},
+ en:{who:"A business with annual turnover up to EGP 20m, registered or not, including professional activities.",
+    docs:["Application on form 1/10 filed electronically (Decision 420 of 2025).","Fixed-asset and raw-material registers, sales and purchases journals, tax-summary book.","E-invoices or e-receipts as the case may be.","Annual return on form 20 and quarterly VAT returns."],
+    steps:["File form 1/10 on the Authority's site.","The benefit starts the day after filing.","Keep the minimum records, electronically or on paper.","File returns on time and stay in the electronic system, or the benefit lapses (Art. 3).","Opt out after at least five years on form 1/11."]}},
+
+"sme-old-flat":{
+ ar:{who:"من يسأل عن ضريبة فترة سابقة على 1 مارس 2025.",
+    docs:["لا مستندات جديدة: الحكم يُقرأ من القانون 6 لسنة 2025 (م 15) والمادة الرابعة من القانون 151 لسنة 2026."],
+    steps:["حدد الفترة الضريبية التي تسأل عنها.","لو كانت قبل مارس 2025، طبّق المبالغ القطعية حتى مليون جنيه والنسب من مليون إلى 10 مليون.","لو كانت من مارس 2025، طبّق نسب القانون 6 لسنة 2025 متى انضممت.","أي خلاف في فترة قديمة يُراجع في مأموريتك بمستندات الفحص."]},
+ en:{who:"Anyone asking about a period before 1 March 2025.",
+    docs:["No new documents: the rule is read from Law 6 of 2025 (Art. 15) and Art. 4 of Law 151 of 2026."],
+    steps:["Identify the tax period in question.","Before March 2025: flat amounts up to EGP 1m, percentages from 1m to 10m.","From March 2025: Law 6 rates once you have opted in.","A dispute over an old period is settled at your tax office with the inspection file."]}},
+
+"settle-unregistered":{
+ ar:{who:"من كان يعمل دون تسجيل ضريبي قبل 13 فبراير 2025.",
+    docs:["مستندات التسجيل على المنظومات الإلكترونية (م 2).","الإقرارات عن الفترات من 2020 حتى ما قبل 13 فبراير 2025 (م 3).","طلبات إنهاء المنازعة على النماذج المقررة عن الفترات المنتهية قبل 1 يناير 2020 (م 4–7)."],
+    steps:["المواعيد أُغلقت في 12 أغسطس 2025 ولا تُمد.","من سجل في الميعاد: حقه ثابت ولا يحتاج إجراءً جديدًا.","من لم يدخل في الميعاد: الطريق المتاح الآن هو الانضمام إلى النظام المبسط بالقانون 6 لسنة 2025 بلا مدة.","راجع مأموريتك في أي ملف قائم."]},
+ en:{who:"Anyone who operated unregistered before 13 February 2025.",
+    docs:["Registration documents on the electronic systems (Art. 2).","Returns for periods from 2020 to before 13 February 2025 (Art. 3).","Dispute-closing requests on the prescribed forms for periods ended before 1 January 2020 (Arts. 4-7)."],
+    steps:["The windows closed on 12 August 2025 with no extension.","Whoever registered in time keeps the benefit and needs no further step.","Whoever missed it can still join the Law 6 of 2025 simplified regime, which has no deadline.","Check any open file at your tax office."]}},
+
+"corporate-rate":{
+ ar:{who:"الشركات والأشخاص الاعتبارية الخاضعون لضريبة الدخل.",
+    docs:["القوائم المالية المعتمدة ومستندات النشاط مع الإقرار السنوي.","لا مستند خاص بالسعر؛ السعر يُطبَّق على الوعاء في الإقرار."],
+    steps:["حدد صافي الربح السنوي الخاضع.","قرّب الوعاء لأقرب 10 جنيهات أدنى.","طبّق 22.5% أو السعر الاستثنائي إن انطبق.","قدّم الإقرار في ميعاده."]},
+ en:{who:"Companies and legal persons subject to income tax.",
+    docs:["Approved financial statements and activity documents with the annual return.","No separate document for the rate; it applies to the base in the return."],
+    steps:["Establish the taxable net profit.","Round the base down to the nearest EGP 10.","Apply 22.5% or the exception if it applies.","File the return on time."]}},
+
+"vat-rate":{
+ ar:{who:"المسجلون في ضريبة القيمة المضافة ومن يسأل عن سعر الضريبة.",
+    docs:["لا مستند خاص بالسعر.","للمسجل: فواتير ومستندات النشاط وفق المنظومة الإلكترونية."],
+    steps:["حدد طبيعة السلعة أو الخدمة.","راجع بندها في الجدول المرافق قبل الحساب.","طبّق 14% أو 5% أو الصفر وفق الحالة.","أي بند في الجدول يُراجع مع مأموريتك."]},
+ en:{who:"VAT-registered taxpayers and anyone asking the rate.",
+    docs:["No document specific to the rate.","For a registrant: invoices and activity documents under the electronic system."],
+    steps:["Identify the nature of the good or service.","Check its line in the annexed schedule before computing.","Apply 14%, 5% or zero as the case may be.","A schedule line is confirmed at your tax office."]}},
+
+"vat-machinery-postponement":{
+ ar:{who:"المصانع والوحدات الإنتاجية التي تستورد أو تشتري آلات ومعدات وأجهزة طبية للإنتاج الصناعي.",
+    docs:["مستندات الإفراج الجمركي أو الشراء من السوق المحلية.","ما يثبت استخدام الأصل في الإنتاج الصناعي.","إخطار المصلحة قبل التصرف في الأصل داخل الخمس سنوات."],
+    steps:["تعلّق الضريبة سنة من الإفراج أو الشراء.","اطلب مد المدة قبل انتهائها (بحد أقصى ثلاث سنوات إجمالًا).","أثبت الاستخدام في الإنتاج الصناعي للإعفاء.","لو تغير الاستخدام، أخطر المصلحة وسدد على حالة الأصل وقيمته."]},
+ en:{who:"Factories and production units importing or buying machinery, equipment and medical devices for industrial production.",
+    docs:["Customs release or local purchase documents.","Evidence the asset was used in industrial production.","Notice to the Authority before disposing within the five years."],
+    steps:["The tax is suspended for one year from release or purchase.","Ask for an extension before it ends (three years in total at most).","Prove industrial use to obtain the exemption.","If use changes, notify the Authority and pay on the asset's condition and value."]}},
+
+"vat-refund-balance":{
+ ar:{who:"المسجلون الذين لديهم رصيد ضريبة قيمة مضافة دائن.",
+    docs:["المستندات التي توجبها قرارات الوزير واللائحة لطلب الرد.","بيان الرصيد والفترات التي نشأ فيها."],
+    steps:["تحقق من مرور أكثر من أربع فترات على الرصيد (أو ثلاثة أشهر لمشروع القانون 6 لسنة 2025).","قدّم طلب الرد بالمستندات.","المصلحة ترد خلال 45 يومًا من الطلب المستوفي.","لو تأخر الرد عن 45 يومًا، استحق مقابل تأخير.","بديل أسرع للسيولة: المقاصة مع مديونيات قائمة (تعليمات 46 لسنة 2025)."]},
+ en:{who:"Registered taxpayers holding a VAT credit balance.",
+    docs:["The documents the ministerial decisions and regulations require.","A statement of the balance and the periods it arose in."],
+    steps:["Check more than four periods have passed (three months for a Law 6 of 2025 business).","File the refund request with documents.","The Authority refunds within 45 days of a complete request.","A later refund carries delay compensation.","Faster alternative for cash: set-off against existing liabilities (Instruction 46 of 2025)."]}},
+
+"vat-registration":{
+ ar:{who:"من يبيع سلعًا أو يؤدي خدمات خاضعة أو معفاة ويبلغ حد التسجيل.",
+    docs:["مستندات التسجيل على المنظومة الإلكترونية.","بيان المبيعات التي بلغت الحد خلال 12 شهرًا."],
+    steps:["راقب إجمالي المبيعات الخاضعة والمعفاة.","عند بلوغ 500 ألف جنيه، قدّم طلب التسجيل خلال 30 يومًا.","المستورد والمصدر ووكيل التوزيع يسجل مهما كان الحجم.","أي تعديل في الحد يصدر بقرار من الوزير."]},
+ en:{who:"Anyone supplying taxable or exempt goods or services who reaches the registration threshold.",
+    docs:["Registration documents on the electronic system.","A statement of sales reaching the threshold within 12 months."],
+    steps:["Track total taxable and exempt sales.","At EGP 500,000, apply to register within 30 days.","Importers, exporters and distributors register whatever the volume.","Any change to the threshold comes by ministerial decision."]}},
+
+"dividends":{
+ ar:{who:"الشركات التي توزع أرباحًا والمساهمون الذين يتلقونها.",
+    docs:["قرار التوزيع ومحضر الجمعية العمومية.","بيان التوزيعات والمبالغ المحجوزة للتوريد."],
+    steps:["حدد هل الأوراق مقيدة في البورصة (5%) أم لا (10%).","احجز الضريبة عند التوزيع.","وردّها للإدارة المركزية للخصم والتحصيل خلال خمسة أيام عمل من بداية الشهر التالي.","التوزيعات بأسهم مجانية غير خاضعة."]},
+ en:{who:"Companies distributing profits and the shareholders receiving them.",
+    docs:["The distribution resolution and the general assembly minutes.","A statement of distributions and amounts withheld."],
+    steps:["Establish whether the securities are listed (5%) or not (10%).","Withhold at distribution.","Remit to the central withholding department within five working days from the start of the next month.","Bonus-share distributions are not taxed."]}},
+
+"realestate":{
+ ar:{who:"المتصرف في عقار مبني أو أرض معدة للبناء، والوارث الذي يتصرف فيما آل إليه.",
+    docs:["عقد التصرف موضحًا به القيمة.","مستند الملكية أو ما يثبت الإرث عند اللزوم.","ما يثبت الاستثناء إن كان التصرف لأصول أو زوج أو فرع."],
+    steps:["حدد نوع التصرف وهل هو خاضع.","حدد القيمة المدرجة بالعقد.","سدد 2.5% خلال 60 يومًا من التصرف.","مقابل التأخير يسري من اليوم التالي لانتهاء المدة.","البيوع الجبرية ونزع الملكية والتبرع للجهات العامة والقرى غير خاضعة."]},
+ en:{who:"A disposer of built property or building land, and an heir disposing of inherited property.",
+    docs:["The disposal contract stating the value.","Title or inheritance documents where needed.","Evidence of the exemption where the disposal is to ascendants, a spouse or descendants."],
+    steps:["Identify the type of disposal and whether it is taxable.","Take the value stated in the contract.","Pay 2.5% within 60 days of the disposal.","Delay compensation runs from the day after.","Forced sales, expropriation, donations to public bodies and villages are outside."]}},
+
+"investment":{
+ ar:{who:"الشركات والمنشآت الجديدة التي تقام بعد العمل بالقانون وتتفق مع الخريطة الاستثمارية.",
+    docs:["ما يثبت مطابقة النشاط للخريطة الاستثمارية والقطاع (أ) أو (ب).","التكاليف الاستثمارية ورأس المال المدفوع حتى بدء النشاط.","حسابات منتظمة وما يثبت عدم استخدام أصول منشأة قائمة."],
+    steps:["حدد القطاع والنشاط.","احسب الخصم (50% أو 30%) من التكاليف الاستثمارية.","راعِ سقف 80% من رأس المال المدفوع ومدة سبع سنوات.","للحافز النقدي في م 11 مكررًا: تمويل خارجي 50% على الأقل وبدء النشاط خلال ست سنوات."]},
+ en:{who:"New companies and establishments set up after the law and matching the investment map.",
+    docs:["Evidence the activity matches the investment map and Sector A or B.","Investment costs and paid-in capital at commencement.","Proper books and evidence no existing entity's assets were used."],
+    steps:["Identify the sector and activity.","Compute the 50% or 30% deduction on investment costs.","Respect the 80% of paid-in capital cap and the seven-year period.","For the Art. 11 bis cash incentive: at least 50% foreign financing and commencement within six years."]}},
+
+"tax-card":{
+ ar:{who:"الممول المسجل، والمشروع تحت التأسيس الذي يحتاج بطاقة مؤقتة.",
+    docs:["مستندات التسجيل والنشاط المقدمة للمأمورية.","للبطاقة المؤقتة: ما يثبت أن النشاط يتطلب تراخيص وسند حيازة وموقعًا لم يُستكمل."],
+    steps:["قدّم الطلب للمأمورية المختصة.","البطاقة الدائمة تصدر خلال خمسة أيام عمل وسريانها خمس سنوات.","للبطاقة المؤقتة: تقدير المصلحة بحسب النشاط، ومدة ثمانية أشهر.","حامل البطاقة المؤقتة لا يصدر فواتير أو إيصالات إلكترونية حتى توفيق الأوضاع."]},
+ en:{who:"A registered taxpayer, and a business under incorporation needing a temporary card.",
+    docs:["Registration and activity documents filed with the tax office.","For the temporary card: evidence the activity needs licences and possession of a site not yet complete."],
+    steps:["Apply at the competent tax office.","The permanent card issues within five working days and runs five years.","The temporary card is at the Authority's discretion by activity, for eight months.","Its holder may not issue e-invoices or e-receipts until regularised."]}},
+
+"einvoice":{
+ ar:{who:"الممول من الأشخاص الطبيعيين الذي يصدر فواتير وإيصالات إلكترونية.",
+    docs:["الفاتورة أو الإيصال الإلكتروني الصادر من المنظومة.","بيان ما صدر خلال السنة للاستفادة بالحافز."],
+    steps:["انضم إلى منظومة الفاتورة أو الإيصال الإلكتروني.","أصدر فواتيرك إلكترونيًا.","طالب بالحافز وفق القرار المنظم (حتى 5% من الضريبة المستحقة).","التكاليف والمصروفات تحتاج فاتورة إلكترونية من يوليو 2023 وإيصالًا من يناير 2025."]},
+ en:{who:"An individual taxpayer issuing e-invoices and e-receipts.",
+    docs:["The e-invoice or e-receipt issued from the system.","A statement of what was issued during the year for the incentive."],
+    steps:["Join the e-invoice or e-receipt system.","Issue invoices electronically.","Claim the incentive under the implementing decision (up to 5% of tax due).","Costs need e-invoices from July 2023 and e-receipts from January 2025."]}},
+
+"objection":{
+ ar:{who:"من أُخطر بربط ضريبة تقديرًا أو تعديلًا.",
+    docs:["نموذج الاعتراض المعد: أصل وثلاث صور.","بيان أوجه الخلاف وأسبابها الموضوعية.","المستندات المؤيدة لكل وجه."],
+    steps:["قدّم الاعتراض خلال 30 يومًا من العلم بالربط.","سلّمه للمأمورية أو عبر المنظومة الإلكترونية.","المأمورية تحيله للجنة وتحدد جلسة خلال 30 يومًا.","اللجنة تفصل خلال 60 يومًا من استلام الملف والمذكرة، قابلة للمد مرة واحدة.","الاعتراض خارج الميعاد يجعل الربط نهائيًا."]},
+ en:{who:"Anyone notified of an estimated or amended assessment.",
+    docs:["The prescribed objection statement: one original and three copies.","A statement of each point of disagreement and its grounds.","Supporting documents for each point."],
+    steps:["Object within 30 days of knowing the assessment.","File it with the tax office or through the electronic system.","The office refers it to the committee and a hearing is set within 30 days.","The committee decides within 60 days of receiving the file, extendable once.","A late objection leaves the assessment final."]}},
+"tax-refund":{
+ ar:{who:"من دفع ضريبة أكثر من المستحق.",
+    docs:["طلب رد بالمستندات التي توجبها قرارات الوزير.","ما يثبت السداد الزائد وسببه."],
+    steps:["قدّم طلب الرد مستوفيًا.","المصلحة ترد خلال 45 يومًا.","لو تأخر الرد، استحق مقابل تأخير بسعر الائتمان والخصم زائد 2%.","لو كان الزائد من محتجز، يُخصم من مستحقات سابقة أولًا إلا إذا طلبت كتابةً إبقاءه."]},
+ en:{who:"Anyone who paid more tax than was due.",
+    docs:["A refund request with the documents the ministerial decisions require.","Evidence of the excess payment and its cause."],
+    steps:["File a complete refund request.","The Authority refunds within 45 days.","A later refund carries delay compensation at the discount rate plus 2%.","A withholding excess is set against earlier liabilities unless you asked in writing to keep it."]}},
+
+"assessment-limit":{
+ ar:{who:"من يسأل هل ما زال للمصلحة حق التقدير عن فترة قديمة.",
+    docs:["الإقرارات والإخطارات السابقة في ملفك.","تاريخ نهاية مدة تقديم الإقرار عن تلك الفترة."],
+    steps:["حدد نهاية مدة تقديم الإقرار عن الفترة.","احسب خمس سنوات منها (ست في حالات التهرب).","راجع أي إخطار أو تنبيه أو إحالة قطعت المدة.","الأرقام والتواريخ تُؤكد من مأموريتك."]},
+ en:{who:"Anyone asking whether the Authority can still assess an old period.",
+    docs:["Your earlier returns and notifications.","The end of the filing period for that tax period."],
+    steps:["Fix the end of the filing period.","Count five years from it (six in evasion cases).","Check any notification, notice or referral that interrupted it.","Dates are confirmed at your tax office."]}},
+
+"no-dues":{
+ ar:{who:"من يحتاج إثبات أنه لا مستحقات عليه، والجهات التي تطلب هذا الإثبات قبل الصرف.",
+    docs:["طلب الشهادة من المصلحة.","سداد أو مقاصة أي مستحق قائم قبل الإصدار."],
+    steps:["قدّم الطلب للمصلحة.","المصلحة تتحقق وتصدر خلال 40 يومًا.","لو في مستحق، يُسدد أو يُقاص قبل الإصدار.","الجهات الحكومية لا تصرف قبل التحقق."]},
+ en:{who:"Anyone needing proof they owe nothing, and the bodies that require it before paying.",
+    docs:["The certificate request to the Authority.","Payment or set-off of anything outstanding before issue."],
+    steps:["Apply to the Authority.","It verifies and issues within 40 days.","Anything outstanding is paid or set off first.","Government bodies do not pay before verifying."]}},
+
+"dispute-settlement":{
+ ar:{who:"من لديه نزاع قائم أمام المحاكم أو لجان الطعن أو التوفيق أو التظلم.",
+    docs:["نموذج الطلب الذي يحدده وزير المالية.","بيان موضوع النزاع ورقم الدعوى أو الطلب وأسبابه.","صور المستندات المؤيدة."],
+    steps:["قدّم الطلب للمصلحة قبل 31 ديسمبر 2026.","المصلحة تقيده وتحيله للجنة خلال أسبوع.","اللجنة تفصل في جدية الطلب خلال 30 يومًا، ويُخطر المحكمة فيوقف الطعن ثلاثة أشهر قابلة للتجديد.","توصية اللجنة تُعرض عليك خلال خمسة أيام، وقبولك كتابةً خلال خمسة أيام يُثبتها في محضر يُعتمد فيصبح سندًا تنفيذيًا."]},
+ en:{who:"Anyone with a live dispute before courts or the appeal, conciliation or grievance committees.",
+    docs:["The request form the Minister of Finance sets.","A statement of the dispute, the case or request number and grounds.","Copies of supporting documents."],
+    steps:["File with the Authority before 31 December 2026.","It registers and refers to the committee within a week.","The committee rules on seriousness within 30 days and the court is notified, suspending the case for three months, renewable.","Its recommendation is put to you within five days; your written acceptance within five days is recorded and becomes enforceable."]}},
+
+"listed-shares":{
+ ar:{who:"من يتصرف في أوراق مالية مقيدة في البورصة المصرية.",
+    docs:["بيان التصرف وتاريخه.","ما يثبت قيد الورقة في البورصة.","للفترات السابقة: بيان ما لم يُسدد بين 16 يونيو 2023 و29 يوليو 2026."],
+    steps:["تأكد أن الورقة مقيدة في البورصة.","الأرباح الرأسمالية من التصرف معفاة من 29 يوليو 2026.","لا تخصم خسائر هذا التصرف ولا ترحّلها.","للفترات السابقة: التجاوز عن غير المسدد عن الفترة المذكورة."]},
+ en:{who:"Anyone disposing of securities listed on the Egyptian Exchange.",
+    docs:["The disposal statement and its date.","Evidence the security is listed.","For earlier periods: what was not paid between 16 June 2023 and 29 July 2026."],
+    steps:["Confirm the security is listed.","Capital gains on the disposal are exempt from 29 July 2026.","Losses on that disposal are neither deducted nor carried forward.","For earlier periods, the unpaid amount for that window is waived."]}},
+
+"egx-stamp":{
+ ar:{who:"البائع والمشتري في تداول أوراق مالية مقيدة، والجهة التي تسوي البيع.",
+    docs:["بيان عملية التداول وقيمتها.","النموذج المعد لتوريد الدمغة."],
+    steps:["تُحسب الدمغة على إجمالي عملية البيع دون خصم تكاليف.","0.5 في الألف على كل من البائع والمشتري، و0.25 في الألف لكل منهما في تداول اليوم نفسه.","الجهة المسوّية تحجز وتورد خلال خمسة أيام من بداية الشهر التالي.","صانع السوق المعتمد غير مخاطب."]},
+ en:{who:"Buyer and seller in a listed trade, and the settling entity.",
+    docs:["The trade statement and its value.","The prescribed form for remitting the duty."],
+    steps:["The duty applies to the total sale, with no deduction of costs.","0.5 per mille each for buyer and seller, 0.25 per mille each for same-day trades.","The settling entity withholds and remits within five days from the start of the next month.","A licensed market maker is outside."]}},
+
+"listing-incentive":{
+ ar:{who:"الشركات التي تطرح أسهمها في البورصة بنشرة معتمدة من الرقابة المالية.",
+    docs:["نشرة الاكتتاب المعتمدة.","ما يثبت القيمة السوقية عند الطرح ونسبة الأسهم المطروحة.","الإقرار الضريبي الذي يُخصم فيه الحافز."],
+    steps:["تحقق من الشرطين: 50 مليار جنيه قيمة سوقية، و20% مطروحة أو 10 مليارات جنيه قيمة الطرح.","احسب الحافز 15% من الضريبة المستحقة لمدة ثلاث سنوات من القيد.","لا تجمع الحافز مع أي حافز آخر.","اللائحة تحدد المراجعة وإيقاف الحافز أو استرداده."]},
+ en:{who:"Companies offering shares on the exchange under a prospectus approved by the FRA.",
+    docs:["The approved prospectus.","Evidence of market value at listing and of the percentage offered.","The return in which the incentive is deducted."],
+    steps:["Check both conditions: EGP 50bn market value, and 20% offered or EGP 10bn value.","Deduct 15% of tax due for three years from listing.","Do not combine with any other incentive.","The regulations set verification, suspension and recovery."]}},
+
+"dev-resources-fee":{
+ ar:{who:"المسافر المغادر للبلاد، ومصانع الأسمنت.",
+    docs:["للمغادرة: تذكرة السفر أو مستند المغادرة، والإثبات إن كنت من المستثنين (سائق نقل أو عامل على خط عابر).","للأسمنت: بيان الإنتاج الشهري بالطن."],
+    steps:["رسم المغادرة 100 جنيه يُحصَّل عند المنفذ.","المستثنون: سائقو نقل الركاب والبضائع العمومية والعاملون على خطوط أو شاحنات تعتاد عبور الحدود.","المصنع يورد 35 جنيهًا عن كل طن منتج إلى المصلحة.","التوريد على المصنع لا على المشتري."]},
+ en:{who:"Travellers leaving the country, and cement factories.",
+    docs:["Departure: ticket or travel document, plus evidence if you are in the exempt group (freight or passenger driver, cross-border line worker).","Cement: monthly production statement in tonnes."],
+    steps:["The EGP 100 departure fee is collected at the port.","Exempt: drivers of public passenger and freight vehicles and workers on regular cross-border lines or trucks.","The factory remits EGP 35 per tonne produced to the Authority.","The obligation is the factory's, not the buyer's."]}},
+
+"state-profit-transfer":{
+ ar:{who:"الشركات المملوكة بالكامل للدولة أو للأشخاص الاعتبارية العامة، والشركات التي تزيد مساهمة الدولة فيها على 50%.",
+    docs:["القوائم المالية المعتمدة من الجمعية العمومية (لشركات المساهمة الجزئية).","بيان الأرباح الصافية القابلة للتوزيع والخسائر المرحلة.","ما يثبت حصة الدولة في الأرباح."],
+    steps:["حدد الفئة: مملوكة بالكامل (5%) أو مساهمة الدولة أكثر من 50% (4%).","جنّب أو حصّل النسبة بعد تغطية الخسائر المرحلة وقبل الاحتياطات.","خصم النسبة من نصيب الدولة في الشركات الجزئية.","ورّد الحصيلة للخزانة خلال أربعة أشهر من إقفال السنة المالية.","الاستثناء بقرار من مجلس الوزراء بناءً على عرض وزير المالية."]},
+ en:{who:"Companies wholly owned by the state or public juridical persons, and companies where the state holds more than 50%.",
+    docs:["Financial statements approved by the general assembly (partly owned companies).","Statement of net distributable profits and carried losses.","Evidence of the state's share of profits."],
+    steps:["Fix the category: wholly owned (5%) or state share above 50% (4%).","Set aside or collect the share after carried losses and before reserves.","Deduct it from the state's share in partly owned companies.","Remit to the Treasury within four months of the year end.","Exemption is by Cabinet decision on the Finance Minister's proposal."]}},
+
+"solidarity-contribution":{
+ ar:{who:"المنشآت الفردية والشركات والهيئات العامة الاقتصادية المخاطبة بالمساهمة التكافلية.",
+    docs:["الإقرار الضريبي على الدخل الذي تُحصَّل معه المساهمة.","بيان جملة الإيرادات السنوية التي تُحسب عليها النسبة."],
+    steps:["احسب المساهمة (٢,٥ في الألف من جملة الإيرادات السنوية) وفق البند تاسعًا من المادة 40.","من 3 أغسطس 2026 تُحصَّل مع الإقرار الضريبي على الدخل في موعده.","تُخصم المساهمة كتكلفة واجبة الخصم بعد حذف العبارة المانعة.","المصلحة تورد ما يعادلها إلى هيئة التأمين الصحي."]},
+ en:{who:"Sole establishments, companies and public economic bodies liable for the contribution.",
+    docs:["The income tax return the contribution is collected with.","A statement of the annual revenue the rate applies to."],
+    steps:["Compute the contribution (2.5 per thousand of annual revenue) under Art. 40 item 9.","From 3 August 2026 it is collected with the income tax return at its deadline.","It is deductible as a cost now that the barring sentence is deleted.","The Authority transfers the equivalent to the Health Insurance Authority."]}},
+
+"delay-cap":{
+ ar:{who:"من عليه مقابل تأخير أو ضريبة إضافية، ومن هو طرف في جريمة ضريبية.",
+    docs:["بيان أصل الضريبة والمبالغ الإضافية في ملفك.","لتصالح: النموذج والمستندات التي تحددها المصلحة."],
+    steps:["تحقق أن مقابل التأخير لا يجاوز 100% من أصل الضريبة.","للتصالح قبل الدعوى الجنائية: تعويض بين نصف الحد الأدنى وضعفه.","بعد رفع الدعوى: بين الحد الأدنى وثلاثة أمثاله.","التصالح في المادة 135 من قانون الدخل: 12.5% من المبالغ، مع الأصل ومقابل التأخير."]},
+ en:{who:"Anyone charged delay compensation or additional tax, and anyone party to a tax offence.",
+    docs:["A statement of the principal tax and additional amounts in your file.","For settlement: the form and documents the Authority sets."],
+    steps:["Check that delay compensation does not exceed 100% of the principal tax.","Settlement before a criminal case: compensation between half the minimum fine and twice it.","After filing: between the minimum and three times it.","For the Art. 135 offence: 12.5% of the amounts, plus principal and delay compensation."]}},
+
+"simplified-procedures":{
+ ar:{who:"المشروع الذي يطلب الاستفادة من النظام المبسط بالقانون 6 لسنة 2025.",
+    docs:["النموذج (1/10 طلبات) للانضمام، والنموذج (1/11 طلبات) للعدول.","النموذج (20 إقرارات) للإقرار السنوي.","سجل الأصول الثابتة وسجل مخزون الخامات، ودفاتر يومية المبيعات والمشتريات وملخص الضريبة.","الفاتورة الإلكترونية أو الإيصال الإلكتروني."],
+    steps:["قدّم النموذج 1/10 إلكترونيًا من موقع المصلحة.","امسك الحد الأدنى من السجلات والدفاتر إلكترونيًا أو ورقيًا.","قدّم الإقرار السنوي على النموذج 20.","العدول بعد خمس سنوات على الأقل بالنموذج 1/11."]},
+ en:{who:"A business applying for the Law 6 of 2025 simplified regime.",
+    docs:["Form 1/10 to join and form 1/11 to opt out.","Form 20 for the annual return.","Fixed-asset and raw-material registers, sales and purchases journals, tax-summary book.","E-invoices or e-receipts."],
+    steps:["File form 1/10 electronically on the Authority's site.","Keep the minimum records, electronically or on paper.","File the annual return on form 20.","Opt out after at least five years on form 1/11."]}},
+
+"temp-tax-card":{
+ ar:{who:"المشروعات تحت التأسيس التي يتطلب نشاطها تراخيص وسند حيازة ومهلة لتأسيس موقع النشاط.",
+    docs:["ما يثبت طبيعة النشاط وحاجته إلى تراخيص وموقع لم يُستكمل.","مستندات التسجيل المتاحة."],
+    steps:["قدّم الطلب للمأمورية؛ التقدير للمصلحة بحسب النشاط.","البطاقة المؤقتة مدتها ثمانية أشهر.","لا فواتير ولا إيصالات إلكترونية لحاملها.","بعد توفيق الأوضاع تُصدر البطاقة الدائمة خمس سنوات."]},
+ en:{who:"Businesses under incorporation whose activity needs licences, possession of a site and time to establish it.",
+    docs:["Evidence of the activity's nature and its need for licences and a site not yet complete.","Whatever registration documents exist."],
+    steps:["Apply at the tax office; the assessment is the Authority's, by activity.","The temporary card runs eight months.","Its holder issues no e-invoices or e-receipts.","After regularisation the permanent five-year card issues."]}},
+
+"white-list":{
+ ar:{who:"الممولون الملتزمون المرشحون للقائمة البيضاء وكارت التميز.",
+    docs:["لا إجراء تقديم منشور: الاختيار آلي وفق معايير المصلحة.","ملف الممول والتزاماته هي أساس التقييم."],
+    steps:["راجع التزامك بالإقرارات والسداد والمنظومة الإلكترونية.","الاختيار آلي دون تدخل بشري.","لو كنت مدرجًا، تحصل على مزايا القائمة والكارت بفئته.","أي استفسار عن إدراجك يُطرح على مأموريتك."]},
+ en:{who:"Compliant taxpayers eligible for the white list and the excellence card.",
+    docs:["No published application route: selection is automatic under the Authority's criteria.","Your file and compliance history are the basis."],
+    steps:["Keep returns, payments and the electronic system in order.","Selection is automatic with no human intervention.","If listed, you get the list benefits and the card in its tier.","Questions about listing go to your tax office."]}},
+
+"sme-financing":{
+ ar:{who:"المنشآت والشركات المنضمة إلى النظام المبسط التي لا يتجاوز حجم أعمالها 20 مليون جنيه.",
+    docs:["ما يثبت الانضمام إلى النظام المبسط.","مستندات المشروع التي يطلبها برنامج التمويل مع جهاز تنمية المشروعات أو البنك الوسيط."],
+    steps:["انضم إلى النظام المبسط أولًا.","اسأل مأموريتك أو جهاز تنمية المشروعات عن البرنامج المتاح.","الشروط (العائد والحدود والضمانات والسداد) تُحدد في البرنامج نفسه.","التطبيق لا يعرض رقمًا غير منشور."]},
+ en:{who:"Establishments and companies in the simplified regime with turnover up to EGP 20m.",
+    docs:["Evidence of joining the simplified regime.","The project documents the financing programme requires with the development agency or the intermediary bank."],
+    steps:["Join the simplified regime first.","Ask your tax office or the development agency about the available programme.","Terms (rate, limits, security, repayment) come from the programme itself.","The app shows no unpublished figure."]}},
+
+"e-clearing":{
+ ar:{who:"المسجلون الذين لديهم رصيد دائن ومديونية قائمة في الوقت نفسه.",
+    docs:["نموذج (1 مقاصة).","نموذج (15 فحص) الذي يظهر به الرصيد الدائن.","بيان المديونيات المطلوب مقاصتها."],
+    steps:["قدّم النموذج 1 مقاصة محددًا الرصيد والفترات والمديونيات.","المصلحة تدرس الطلب: 20 يوم عمل للمفحوص، وشهران لغيره.","المقاصة تُسدد المديونية دون الدخول في إجراءات الرد.","لا رد نقدي في المقاصة؛ للرد النقدي مدخل مستقل."]},
+ en:{who:"Registered taxpayers holding a credit balance and a live liability at the same time.",
+    docs:["Form 1 (set-off).","Form 15 (inspection) showing the credit balance.","A statement of the liabilities to be set off."],
+    steps:["File form 1 stating the balance, periods and liabilities.","The Authority decides: 20 working days if inspected, two months if not.","The set-off settles the liability without the refund route.","No cash is paid out; a refund is a separate entry."]}}
+};
+
+/* the block that answers "what do I bring and what do I do": documents, steps, and who it covers.
+   It is drawn only from the cited text or the Authority's own statement; an entry whose source
+   names no document list says so instead of inventing one. */
+function guideBlock(e){
+  const g = GUIDE[e.id];
+  if(!g) return "";
+  const x = (LANG === "en" && g.en) ? g.en : g.ar;
+  const li = a => a.map(v=>`<li>${esc(v)}</li>`).join("");
+  return `<div class="guide">
+    <div class="guiderow"><span class="k">${t("gWho")}</span><span class="v" dir="auto">${esc(x.who)}</span></div>
+    <div class="guiderow"><span class="k">${t("gDocs")}</span><ul class="v" dir="auto">${li(x.docs)}</ul></div>
+    <div class="guiderow"><span class="k">${t("gSteps")}</span><ol class="v" dir="auto">${li(x.steps)}</ol></div>
+  </div>`;
+}
+
 
 /* ================= text matching ================= */
 /* Arabic-Indic (٠-٩) and Persian (۰-۹) digits become ASCII before anything reads a
@@ -754,7 +1240,7 @@ const GAPS=[
   {re:/(?=.*(معفا|معفي|معفاه|اعفاء|اعفاه|exempt|exemption))(?=.*(سلع|سلعه|بضائع|خدمات|goods|items|products|services))/,
    msg:"السلع والخدمات المعفاة من ضريبة القيمة المضافة بتبقى قائمة في الجدول المرافق للقانون، مش نسبة، والقائمة دي مش متنقولة هنا، فمش هعدّد إعفاءات من الذاكرة.",
    en:"Goods and services exempt from VAT are a list in the schedule annexed to the law, not a rate; that list is not quoted here, so the app will not name exemptions from memory."},
-  {re:/(غرامه|غرامات|مقابل تاخير|عقوبه|تاخير|penalt|fine|late payment)/, msg:"الغرامات ومقابل التأخير ليها نصوص ومحاسبة خاصة، ومش مغطّاة هنا عشان الرقم ميتحسبش بالتقريب."},
+  {re:/^(?!.*(سقف|تصالح|القانون 7|قانون 7 لسنه 2025)).*(غرامه|غرامات|مقابل تاخير|عقوبه|تاخير|penalt|fine|late payment)/, msg:"الغرامات ومقابل التأخير ليها نصوص ومحاسبة خاصة، ومش مغطّاة هنا عشان الرقم ميتحسبش بالتقريب."},
   {re:/(جمارك|ضريبه جمركيه|تسعير تحويلي|اتفاقيه منع الازدواج|تامينات|تامين اجتماعي|customs|transfer pricing|double tax|social insurance)/, msg:"الموضوع ده خارج قاعدة المعرفة الحالية (جمارك/تسعير تحويلي/اتفاقيات/تأمينات)."},
   /* «ضريبة على الميراث» used to land on the property-disposal or the company-tax entry; neither
      is about inheritance, and the two cards it offered were both wrong (audit 24) */
@@ -952,7 +1438,7 @@ function aiPatchFetch(){
   const orig = window.fetch.bind(window);
   window.fetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
-    const isModel = /\/model_quantized\.onnx$/.test(url);
+    const isModel = /\/(model|encoder_model|decoder_model_merged)_quantized\.onnx$/.test(url);
     const isTok = /\/tokenizer\.json$/.test(url);
     if(!isModel && !isTok) return orig(input, init);
     const opts = Object.assign({}, init || {});
@@ -962,10 +1448,17 @@ function aiPatchFetch(){
       /* the bar counts the bytes coming down the wire, because that is what the button promises.
          counting the decompressed stream made it promise 85 MB and climb to 129. */
       const parts = r.body.tee();
+      const isVoice = /whisper-base/.test(url);
       const ts = new TransformStream({ transform(ch, ctl){
-        AI.loaded += ch.byteLength;
-        const mb = (AI.loaded / 1048576) | 0;
-        if(mb !== AI.lastMb){ AI.lastMb = mb; aiRender(); }
+        if(isVoice){
+          VOICE.loaded += ch.byteLength;
+          const vmb = (VOICE.loaded / 1048576) | 0;
+          if(vmb !== VOICE.lastMb){ VOICE.lastMb = vmb; if(typeof voiceRender === "function") voiceRender(); }
+        } else {
+          AI.loaded += ch.byteLength;
+          const mb = (AI.loaded / 1048576) | 0;
+          if(mb !== AI.lastMb){ AI.lastMb = mb; aiRender(); }
+        }
         ctl.enqueue(ch);
       }});
       parts[0].pipeThrough(ts).pipeTo(new WritableStream({ write(){} })).catch(function(){});
@@ -1381,7 +1874,8 @@ function answerCard(e, conf, hits, q, ai, cover){
   return `<div class="msg bot">
     <div class="msghead"><span class="pill verified" title="${esc(t("verifiedDef"))}">✓ ${t("verified")}</span><span class="pill">${label}</span>${ai?`<span class="pill ai">${t("aiTag")}</span>`:""}</div>
     <h3 style="margin:0 0 8px;font-size:16.5px">${esc(LANG==="en"?e.en.t:e.ar.t)}</h3>
-    <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:e.ar.a)}</div>
+    <div class="ans" dir="auto">${bodyHTML(LANG==="en"?e.en.a:arText(e))}</div>
+    ${guideBlock(e)}
     <p class="indic">${t("indicative")}</p>
     ${srcBlock(e)}
     <div class="matchline">${ai? t("aiMatchline") : t("matched")+": "+hits.slice(0,6).map(h=>"<code>"+esc(h)+"</code>").join(" ")}</div>
@@ -1389,7 +1883,7 @@ function answerCard(e, conf, hits, q, ai, cover){
     ${fuBlock(e)}
     <div class="acts">
       <a class="btn" href="${esc(e.src.url)}" target="_blank" rel="noopener">↗ ${openSrcLabel(e.src.url)}</a>
-      <button class="btn" data-copy="${keep((LANG==="en"?e.en.a:e.ar.a).replace(/\n/g," "))}">${t("copy")}</button>
+      <button class="btn" data-copy="${keep((LANG==="en"?e.en.a:arText(e)).replace(/\n/g," "))}">${t("copy")}</button>
       <button class="btn" data-hand="${keep(q)}" data-why="${keep(t("notMineWhy"))}">${t("notMine")}</button>
     </div>
   </div>`;
@@ -2188,6 +2682,7 @@ function renderSide(){
     .map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("");
 }
 function applyLang(){
+  if(window.__regPaint) setTimeout(window.__regPaint, 0);
   document.documentElement.lang=LANG; document.documentElement.dir=LANG==="en"?"ltr":"rtl";
   document.body.dir=LANG==="en"?"ltr":"rtl";
   const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
@@ -2229,6 +2724,18 @@ document.getElementById("langBtn").onclick=()=>{
   history.replaceState(null,"","#lang="+LANG);
   applyLang();
 };
+/* the register switch: simplified MSA by default, colloquial on request. It only changes the
+   wording of the answer and of the interface; no figure, article or validity date moves. */
+(function(){
+  const btn = document.getElementById("regBtn");
+  if(!btn) return;
+  const paint = () => { btn.textContent = (LANG === "en") ? (REG === "ms" ? "Colloquial" : "MSA") : (REG === "ms" ? "عامية" : "فصحى"); };
+  btn.onclick = () => { setReg(REG === "ms" ? "eg" : "ms"); applyLang(); };
+  btn.addEventListener("click", paint);
+  const orig = applyLang;
+  paint();
+  window.__regPaint = paint;
+})();
 const TABS=["chat","calc","src","hand","rev"];
 function selectTab(name){
   TABS.forEach(function(v){
@@ -2294,6 +2801,123 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 /* ================= test hook =================
    The automated tests run these exact functions inside a DOM, so what is checked is the shipped
    code and not a copy of it. Nothing here is used by the interface. */
+/* ================= a question from a voice clip (on device) ================= */
+/* The track requires the assistant to take a question as text, a voice clip, a text file or a scan.
+   The clip is decoded in the browser and transcribed by a Whisper model stored in the repository
+   (models/Xenova/whisper-base, quantised, gzipped the same way as the semantic model), so no audio
+   and no text leaves the device and no service is contacted. Transcription is the weakest part of
+   the app on numbers, so the transcript lands in the same review box the image path uses, the
+   numbers it produced are shown back, and the question cannot be sent until they are confirmed. */
+const VOICE_ID = "Xenova/whisper-base";
+const VOICE_GZ_BYTES = 51620000; /* encoder + decoder + tokenizer, gzipped, as they are in the repo */
+const VOICE_MAX_SECONDS = 60;
+const VOICE = { st:"off", err:"", loaded:0, need:VOICE_GZ_BYTES, lastMb:-1, consent:false, pending:null, pipe:null, digits:false };
+Object.assign(T.ar, { voiceTextLabel:"النص اللي طلع من المقطع — عدّله قبل السؤال" });
+Object.assign(T.en, { voiceTextLabel:"Text from the clip — edit it before asking" });
+function voicePct(){ return VOICE.need ? Math.min(99, Math.round(VOICE.loaded / VOICE.need * 100)) : 0; }
+function voiceRender(){
+  const btn = document.getElementById("voiceBtn"), sub = document.getElementById("voiceSub");
+  if(!btn) return;
+  btn.textContent = VOICE.st === "consent" ? t("voiceConsentBtn") : t("voiceBtn");
+  btn.disabled = (VOICE.st === "loading" || VOICE.st === "reading");
+  if(!sub) return;
+  if(VOICE.st === "loading") sub.textContent = t("voiceLoading") + " — " + voicePct() + "%";
+  else if(VOICE.st === "reading") sub.textContent = t("voiceReading") + " · " + t("voiceSlow");
+  else if(VOICE.st === "consent") sub.textContent = t("voiceMetered");
+  else if(VOICE.st === "error") sub.textContent = VOICE.err || t("voiceErr");
+  else sub.textContent = t("voiceHint");
+}
+async function voiceLoad(){
+  if(VOICE.st === "loading" || VOICE.st === "ready") return;
+  VOICE.st = "loading"; VOICE.loaded = 0; VOICE.lastMb = -1; VOICE.err = "";
+  voiceRender();
+  try{
+    aiPatchFetch();
+    const mod = await import("./transformers.min.js");
+    const env = mod.env;
+    env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = "./models/";
+    env.backends.onnx.wasm.numThreads = 1; env.backends.onnx.wasm.wasmPaths = "./";
+    if(!env.backends.onnx.wasm.wasmBinary){
+      const gz = await window.fetch("./ort-wasm-simd-threaded.asyncify.wasm.gz");
+      if(!gz.ok) throw new Error("wasm " + gz.status);
+      env.backends.onnx.wasm.wasmBinary = await new Response(gz.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    VOICE.pipe = await mod.pipeline("automatic-speech-recognition", VOICE_ID, { quantized: true });
+    VOICE.st = "ready";
+  }catch(e){
+    VOICE.st = "error"; VOICE.err = t("voiceErr");
+    VOICE.lastError = String((e && e.message) || e);
+  }
+  voiceRender();
+}
+/* decode the clip to 16 kHz mono, which is what Whisper expects, and cap it at one minute */
+async function voiceDecode(file){
+  const buf = await file.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC || !window.OfflineAudioContext) throw new Error("no audio context");
+  const ctx = new AC();
+  const decoded = await ctx.decodeAudioData(buf);
+  const secs = Math.min(decoded.duration || 0, VOICE_MAX_SECONDS);
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(secs * 16000)), 16000);
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+  const rendered = await off.startRendering();
+  try{ ctx.close(); }catch(e){}
+  return { audio: rendered.getChannelData(0), trimmed: (decoded.duration || 0) > VOICE_MAX_SECONDS };
+}
+async function voiceStart(file){
+  if(!file) return;
+  VOICE.err = ""; VOICE.digits = false;
+  try{
+    if(VOICE.st !== "ready"){
+      const c = aiConn();
+      const quiet = (c.type === "wifi" || c.type === "ethernet") && !c.metered;
+      if(!quiet && !VOICE.consent){ VOICE.st = "consent"; VOICE.pending = file; voiceRender(); return; }
+      await voiceLoad();
+      if(VOICE.st !== "ready"){ voiceRender(); return; }
+    }
+    VOICE.st = "reading"; voiceRender();
+    const { audio, trimmed } = await voiceDecode(file);
+    const out = await VOICE.pipe(audio, { language: "ar", task: "transcribe" });
+    const raw = String((out && out.text) || "").trim();
+    const txt = toAsciiDigits(raw).replace(/\s+/g, " ").trim();
+    VOICE.st = "ready"; voiceRender();
+    if(!txt){ toast(t("voiceNoText")); return; }
+    /* the same review box the image path uses: the text is visible, editable, and a question with
+       numbers cannot be sent until the numbers are confirmed */
+    OCR.src = "voice"; OCR.st = "done"; OCR.prog = 1; OCR.err = ""; OCR.pending = null;
+    const box = document.getElementById("ocrText"), note = document.getElementById("ocrNote");
+    const row = document.getElementById("ocrConfirmRow"), cb = document.getElementById("ocrConfirm"), lab = document.getElementById("ocrConfirmLabel");
+    const nums = (txt.match(/\d[\d.,]*/g) || []).filter(x => x.replace(/\D/g, "").length >= 1).slice(0, 8);
+    if(box) box.value = txt;
+    VOICE.digits = nums.length > 0;
+    OCR.digits = VOICE.digits;
+    if(row && cb && lab){
+      row.hidden = !VOICE.digits;
+      cb.checked = false;
+      lab.textContent = VOICE.digits ? (t("voiceConfirm") + " — " + t("voiceNumbers") + ": " + nums.join(" · ")) : t("voiceConfirm");
+    }
+    if(note) note.textContent = trimmed ? (t("voiceLong") + " " + (VOICE.digits ? t("voiceDigits") : t("voiceExp"))) : (VOICE.digits ? t("voiceDigits") : t("voiceExp"));
+    ocrRender(); ocrUseState();
+  }catch(e){
+    VOICE.st = (VOICE.pipe ? "ready" : "error"); VOICE.err = t("voiceErr");
+    VOICE.lastError = String((e && e.message) || e);
+    voiceRender(); toast(t("voiceErr"));
+  }
+}
+(function(){
+  const btn = document.getElementById("voiceBtn"), inp = document.getElementById("voiceFile");
+  if(!btn || !inp) return;
+  btn.onclick = () => {
+    if(VOICE.st === "consent"){ VOICE.consent = true; const f = VOICE.pending; VOICE.st = "off"; if(f) voiceStart(f); return; }
+    inp.click();
+  };
+  inp.addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if(f) voiceStart(f);
+  });
+  voiceRender();
+})();
+
 window.__muyassir = {
   get KB(){ return KB; },
   get T(){ return T; },
@@ -2302,6 +2926,8 @@ window.__muyassir = {
   parseAmount: parseAmount, idHit: idHit, esc: esc, keep: keep, dat: dat,
   answerCard: answerCard, ask: ask, salaryTax: salaryTax, smeTax: smeTax, validEntry: validEntry,
   lawIdOf: lawIdOf, cover: cover, norm: norm, toks: toks, fmtDate: fmtDate, allData: allData,
+  GUIDE: GUIDE, A_MS: A_MS, T_MS: T_MS, arText: arText, setReg: setReg, guideBlock: guideBlock, voiceStart: voiceStart, voiceRender: voiceRender,
+  get REG(){ return REG; }, get VOICE(){ return VOICE; }, setVOICE: function(o){ Object.assign(VOICE,o||{}); },
   txtStart: txtStart,
   statsAggregate: statsAggregate, statsMergeObj: statsMergeObj, mergedTotals: mergedTotals,
   revReplyText: revReplyText, hoOpenReply: hoOpenReply, revParse: revParse,
