@@ -1,4 +1,29 @@
 # Changelog
+## 1.8.1 - 18 December 2026
+
+Routing only. No entry added, no answer text changed, no figure moved.
+
+A sweep of 70 natural phrasings (two per entry, colloquial and MSA, plus the four that failed in
+the tester-kit dry run) went from 60 routing correctly to 65. The keys that were added are the words
+people actually type: «الشركة بتوزع أرباح», «استرداد الضريبة الزيادة», «مملوكة للدولة», «بتورد»,
+«أقدم طلب النظام المبسط على أي نموذج», «الدفاتر المطلوبة», «البطاقة الضريبية المؤقتة مدتها كام»,
+«فيه تمويل للمشروعات», «ضريبة القيمة المضافة كام».
+
+One refusal was narrowed again: the out-of-coverage pattern for penalties used to catch «مقابل
+التأخير» even though the cap entry answers it, so the pattern now leaves delay compensation to its
+own entry and keeps refusing fines and offences it does not cover.
+
+Five phrasings still do not route, and they are listed rather than hidden:
+- «مشروعي صغير، استرداد الضريبة الزيادة بياخد قد إيه؟» asks which one you mean, because a refund
+  question for a small business reads to the matcher as both the income-tax refund and the VAT
+  credit balance.
+- «شركة مملوكة للدولة بتورد نسبة من أرباحها للخزانة؟» and «نسبة أيلولة أرباح شركات الدولة كام؟»
+  still land on the corporate-rate entry.
+- «أنا لسه بأسس مصنع ومش معايا سند حيازة، أعمل بطاقة ضريبية إزاي؟» asks which card you mean.
+- «مقابل التأخير ممكن يوصل لكام في المية؟» is refused by the guard that declines a percentage
+  question when the entry it matched is not a rate entry; the cap entry is about a percentage, so
+  the guard needs to know that.
+
 ## 1.8.0 - 18 December 2026
 
 The five gaps the review of 18 December found, on Ahmed's «اعمل الحاجة دى ولازم حل». No existing
