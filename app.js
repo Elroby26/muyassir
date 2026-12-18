@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.8.2";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.9.0";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -480,7 +480,7 @@ const T = {
     ocrConfirm:"راجعت الأرقام اللي في النص وعدّلتها. (في اختبارنا، القارئ قرأ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام هي أضعف حاجة فيه.)",
     ocrUse:"اسأل بالنص ده", ocrCancel:"إلغاء", ocrNoText:"مفيش نص واضح في الصورة.", ocrErr:"حصلت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
     revIntro:"الموظف بيفتح هنا ملف التصدير اللي الممول نزّله، يحدد حالة كل سؤال، يرفق إجابة موثّقة من قاعدة المعرفة، ويكتب ملاحظته، وبعدين ينزّل ملف الرد. الممول بيفتح نفس الملف من تبويب «تصدير الأسئلة» فيشوف الإجابة بسندها. كله على الجهاز — مفيش سيرفر.",
-    revPickLabel:"افتح ملف الأسئلة", revDl:"نزّل ملف الرد", revClear:"امسح المراجعة",
+    revPickLabel:"افتح ملف تصدير أو ادمج طابور", revDl:"نزّل الطابور للمشاركة", revClear:"امسح الطابور",
     revPriv:"الملف بيتقرأ ويتحفظ في المتصفح على جهازك بس. التطبيق مش بيبعت حاجة لأي سيرفر، ولو الملف فيه رقم قومي أو رقم تسجيل ضريبي بيترفض ومش بيتحفظ.",
     revEmpty:"مفيش ملف مفتوح. نزّل التصدير من تبويب «تصدير الأسئلة» وافتحه هنا.",
     revNotePh:"ملاحظتك على السؤال…", revStatus:"الحالة", revNoteLabel:"الملاحظة",
@@ -490,7 +490,7 @@ const T = {
     revCleared:"اتمسحت المراجعة", revSaved:"الملف نزل", revEmptyFile:"الملف فاضي.",
     revStaffLabel:"اسم الموظف أو المكتب (اختياري)", revEntryLabel:"أرفق إجابة موثّقة من القاعدة", revEntryNone:"بدون إجابة من القاعدة",
     revTally:"مفتوح: {o} · اتجاوب: {a} · محتاج مصدر: {n}",
-    revNoServer:"اللي مش ممكن من غير سيرفر: طابور مشترك بين الموظفين، توزيع الأسئلة على ناس، تسجيل مين رد وامتى، وإشعار الممول إن الرد وصل. اللي بيشتغل هنا كله محلي: الموظف بيفتح ملف الممول، يرفق إجابة من القاعدة، ينزّل ملف رد، والممول بيفتحه في المحادثة.",
+    revNoServer:"الطابور مشترك بتبادل الملف: كل موظف بيفتح نسخة، بيستلم ويجاوب ويكتب ملاحظته، والملف بيتدمج مع نسخة زميله من غير ما يضيع استلام ولا سطر من سجل التغييرات. اللي لسه محتاج سيرفر: إن الاتنين يشوفوا شغل بعض في نفس اللحظة، وإشعار الممول إن الرد وصل، وتسجيل دخول متحقق منه مش مجرد اسم مكتوب على الجهاز.",
     hoReplyLabel:"افتح رد الموظف",
     replyPill:"رد موظف", replyT:"رد على الأسئلة اللي صدّرتها", replyIntro:"الملف ده جاله رد على {n} سؤال. كل إجابة مربوطة بنص منشور ومصدره، والملاحظة اللي تحتها من الموظف نفسه.",
     replyNote:"ملاحظة الموظف", replyStill:"لسه من غير إجابة", replyStillBody:"السؤال ده اتفتح ولسه محتاج مصدر أو رد.",
@@ -553,7 +553,7 @@ const T = {
     ocrConfirm:"I checked and corrected the numbers in this text. (In our own test the reader turned ٨٠٠ into \"00/\" and ١٠ into \"٠١\", so digits are its weakest part.)",
     ocrUse:"Ask with this text", ocrCancel:"Cancel", ocrNoText:"No clear text was found in the image.", ocrErr:"Something went wrong reading the image. Try a clearer picture or type the question.",
     revIntro:"A staff member opens the export file the citizen downloaded, sets each question's status, attaches a sourced answer from the knowledge base, writes a note, and downloads the reply file. The citizen opens the same file from the Export tab and sees the answer with its source. All on the device - no server.",
-    revPickLabel:"Open the questions file", revDl:"Download the reply", revClear:"Clear",
+    revPickLabel:"Open an export file or merge a queue", revDl:"Download the queue to share", revClear:"Clear the queue",
     revPriv:"The file is read and kept in this browser on your device only. The app sends nothing to any server, and a file containing a national ID or tax registration number is refused rather than stored.",
     revEmpty:"No file open. Download the export from the export tab and open it here.",
     revNotePh:"Your note on this question...", revStatus:"Status", revNoteLabel:"Note",
@@ -563,7 +563,7 @@ const T = {
     revCleared:"Review cleared", revSaved:"File downloaded", revEmptyFile:"The file is empty.",
     revStaffLabel:"Staff member or office (optional)", revEntryLabel:"Attach a sourced answer from the base", revEntryNone:"No answer from the base",
     revTally:"Open: {o} · Answered: {a} · Needs a source: {n}",
-    revNoServer:"What cannot work without a server: a queue shared between staff, assigning questions to people, recording who answered and when, and telling the citizen a reply arrived. What works here is local: the staff member opens the citizen's file, attaches an answer from the base, downloads a reply file, and the citizen opens it in the chat.",
+    revNoServer:"The queue is shared by exchanging the file: each staff member opens a copy, claims, answers and notes, and the file merges with a colleague's copy without losing a claim or a line of the change log. What still needs a server: both people seeing each other's work at the same moment, telling the citizen a reply arrived, and a verified sign-in rather than a name typed on the device.",
     hoReplyLabel:"Open a staff reply",
     replyPill:"Staff reply", replyT:"Reply to the questions you exported", replyIntro:"This file carries a reply on {n} question(s). Each answer is tied to a published text and its source, and the note under it is the staff member's own.",
     replyNote:"Staff note", replyStill:"Still unanswered", replyStillBody:"This question was opened and still needs a source or a reply.",
@@ -772,7 +772,7 @@ const T_MS = {
   ocrConfirm:"راجعت الأرقام في النص وعدّلتها. (في اختبارنا قرأ القارئ ٨٠٠ كـ «00/» و١٠ كـ «٠١»، فالأرقام أضعف ما فيه.)",
   ocrNoText:"لا يوجد نص واضح في الصورة.", ocrErr:"حدثت مشكلة في قراءة الصورة. جرّب صورة أوضح أو اكتب السؤال.",
   revIntro:"يفتح الموظف هنا ملف التصدير الذي نزّله الممول، ويحدد حالة كل سؤال، ويرفق إجابة موثقة من قاعدة المعرفة، ويكتب ملاحظته، ثم ينزّل ملف الرد. ويفتح الممول الملف نفسه من تبويب «تصدير الأسئلة» فيرى الإجابة بسندها. كل ذلك على الجهاز — لا سيرفر.",
-  revNoServer:"ما لا يمكن دون سيرفر: طابور مشترك بين الموظفين، وتوزيع الأسئلة، وتسجيل من رد ومتى، وإشعار الممول بوصول الرد. أما ما يعمل هنا فكله محلي.",
+  revNoServer:"الطابور مشترك بتبادل الملف: كل موظف يفتح نسخة، ويستلم ويجيب ويكتب ملاحظته، ثم يُدمج الملف مع نسخة زميله دون أن يضيع استلام أو سطر من سجل التغييرات. وما يزال محتاجًا إلى سيرفر: أن يرى كل منهما عمل الآخر في اللحظة نفسها، وإشعار الممول بوصول الرد، وتسجيل دخول متحقق منه لا مجرد اسم مكتوب على الجهاز.",
   statsLocalOnly:"هذا العدّاد على هذا الجهاز فقط، مجهول ولا يحوي نص السؤال. يمكنك تصديره ودمج ملفات أجهزة أخرى هنا.",
   intro:"أهلًا. أنا مُيَسِّر — أجيب عن أسئلة الضرائب والتيسيرات من نصوص قانونية منشورة فقط، وكل إجابة معها قانونها ومادتها وتاريخ سريانها.\n- إذا لم يكن السؤال مغطى فلن أخمّن: يُسجل في قائمة تصدير محلية مع وقت السؤال، ويمكنك إرساله بنفسك.\n- وإذا تغيّر قانون بيّنت التاريخ الذي تغيّر فيه الحكم.\n- نسخة تجريبية: ليست منتجًا رسميًا، ولا تابعة لمصلحة الضرائب المصرية ولا معتمدة منها، وليست بديلًا عنها ولا عن محاسبك.",
   foot1:"يجيب مُيَسِّر من نصوص قانونية منشورة فقط، وكل إجابة معها قانونها ومادتها وتاريخ سريانها. والنظام ليس استشارة ضريبية وليس بديلًا عن مصلحة الضرائب المصرية؛ والمبلغ النهائي المستحق يتحدد على إقرارك وفي مأموريتك.",
@@ -2410,7 +2410,11 @@ const REV_ST=[{k:"open"},{k:"answered"},{k:"nosource"}];
 const revStLabel=k=>t(k==="answered"?"revStAnswered":k==="nosource"?"revStNoSource":"revStOpen");
 function revLoad(){
   try{ const raw=localStorage.getItem(REVIEW_KEY); if(!raw) return;
-    const j=JSON.parse(raw); if(Array.isArray(j)) review=j.filter(x=>x&&typeof x.q==="string");
+    const j=JSON.parse(raw);
+    if(Array.isArray(j)) review=j.filter(x=>x&&typeof x.q==="string").map(function(x){
+      x.id=x.id||qidFor(x.q); x.status=QSTATES.indexOf(x.status)>=0?x.status:"open";
+      x.assignedTo=String(x.assignedTo||""); return qEntry(x);
+    });
   }catch(e){ review=[]; }
 }
 function revSave(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); }catch(e){} }
@@ -2454,28 +2458,152 @@ function renderReview(){
   const box=document.getElementById("revList");
   const tally=document.getElementById("revTally");
   if(tally){
-    const c={open:0,answered:0,nosource:0};
-    review.forEach(x=>{ const k=(x.status==="answered"||x.status==="nosource")?x.status:"open"; c[k]++; });
-    tally.textContent=t("revTally").replace("{o}",fmtNum(c.open)).replace("{a}",fmtNum(c.answered)).replace("{n}",fmtNum(c.nosource));
+    const c={open:0,claimed:0,answered:0,nosource:0,closed:0};
+    review.forEach(x=>{ const k=QSTATES.indexOf(x.status)>=0?x.status:"open"; c[k]++; });
+    tally.textContent=t("revTally2").replace("{o}",fmtNum(c.open)).replace("{c}",fmtNum(c.claimed)).replace("{a}",fmtNum(c.answered)).replace("{n}",fmtNum(c.nosource)).replace("{x}",fmtNum(c.closed));
   }
   if(!review.length){ box.innerHTML='<div class="empty">'+esc(t("revEmpty"))+'</div>'; return; }
   const entryOpts=it=>'<option value="">'+esc(t("revEntryNone"))+'</option>'+KB.map(e=>'<option value="'+esc(e.id)+'"'+(it.entryId===e.id?' selected':'')+'>'+esc(LANG==="en"?e.en.t:e.ar.t)+'</option>').join("");
   box.innerHTML=review.map((it,i)=>{
-    const opts=REV_ST.map(s=>'<option value="'+s.k+'"'+(it.status===s.k?' selected':'')+'>'+esc(revStLabel(s.k))+'</option>').join("");
+    qEntry(it);
+    const opts=QSTATES.map(st=>'<option value="'+st+'"'+(it.status===st?' selected':'')+'>'+esc(qStateLabel(st))+'</option>').join("");
+    const who=it.assignedTo?'<span class="pill">'+esc(t("qBy")+" "+it.assignedTo)+'</span>':"";
+    const audit=it.history.slice(-3).map(h=>'<div class="hint" dir="auto">'+esc(h.at.slice(0,16).replace("T"," "))+" · "+esc(h.by)+" · "+esc(qActionLabel(h.action))+(h.to?" → "+esc(qStateLabel(h.to)):"")+'</div>').join("");
     return '<div class="ho" style="display:block">'
       +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
-      +'<span class="t">'+(i+1)+'</span>'
-      +'<span style="display:flex;gap:6px;align-items:center"><span class="hint">'+esc(t("revStatus"))+'</span><select data-ri="'+i+'" class="revst">'+opts+'</select></span></div>'
+      +'<span class="t">'+(i+1)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+who
+      +'<span class="hint">'+esc(t("revStatus"))+'</span><select data-ri="'+i+'" class="revst">'+opts+'</select>'
+      +'<button class="btn" data-claim="'+i+'" type="button">'+esc(t("qClaim"))+'</button>'
+      +'<button class="btn ghost" data-close="'+i+'" type="button">'+esc(t("qClose"))+'</button></span></div>'
       +'<div style="margin:6px 0" dir="auto">'+esc(it.q)+'</div>'
       +(it.why?'<div class="why">'+esc(it.why)+'</div>':"")
       +((it.ctx&&it.ctx.length)?'<div class="hint">'+esc(it.ctx.join(" | "))+'</div>':"")
       +'<label class="hint" for="revent'+i+'" style="display:block;margin-top:8px">'+esc(t("revEntryLabel"))+'</label>'
       +'<select id="revent'+i+'" data-ri="'+i+'" class="revent" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">'+entryOpts(it)+'</select>'
       +'<textarea data-ri="'+i+'" class="revnote" rows="2" placeholder="'+esc(t("revNotePh"))+'" style="width:100%;margin-top:6px">'+esc(it.note||"")+'</textarea>'
+      +'<div class="hint" style="margin-top:6px">'+esc(t("qAudit"))+'</div>'+audit
       +'</div>';
   }).join("");
 }
+function qActionLabel(a){
+  return t(a==="claim"?"qActClaim":a==="close"?"qActClose":a==="status"?"qActStatus":a==="imported"?"qActImported":"qActNote");
+}
 const REV_MARK="--- muyassir-review ---";
+const QUEUE_MARK="--- muyassir-queue ---";
+/* ================= the staff queue: shared by exchanging the file =================
+   The brief asks for an internal path where staff pick up a question the assistant could not
+   answer, answer it from the same sourced base, and hand it back. Nothing here may leave the
+   device, so there is no server and no login service: the queue is one file that two staff can
+   each open, work on, and merge back together without losing a handoff or an audit entry.
+   What that is not: a live queue. Two people do not see each other's work until the file moves,
+   and identity is what the person typed on their own device, not a verified sign-in. A hosted
+   version would need a database, accounts with real authentication, and a per-action record the
+   staff cannot edit; the app says exactly that where a user can read it. */
+const QUEUE_KEY = "muyassir.queue.v2";
+const STAFF_KEY = "muyassir.staff.v1";
+const QSTATES = ["open","claimed","answered","nosource","closed"];
+let staff = {name:"", role:""};
+function staffLoad(){ try{ const j=JSON.parse(localStorage.getItem(STAFF_KEY)||"null"); if(j && typeof j==="object") staff={name:String(j.name||"").slice(0,80), role:String(j.role||"").slice(0,40)}; }catch(e){} }
+function staffSave(){ try{ localStorage.setItem(STAFF_KEY, JSON.stringify(staff)); }catch(e){} }
+function staffBy(){ return staff.name || "?"; }
+/* an id derived from the question itself, so the same question exported twice on two devices is
+   one item after the merge instead of two */
+function qidFor(q){
+  const s = norm(String(q||""));
+  let h = 2166136261;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "q-" + (h>>>0).toString(36);
+}
+function qEntry(it){
+  if(!it.history || !it.history.length) it.history=[{at:new Date().toISOString(), by:staffBy(), action:"imported"}];
+  if(!it.updatedAt) it.updatedAt = it.history[it.history.length-1].at;
+  return it;
+}
+function qLog(it, action, extra){
+  const at = new Date().toISOString();
+  it.history = Array.isArray(it.history) ? it.history : [];
+  it.history.push(Object.assign({at:at, by:staffBy(), action:action}, extra||{}));
+  it.updatedAt = at;
+  return it;
+}
+function qStateLabel(k){
+  return t(k==="claimed"?"qClaimed":k==="answered"?"revStAnswered":k==="nosource"?"revStNoSource":k==="closed"?"qClosed":"revStOpen");
+}
+function qClaim(i){
+  const it = review[i]; if(!it) return;
+  it.status = "claimed"; it.assignedTo = staffBy();
+  qLog(it, "claim");
+  revSave(); renderReview();
+}
+function qClose(i){
+  const it = review[i]; if(!it) return;
+  it.status = "closed";
+  qLog(it, "close");
+  revSave(); renderReview();
+}
+function qSetStatus(i, st){
+  const it = review[i]; if(!it) return;
+  if(QSTATES.indexOf(st)<0) return;
+  if(it.status === st) return;
+  const from = it.status;
+  it.status = st;
+  qLog(it, "status", {from:from, to:st});
+  revSave(); renderReview();
+}
+/* the merge: every item is keyed by its question, the two histories are unioned by (at, by,
+   action), and the visible state is taken from whichever copy was updated last. Deterministic:
+   merging A into B or B into A gives the same queue. */
+function qMergeInto(target, incoming){
+  const byId = new Map();
+  for(const it of target){ const e=qEntry(it); byId.set(e.id||qidFor(e.q), e); }
+  for(const raw of incoming){
+    if(!raw || typeof raw.q!=="string" || !raw.q) continue;
+    if(idHit(raw.q)) continue;                 /* a question carrying personal numbers never lands */
+    const inc = qEntry({id:raw.id||qidFor(raw.q), q:String(raw.q).slice(0,1200), why:String(raw.why||"").slice(0,600),
+      ctx:Array.isArray(raw.ctx)?raw.ctx.map(String).slice(0,8):[], status:QSTATES.indexOf(raw.status)>=0?raw.status:"open",
+      note:String(raw.note||"").slice(0,1200), entryId:(raw.entryId&&KB.some(e=>e.id===raw.entryId))?raw.entryId:"",
+      assignedTo:String(raw.assignedTo||"").slice(0,80),
+      history:Array.isArray(raw.history)?raw.history.filter(h=>h&&h.at&&h.action).map(h=>({at:String(h.at),by:String(h.by||"?"),action:String(h.action),from:h.from?String(h.from):undefined,to:h.to?String(h.to):undefined,note:h.note?String(h.note).slice(0,400):undefined})):[],
+      updatedAt:String(raw.updatedAt||"")});
+    const cur = byId.get(inc.id);
+    if(!cur){ byId.set(inc.id, inc); continue; }
+    const seen = new Set(cur.history.map(h=>h.at+"|"+h.by+"|"+h.action));
+    for(const h of inc.history) if(!seen.has(h.at+"|"+h.by+"|"+h.action)) cur.history.push(h);
+    cur.history.sort((a,b)=> a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+    const newer = String(inc.updatedAt||"") > String(cur.updatedAt||"");
+    if(newer){
+      cur.status = inc.status; cur.note = inc.note || cur.note; cur.entryId = inc.entryId || cur.entryId;
+      cur.assignedTo = inc.assignedTo || cur.assignedTo; cur.updatedAt = inc.updatedAt;
+    }
+    if(!cur.assignedTo && inc.assignedTo) cur.assignedTo = inc.assignedTo;
+    if(!cur.note && inc.note) cur.note = inc.note;
+    if(!cur.entryId && inc.entryId) cur.entryId = inc.entryId;
+  }
+  /* one fixed key order, so two devices that merged the same two copies write byte-identical files */
+  return Array.from(byId.values())
+    .sort((a,b)=> String(a.updatedAt).localeCompare(String(b.updatedAt)) || String(a.id).localeCompare(String(b.id)))
+    .map(it=>({id:it.id, q:it.q, why:it.why, ctx:it.ctx, status:it.status, note:it.note,
+      entryId:it.entryId, assignedTo:it.assignedTo, updatedAt:it.updatedAt, history:it.history}));
+}
+function qExport(){
+  return {format:"muyassir-queue", v:2, exportedAt:new Date().toISOString(), staff:staffBy(),
+    items:review.map(it=>qEntry(it)).map(it=>({id:it.id, q:it.q, why:it.why, ctx:it.ctx, status:it.status,
+      note:it.note, entryId:it.entryId, assignedTo:it.assignedTo, updatedAt:it.updatedAt, history:it.history}))};
+}
+function qMergeFromText(text){
+  const raw = String(text||"");
+  const mi = raw.indexOf(QUEUE_MARK);
+  let j = null;
+  try{ j = JSON.parse(mi>=0 ? raw.slice(mi+QUEUE_MARK.length).trim() : raw.trim()); }catch(e){ j=null; }
+  if(!j) return null;
+  const items = Array.isArray(j.items) ? j.items : (Array.isArray(j) ? j : null);
+  if(!items) return null;
+  const before = review.length;
+  review = qMergeInto(review, items);
+  revSave(); renderReview();
+  return {added: review.length - before, total: review.length};
+}
+
 const REPLY_MARK="--- muyassir-reply ---";
 /* the citizen's side of the staff round trip: open the reply file and read the answers in the
    chat, each with the law and article behind it. No server was involved at either end. */
@@ -2554,6 +2682,8 @@ document.getElementById("revFile").addEventListener("change", e=>{
   if(!f) return;
   const rd=new FileReader();
   rd.onload=()=>{
+    const merged=qMergeFromText(rd.result);
+    if(merged){ toast(t("qMerged").replace("{a}",String(merged.added)).replace("{t}",String(merged.total))); e.target.value=""; return; }
     const items=revParse(rd.result);
     if(!items.length){ toast(t("revBadFile")); e.target.value=""; return; }
     const bad=items.filter(x=>idHit(x.q));
@@ -2563,6 +2693,26 @@ document.getElementById("revFile").addEventListener("change", e=>{
   };
   rd.readAsText(f);
 });
+/* staff identity: what this device records in the change log. It is a label, not a sign-in. */
+function staffWire(){
+  staffLoad();
+  const n=document.getElementById("staffName"), r=document.getElementById("staffRole"), b=document.getElementById("staffSave"), lim=document.getElementById("qLimit");
+  if(lim) lim.textContent = t("qLimit");
+  if(n && !n.value) n.value = staff.name || "";
+  if(r && staff.role) r.value = staff.role;
+  if(b) b.onclick = () => {
+    staff.name = n ? String(n.value||"").trim().slice(0,80) : "";
+    staff.role = r ? String(r.value||"agent") : "agent";
+    staffSave(); toast(t("staffSaved"));
+    const rs=document.getElementById("revStaff"); if(rs && !rs.value) rs.value = staff.name;
+  };
+  const rs=document.getElementById("revStaff"); if(rs && !rs.value && staff.name) rs.value = staff.name;
+}
+document.getElementById("revList").addEventListener("click", e=>{
+  const el=e.target;
+  if(el.dataset && el.dataset.claim!==undefined){ qClaim(Number(el.dataset.claim)); }
+  else if(el.dataset && el.dataset.close!==undefined){ qClose(Number(el.dataset.close)); }
+});
 document.getElementById("revList").addEventListener("input", e=>{
   const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
   if(el.classList.contains("revnote")) review[i].note=el.value;
@@ -2571,13 +2721,13 @@ document.getElementById("revList").addEventListener("input", e=>{
 });
 document.getElementById("revList").addEventListener("change", e=>{
   const el=e.target; const i=Number(el.dataset.ri); if(isNaN(i)||!review[i]) return;
-  if(el.classList.contains("revst")){ review[i].status=el.value; revSave(); }
+  if(el.classList.contains("revst")){ qSetStatus(i, el.value); }
   else if(el.classList.contains("revent")){ review[i].entryId=el.value||""; revSave(); renderReview(); }
 });
 document.getElementById("revDl").onclick=()=>{
   if(!review.length){ toast(t("revEmpty")); return; }
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([revReplyText()],{type:"text/plain;charset=utf-8"}));
+  a.href=URL.createObjectURL(new Blob([revReplyText()+"\n\n"+QUEUE_MARK+"\n"+JSON.stringify(qExport())],{type:"text/plain;charset=utf-8"}));
   a.download="muyassir-reply.txt"; a.click(); URL.revokeObjectURL(a.href); toast(t("revSaved"));
 };
 document.getElementById("revClear").onclick=()=>{ review=[]; try{localStorage.removeItem(REVIEW_KEY);}catch(e){} renderReview(); toast(t("revCleared")); };
@@ -2717,6 +2867,10 @@ function applyLang(){
   set("legalLink2", t("legalLink"));
   set("statsExport", t("statsExport")); set("statsMergeLabel", t("statsMergeLabel"));
   set("revStaffLabel", t("revStaffLabel")); set("revNoServer", t("revNoServer"));
+  set("staffNameLabel", t("staffNameLabel")); set("staffRoleLabel", t("staffRoleLabel")); set("staffSave", t("staffSave"));
+  set("roleAgent", t("staffRoleAgent")); set("roleReviewer", t("staffRoleReviewer")); set("roleLead", t("staffRoleLead"));
+  set("qLimit", t("qLimit"));
+  staffWire();
   set("hoReplyLabel", t("hoReplyLabel"));
   set("dataTitle", t("dataTitle")); set("dataNote", t("dataNote"));
   set("dataExport", t("dataExport")); set("dataRestoreLabel", t("dataRestore")); set("dataClear", t("dataClear"));
@@ -2818,6 +2972,26 @@ const VOICE_MAX_SECONDS = 60;
 const VOICE = { st:"off", err:"", loaded:0, need:VOICE_GZ_BYTES, lastMb:-1, consent:false, pending:null, pipe:null, digits:false };
 Object.assign(T.ar, { voiceTextLabel:"النص اللي طلع من المقطع — عدّله قبل السؤال" });
 Object.assign(T.en, { voiceTextLabel:"Text from the clip — edit it before asking" });
+Object.assign(T.ar, {
+  qClaimed:"مستلم", qClosed:"مغلق", qClaim:"استلم", qClose:"أغلق",
+  qBy:"المسؤول:", qAudit:"سجل التغييرات",
+  qActClaim:"استلام", qActClose:"إغلاق", qActStatus:"تغيير الحالة", qActImported:"دخل القائمة", qActNote:"ملاحظة",
+  qMerged:"اتدمج: {a} سؤال جديد، الإجمالي {t}.",
+  revTally2:"مفتوح: {o} · مستلم: {c} · اتجاوب: {a} · محتاج مصدر: {n} · مغلق: {x}",
+  staffNameLabel:"اسمك (بيتسجل في سجل التغييرات)", staffRoleLabel:"دورك", staffSave:"احفظ هويتي", staffSaved:"اتحفظت",
+  staffRoleAgent:"موظف خدمة ممولين", staffRoleReviewer:"مراجع", staffRoleLead:"مسؤول مكتب",
+  qLimit:"الطابور ده مشترك بتبادل الملف، مش بسيرفر: الموظف يفتح نسخة، يشتغل عليها، ويدمجها مع نسخة زميله من غير ما يضيع استلام ولا سطر من سجل التغييرات. الهوية اللي بتتسجل هي اللي الشخص كتبها على جهازه، مش تسجيل دخول متحقق منه. النسخة اللي على سيرفر محتاجة قاعدة بيانات، وحسابات بتوثيق حقيقي، وسجل إجراءات الموظف ما يقدرش يعدله."
+});
+Object.assign(T.en, {
+  qClaimed:"claimed", qClosed:"closed", qClaim:"Claim", qClose:"Close",
+  qBy:"assigned to:", qAudit:"Change log",
+  qActClaim:"claimed", qActClose:"closed", qActStatus:"status change", qActImported:"entered the queue", qActNote:"note",
+  qMerged:"Merged: {a} new question(s), {t} in total.",
+  revTally2:"open: {o} · claimed: {c} · answered: {a} · needs source: {n} · closed: {x}",
+  staffNameLabel:"Your name (recorded in the change log)", staffRoleLabel:"Your role", staffSave:"Save my identity", staffSaved:"Saved",
+  staffRoleAgent:"Investor services officer", staffRoleReviewer:"Reviewer", staffRoleLead:"Office lead",
+  qLimit:"This queue is shared by exchanging the file, not by a server: a staff member opens a copy, works on it, and merges it with a colleague's copy without losing a claim or a line of the change log. The identity recorded is what the person typed on their own device, not a verified sign-in. A hosted version needs a database, accounts with real authentication, and a per-action record staff cannot edit."
+});
 function voicePct(){ return VOICE.need ? Math.min(99, Math.round(VOICE.loaded / VOICE.need * 100)) : 0; }
 function voiceRender(){
   const btn = document.getElementById("voiceBtn"), sub = document.getElementById("voiceSub");
@@ -2922,6 +3096,8 @@ async function voiceStart(file){
   voiceRender();
 })();
 
+
+
 window.__muyassir = {
   get KB(){ return KB; },
   get T(){ return T; },
@@ -2936,5 +3112,8 @@ window.__muyassir = {
   statsAggregate: statsAggregate, statsMergeObj: statsMergeObj, mergedTotals: mergedTotals,
   revReplyText: revReplyText, hoOpenReply: hoOpenReply, revParse: revParse,
   setReview: function(items){ review = Array.isArray(items)? items : []; revSave(); renderReview(); },
-  get review(){ return review; }, statsBump: statsBump
+  get review(){ return review; }, statsBump: statsBump,
+  qidFor: qidFor, qMergeInto: qMergeInto, qClaim: qClaim, qClose: qClose, qExport: qExport,
+  qMergeFromText: qMergeFromText, qStateLabel: qStateLabel, qSetStatus: qSetStatus,
+  setStaff: function(o){ Object.assign(staff,o||{}); staffSave(); }, get staff(){ return staff; }
 };

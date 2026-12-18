@@ -127,10 +127,26 @@ from the Export tab with «افتح رد الموظف» (Open a staff reply), an
 as a card with its source, the staff note under it, and the questions still unanswered marked as
 such. A question carrying a national ID or a tax number is refused at both ends, as everywhere else.
 
-This is a file round trip, not a queue. What cannot work without a server, and is said in the tab
-itself: one queue shared between staff, assigning questions to people, recording who answered and
-when, and telling the citizen that a reply has arrived. Everything above works with no connection,
-and no request is made at any point.
+## The staff queue, shared by exchanging the file
+
+From 1.9.0 the review tab keeps a queue, not a single list. Each question carries a stable id
+derived from its own text, a state (open, claimed, answered, needs a source, closed), the name of the
+staff member who holds it, and a change log of who did what and when.
+
+The staff member types a name and a role once, and that name is what the change log records.
+«نزّل الطابور للمشاركة» writes the readable review plus a queue block under the marker
+`--- muyassir-queue ---`. «افتح ملف تصدير أو ادمج طابور» merges: a file that carries the queue
+marker is merged into this device's queue instead of replacing it, a file that does not is still read
+as a citizen export. The merge is order-independent: two people who each claimed a question and then
+swap files end up with both claims and both audit lines, the same question from two devices stays
+one item, and merging the same file twice adds nothing. A question carrying a national ID or a tax
+number is refused on import, as everywhere else.
+
+The honest limit, and it is written in the tab: the queue is shared by exchanging the file, not by a
+server. What that does not give you: both people seeing each other's work at the same moment, the
+citizen being told a reply arrived, and a verified sign-in rather than a name typed on the device. A
+hosted version needs a database, accounts with real authentication, and a per-action record staff
+cannot edit. Everything above works with no connection, and no request is made at any point.
 
 ## A summary that adds up
 

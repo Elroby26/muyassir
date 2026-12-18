@@ -1,4 +1,28 @@
 # Changelog
+## 1.9.0 - 18 December 2026
+
+The review tab becomes a mergeable queue. No entry added, no answer text changed, no figure moved.
+
+- **A question is now an item with a state.** Each one gets a stable id from its own text, a state
+  (open, claimed, answered, needs a source, closed), the name of the staff member holding it, and a
+  change log of who did what and when. The tally line counts each state.
+- **Claim and close.** A staff member types a name and a role once on the device; that name is what
+  the log records. The claim and close buttons write the state and the log line, and the item shows
+  the last three log lines.
+- **Two copies merge instead of overwriting.** «نزّل الطابور للمشاركة» adds a queue block under
+  `--- muyassir-queue ---`, and «افتح ملف تصدير أو ادمج طابور» merges a queue file into the queue
+  this device holds. The merge dedupes by id, unions the change logs without duplicates, lets the
+  later copy decide the visible state, and sorts and writes a fixed key order so both devices end up
+  with the same file. A citizen export with no queue block is still read as an export.
+- **The limit is stated in the tab, in plain words.** The queue is shared by exchanging the file, not
+  by a server; both people seeing each other's work live, telling the citizen a reply arrived, and a
+  verified sign-in still need a host, with a database, real accounts and an audit record staff cannot
+  edit. The README's "file round trip, not a queue" paragraph was replaced to match.
+- **Tests: 49 pass.** Three of them are new: the merge is order-independent and keeps both audit
+  lines, a question carrying a national ID never enters the queue, claiming records the name, and
+  the review screen renders the claim button, the assignee and the tally. What is not covered by a
+  test: the file download and the file picker themselves, which need a real browser.
+
 ## 1.8.2 - 18 December 2026
 
 The five phrasings 1.8.1 left open, closed to two. No entry added, no answer text changed.

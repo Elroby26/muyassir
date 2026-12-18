@@ -357,13 +357,23 @@
     <div class="card pad">
       <h2 class="sec" id="revTitle">مراجعة محلية للتصدير</h2>
       <p class="note" id="revIntro"></p>
-      <div class="acts" style="margin:12px 0">
-        <label class="btn primary" for="revFile" id="revPickLabel">افتح ملف تصدير</label>
-        <input id="revFile" type="file" accept=".txt,.json,text/plain,application/json" style="display:none">
-        <button class="btn" id="revDl" type="button">نزّل المراجعة</button>
-        <button class="btn ghost" id="revClear" type="button">امسح المراجعة</button>
+      <div class="field"><label for="staffName" id="staffNameLabel">اسمك (بيتسجل في سجل التغييرات)</label><input id="staffName" type="text" autocomplete="off" maxlength="80"></div>
+      <div class="field"><label for="staffRole" id="staffRoleLabel">دورك</label>
+        <select id="staffRole" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">
+          <option value="agent" id="roleAgent">موظف خدمة ممولين</option>
+          <option value="reviewer" id="roleReviewer">مراجع</option>
+          <option value="lead" id="roleLead">مسؤول مكتب</option>
+        </select>
       </div>
-      <div class="field"><label for="revStaff" id="revStaffLabel">اسم الموظف أو المكتب (اختياري)</label><input id="revStaff" type="text" autocomplete="off" maxlength="80"></div>
+      <button class="btn" id="staffSave" type="button">احفظ هويتي</button>
+      <p class="note" id="qLimit"></p>
+      <div class="acts" style="margin:12px 0">
+        <label class="btn primary" for="revFile" id="revPickLabel">افتح ملف تصدير أو ادمج طابور</label>
+        <input id="revFile" type="file" accept=".txt,.json,text/plain,application/json" style="display:none">
+        <button class="btn" id="revDl" type="button">نزّل الطابور للمشاركة</button>
+        <button class="btn ghost" id="revClear" type="button">امسح الطابور</button>
+      </div>
+      <div class="field"><label for="revStaff" id="revStaffLabel">اسم الموظف أو المكتب في الرد (اختياري)</label><input id="revStaff" type="text" autocomplete="off" maxlength="80"></div>
       <p class="note" id="revTally"></p>
       <p class="note" id="revNoServer"></p>
       <p class="note" id="revPriv"></p>

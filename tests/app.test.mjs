@@ -541,3 +541,65 @@ test('the anonymous counter exports per day, holds no question, and merges witho
 });
 
 test('cleanup', () => { dom.window.close(); });
+
+test('the staff queue merges two copies without losing a claim or an audit line', () => {
+  const qid = api.qidFor("سؤال واحد");
+  const a = [{ id:qid, q:"سؤال واحد", status:"claimed", assignedTo:"منى", updatedAt:"2026-12-18T10:00:00.000Z",
+    history:[{at:"2026-12-18T10:00:00.000Z", by:"منى", action:"claim"}] }];
+  const b = [{ id:qid, q:"سؤال واحد", status:"answered", note:"اتجاوب", updatedAt:"2026-12-18T11:00:00.000Z",
+    history:[{at:"2026-12-18T11:00:00.000Z", by:"أحمد", action:"status", from:"claimed", to:"answered"}] }];
+  const ab = api.qMergeInto(a.map(x=>({...x})), b);
+  const ba = api.qMergeInto(b.map(x=>({...x})), a);
+  assert.equal(ab.length, 1, 'the same question is one item, not two');
+  assert.equal(ab[0].history.length, 2, 'both audit lines survive');
+  assert.equal(ab[0].status, "answered", 'the later copy decides the state');
+  assert.equal(JSON.stringify(ab), JSON.stringify(ba), 'the merge is order-independent');
+});
+
+test('a question carrying a national ID never enters the queue', () => {
+  const got = api.qMergeInto([], [{ q:"رقمي القومي 29801011234567، عليّا ضريبة؟", status:"open" }]);
+  assert.equal(got.length, 0);
+});
+
+test('claiming a question records who took it', () => {
+  api.setStaff({name:"منى", role:"agent"});
+  api.setReview([{ id:api.qidFor("سؤال"), q:"سؤال", status:"open", history:[] }]);
+  api.qClaim(0);
+  const it = api.review[0];
+  assert.equal(it.status, "claimed");
+  assert.equal(it.assignedTo, "منى");
+  assert.equal(it.history[it.history.length-1].action, "claim");
+  api.setStaff({name:"", role:""});
+});
+
+test('the review screen shows a claim button, the assignee and the change log', () => {
+  const q = "سؤال محتاج مصدر من موظف";
+  api.setStaff({name:"منى", role:"agent"});
+  api.setReview([{ id:api.qidFor(q), q:q, status:"open", history:[] }]);
+  const box = w.document.getElementById("revList");
+  assert.match(box.innerHTML, /data-claim="0"/, 'a claim button is on the item');
+  assert.match(box.innerHTML, /data-close="0"/, 'a close button is on the item');
+  const btn = box.querySelector('[data-claim="0"]');
+  btn.dispatchEvent(new w.MouseEvent("click", {bubbles:true}));
+  const it = api.review[0];
+  assert.equal(it.status, "claimed");
+  assert.equal(it.assignedTo, "منى");
+  assert.match(w.document.getElementById("revList").innerHTML, /المسؤول:/, 'the assignee is shown');
+  assert.equal(w.document.getElementById("revTally").textContent.includes("مستلم: ١"), true, 'the tally counts the claim');
+});
+
+test('a downloaded queue file merges back into the same list, and a second merge adds nothing', () => {
+  api.setStaff({name:"منى", role:"agent"});
+  api.setReview([{ id:api.qidFor("سؤال أ"), q:"سؤال أ", status:"claimed", assignedTo:"منى", history:[{at:"2026-12-18T10:00:00.000Z", by:"منى", action:"claim"}] }]);
+  const text = "--- muyassir-queue ---\n" + JSON.stringify(api.qExport());
+  const first = api.qMergeFromText(text);
+  assert.equal(first.added, 0, 'its own export adds no new item');
+  assert.equal(first.total, 1);
+  const other = "--- muyassir-queue ---\n" + JSON.stringify({format:"muyassir-queue", v:2, items:[
+    {id:api.qidFor("سؤال ب"), q:"سؤال ب", status:"answered", note:"اتجاوب", history:[{at:"2026-12-18T12:00:00.000Z", by:"أحمد", action:"status", from:"open", to:"answered"}]}
+  ]});
+  const second = api.qMergeFromText(other);
+  assert.equal(second.added, 1);
+  assert.equal(second.total, 2, 'the claim on the first item survives the merge');
+  assert.equal(api.review.find(x=>x.q==="سؤال أ").assignedTo, "منى");
+});
