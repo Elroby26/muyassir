@@ -1,4 +1,19 @@
 # Changelog
+## 1.9.3 - 20 December 2026
+
+A bug in the file the app writes and cannot read back. No entry added, no answer text changed.
+
+- **The reply file opens again.** 1.9.0 made «نزّل الطابور للمشاركة» append the queue block after the
+  reply text, and the reply reader parsed everything after its own marker, so the trailing
+  `--- muyassir-queue ---` block broke the parse: the citizen got «الملف مش ملف رد من مُيَسِّر» on a
+  file the app had just written. The reader now cuts at the queue marker before parsing and trims,
+  and the same file still merges as a queue.
+- **A test that fails without the fix.** It builds a real reply file with both blocks, opens it as a
+  reply (the question and the staff note render), then merges the same file as a queue. Reverting
+  the fix makes it fail.
+- **Tests: 53 pass.** What is not covered by a test: the file picker itself, which needs a real
+  browser; the deployed build was opened and the flow was checked by hand.
+
 ## 1.9.2 - 18 December 2026
 
 Measurement, so a tester's round produces numbers that can be quoted without spin. No entry added,

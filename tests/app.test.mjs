@@ -662,3 +662,22 @@ test('a tester marks each answer and the measurement keeps verdict, refusal and 
   assert.equal(api.measureMark("right"), false, 'marking with nothing pending does nothing');
   api.setMeasure([]);
 });
+
+test('a reply file that still carries the queue block opens as a reply, and merges as a queue', () => {
+  /* the shipped 1.9.2 wrote both blocks into one file and could not open its own reply */
+  const entry = KB[0];
+  api.setStaff({name:"منى", role:"agent"});
+  api.setReview([{ q:"سؤال محتاج إجابة", status:"answered", entryId:entry.id, note:"إجابة الموظف",
+    history:[{at:"2026-12-18T10:00:00.000Z", by:"منى", action:"claim"}] }]);
+  const reply = api.revReplyText();
+  const file = reply + "\n\n--- muyassir-queue ---\n" + JSON.stringify(api.qExport());
+  assert.equal(api.hoOpenReply(file), true, 'the reply block is still parsed with the queue block after it');
+  const stream = w.document.getElementById("stream").textContent;
+  assert.match(stream, /سؤال محتاج إجابة/, 'the question rendered in the chat');
+  assert.match(stream, /إجابة الموظف/, 'and the staff note with it');
+  const merged = api.qMergeFromText(file);
+  assert.notEqual(merged, null, 'the same file still merges as a queue');
+  assert.equal(merged.added, 0, 'merging its own queue adds nothing');
+  api.setReview([]);
+  api.setStaff({name:"", role:""});
+});

@@ -3,7 +3,7 @@
    كل إجابة = نص منقول + سند (قانون/مادة) + سريان + رابط رسمي.
    مفيش توليد نص قانوني. لو المطابقة ضعيفة → تحويل لموظف.
    ============================================================ */
-const APP_VERSION="1.9.2";   /* shown in the footer; bump together with CHANGELOG.md */
+const APP_VERSION="1.9.3";   /* shown in the footer; bump together with CHANGELOG.md */
 
 /* ---------- قاعدة المعرفة: كل مدخل نص منقول + سند + سريان ---------- */
 const VERIFIED = "2026-12-09";
@@ -2786,8 +2786,13 @@ function hoOpenReply(text){
   const raw=String(text||"").replace(/\r/g,"");
   const mi=raw.indexOf(REPLY_MARK);
   if(mi<0) return false;
+  /* one file can carry both blocks: the reply the staff member wrote and the queue they worked in.
+     Cut at the queue marker first, or the trailing block breaks the reply parse (1.9.3). */
+  let body=raw.slice(mi+REPLY_MARK.length);
+  const qi=body.indexOf(QUEUE_MARK);
+  if(qi>=0) body=body.slice(0,qi);
   let j=null;
-  try{ j=JSON.parse(raw.slice(mi+REPLY_MARK.length).trim()); }catch(e){ j=null; }
+  try{ j=JSON.parse(body.trim()); }catch(e){ j=null; }
   if(!j || j.format!=="muyassir-reply" || !Array.isArray(j.items) || !j.items.length) return false;
   const items=j.items.filter(x=>x && typeof x.q==="string" && x.q && !idHit(x.q));
   if(!items.length) return false;
